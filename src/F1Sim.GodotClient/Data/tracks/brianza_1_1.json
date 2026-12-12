@@ -1,0 +1,47 @@
+{
+  "trackId": "brianza_1_1",
+  "ipSafeOfficialNamePtBr": "Autódromo Nacional de Brianza",
+  "countryPtBr": "Itália",
+  "profileCategoryPtBr": "Templo da Alta Velocidade & Baixo Arrasto (Frenagens 350 → 80 km/h)",
+  "officialLengthMeters": 5793.0,
+  "altitudeMeters": 162.0,
+  "ambientTempC": 25.0,
+  "trackTempC": 39.0,
+  "controlNodes": [
+    { "x": 0.0,   "y": 0.0,  "z": 0.0,    "widthM": 12.5, "bankingDeg": 0.0,  "racingLineOffsetNormalized": -0.35, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Reta Principal / Largada", "isCornerApex": false },
+    { "x": 0.0,   "y": 0.2,  "z": 380.0,  "widthM": 12.5, "bankingDeg": 0.0,  "racingLineOffsetNormalized": -0.45, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Reta Principal Meio", "isCornerApex": false },
+    { "x": 0.0,   "y": 0.5,  "z": 780.0,  "widthM": 12.0, "bankingDeg": 0.0,  "racingLineOffsetNormalized": -0.55, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Zona de Frenagem Variante 1", "isCornerApex": false },
+    { "x": 0.0,   "y": 0.8,  "z": 1060.0, "widthM": 11.5, "bankingDeg": 0.5,  "racingLineOffsetNormalized": -0.60, "leftKerb": "Flat",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Entrada Variante Rettifilo", "isCornerApex": false },
+    { "x": 28.0,  "y": 1.0,  "z": 1115.0, "widthM": 10.5, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "LowSawtooth", "rightKerb": "HighSausage", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Variante Rettifilo T1", "isCornerApex": true },
+    { "x": 14.0,  "y": 1.2,  "z": 1168.0, "widthM": 10.5, "bankingDeg": -1.5, "racingLineOffsetNormalized": -0.55, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Variante Rettifilo T2", "isCornerApex": true },
+    { "x": 95.0,  "y": 2.4,  "z": 1420.0, "widthM": 11.5, "bankingDeg": 2.2,  "racingLineOffsetNormalized": 0.45,  "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Curva Biassono", "isCornerApex": true },
+    { "x": 310.0, "y": 4.8,  "z": 1680.0, "widthM": 11.5, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.50,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Reta Roggia", "isCornerApex": false },
+    { "x": 540.0, "y": 7.4,  "z": 1850.0, "widthM": 11.0, "bankingDeg": 0.0,  "racingLineOffsetNormalized": 0.58,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "GravelTrap",         "landmarkName": "Frenagem Roggia", "isCornerApex": false },
+    { "x": 585.0, "y": 8.0,  "z": 1915.0, "widthM": 10.2, "bankingDeg": -1.5, "racingLineOffsetNormalized": -0.55, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Variante della Roggia T4", "isCornerApex": true },
+    { "x": 635.0, "y": 8.6,  "z": 1955.0, "widthM": 10.2, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "LowSawtooth", "rightKerb": "HighSausage", "runoffSurface": "GravelTrap",         "landmarkName": "Variante della Roggia T5", "isCornerApex": true },
+    { "x": 850.0, "y": 11.8, "z": 2120.0, "widthM": 11.0, "bankingDeg": 3.2,  "racingLineOffsetNormalized": 0.52,  "leftKerb": "LowSawtooth", "rightKerb": "Flat",        "runoffSurface": "GravelTrap",         "landmarkName": "Lesmo 1", "isCornerApex": true },
+    { "x": 965.0, "y": 12.6, "z": 1960.0, "widthM": 11.0, "bankingDeg": 2.8,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "LowSawtooth", "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Lesmo 2", "isCornerApex": true },
+    { "x": 830.0, "y": 8.2,  "z": 1560.0, "widthM": 11.5, "bankingDeg": -0.5, "racingLineOffsetNormalized": 0.15,  "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Descida do Serraglio", "isCornerApex": false },
+    { "x": 670.0, "y": 4.2,  "z": 1180.0, "widthM": 11.5, "bankingDeg": 0.0,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "GravelTrap",         "landmarkName": "Frenagem Variante Ascari", "isCornerApex": false },
+    { "x": 610.0, "y": 3.5,  "z": 1090.0, "widthM": 11.0, "bankingDeg": -2.0, "racingLineOffsetNormalized": -0.55, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Ascari Esquerda", "isCornerApex": true },
+    { "x": 575.0, "y": 3.2,  "z": 995.0,  "widthM": 11.2, "bankingDeg": 2.2,  "racingLineOffsetNormalized": 0.52,  "leftKerb": "LowSawtooth", "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Ascari Direita", "isCornerApex": true },
+    { "x": 510.0, "y": 2.8,  "z": 895.0,  "widthM": 11.5, "bankingDeg": -1.5, "racingLineOffsetNormalized": -0.48, "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Saída Ascari", "isCornerApex": true },
+    { "x": 420.0, "y": 1.8,  "z": 450.0,  "widthM": 12.0, "bankingDeg": 0.0,  "racingLineOffsetNormalized": -0.45, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Reta Oposta (DRS / Modo X)", "isCornerApex": false },
+    { "x": 355.0, "y": 1.0,  "z": 20.0,   "widthM": 12.0, "bankingDeg": 0.5,  "racingLineOffsetNormalized": -0.55, "leftKerb": "Flat",        "rightKerb": "None",        "runoffSurface": "GravelTrap",         "landmarkName": "Frenagem Parabólica", "isCornerApex": false },
+    { "x": 215.0, "y": 0.4,  "z": -195.0, "widthM": 11.8, "bankingDeg": 2.6,  "racingLineOffsetNormalized": 0.58,  "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Curva Parabólica de Brianza", "isCornerApex": true },
+    { "x": 35.0,  "y": 0.1,  "z": -165.0, "widthM": 12.2, "bankingDeg": 1.2,  "racingLineOffsetNormalized": -0.35, "leftKerb": "LowSawtooth", "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Saída Parabólica", "isCornerApex": false }
+  ],
+  "brakingZones": [
+    { "cornerName": "Variante Rettifilo (350→80 km/h)", "cornerEntryDistanceM": 1085.0, "boardSide": "Left",  "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 82.0 },
+    { "cornerName": "Variante della Roggia",            "cornerEntryDistanceM": 2360.0, "boardSide": "Right", "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 108.0 },
+    { "cornerName": "Lesmo 1",                          "cornerEntryDistanceM": 2740.0, "boardSide": "Left",  "markerDistancesM": [200, 150, 100, 50],      "recommendedApexSpeedKphModern": 175.0 },
+    { "cornerName": "Variante Ascari",                  "cornerEntryDistanceM": 3910.0, "boardSide": "Right", "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 168.0 },
+    { "cornerName": "Curva Parabólica",                 "cornerEntryDistanceM": 5060.0, "boardSide": "Left",  "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 195.0 }
+  ],
+  "activeAeroZones": [
+    { "zoneName": "Reta Principal Brianza",   "detectionDistanceM": 5320.0, "activationStartM": 115.0,  "activationEndM": 960.0,  "enableDrs2011To2025": true,  "enableModeX2026": true },
+    { "zoneName": "Descida do Serraglio",     "detectionDistanceM": 3010.0, "activationStartM": 3180.0, "activationEndM": 3790.0, "enableDrs2011To2025": true,  "enableModeX2026": true },
+    { "zoneName": "Reta Oposta Modo-X 2026",  "detectionDistanceM": 4150.0, "activationStartM": 4280.0, "activationEndM": 4940.0, "enableDrs2011To2025": false, "enableModeX2026": true }
+  ],
+  "pitLane": { "entryDistanceM": 5460.0, "exitDistanceM": 320.0, "speedLimitKph": 80.0, "side": "Right", "lateralOffsetM": 14.0 }
+}

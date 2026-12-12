@@ -1,0 +1,40 @@
+{
+  "trackId": "interlagos_1_1",
+  "ipSafeOfficialNamePtBr": "Circuito José Carlos Pace / Interlagos",
+  "countryPtBr": "Brasil",
+  "profileCategoryPtBr": "Altimetria Real (43m de Desnível: Reta Oposta e Subida dos Boxes)",
+  "officialLengthMeters": 4309.0,
+  "altitudeMeters": 765.0,
+  "ambientTempC": 23.0,
+  "trackTempC": 37.0,
+  "controlNodes": [
+    { "x": 0.0,    "y": 41.2, "z": 0.0,    "widthM": 14.0, "bankingDeg": -1.5, "racingLineOffsetNormalized": 0.40,  "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Largada / Reta dos Boxes", "isCornerApex": false },
+    { "x": -12.0,  "y": 43.0, "z": 280.0,  "widthM": 13.5, "bankingDeg": -2.0, "racingLineOffsetNormalized": 0.55,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Crista de Frenagem S1", "isCornerApex": false },
+    { "x": -58.0,  "y": 34.8, "z": 365.0,  "widthM": 12.0, "bankingDeg": -4.2, "racingLineOffsetNormalized": -0.58, "leftKerb": "LowSawtooth", "rightKerb": "Flat",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Mergulho S de Interlagos T1", "isCornerApex": true },
+    { "x": -25.0,  "y": 26.5, "z": 445.0,  "widthM": 12.0, "bankingDeg": 3.5,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "SlipperyGrass",      "landmarkName": "Saída S T2", "isCornerApex": true },
+    { "x": -110.0, "y": 21.5, "z": 585.0,  "widthM": 13.0, "bankingDeg": -3.2, "racingLineOffsetNormalized": -0.45, "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Curva do Sol", "isCornerApex": true },
+    { "x": -380.0, "y": 14.2, "z": 620.0,  "widthM": 13.0, "bankingDeg": -0.5, "racingLineOffsetNormalized": 0.45,  "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Reta Oposta (Declive Real)", "isCornerApex": false },
+    { "x": -690.0, "y": 6.8,  "z": 595.0,  "widthM": 12.5, "bankingDeg": -3.8, "racingLineOffsetNormalized": -0.55, "leftKerb": "LowSawtooth", "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Descida do Lago", "isCornerApex": true },
+    { "x": -755.0, "y": 2.4,  "z": 355.0,  "widthM": 12.5, "bankingDeg": -1.5, "racingLineOffsetNormalized": 0.35,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "SlipperyGrass",      "landmarkName": "Rampa da Ferradura", "isCornerApex": false },
+    { "x": -565.0, "y": 11.8, "z": 185.0,  "widthM": 12.0, "bankingDeg": 3.6,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Ferradura", "isCornerApex": true },
+    { "x": -445.0, "y": 13.2, "z": 155.0,  "widthM": 11.8, "bankingDeg": 2.5,  "racingLineOffsetNormalized": 0.50,  "leftKerb": "LowSawtooth", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Laranjinha", "isCornerApex": true },
+    { "x": -495.0, "y": 9.0,  "z": 310.0,  "widthM": 11.2, "bankingDeg": 2.2,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "GravelTrap",         "landmarkName": "Pinheirinho", "isCornerApex": true },
+    { "x": -330.0, "y": 7.0,  "z": 395.0,  "widthM": 11.0, "bankingDeg": -2.8, "racingLineOffsetNormalized": -0.58, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Bico de Pato", "isCornerApex": true },
+    { "x": -355.0, "y": 1.6,  "z": 165.0,  "widthM": 12.0, "bankingDeg": -4.0, "racingLineOffsetNormalized": -0.50, "leftKerb": "LowSawtooth", "rightKerb": "Flat",        "runoffSurface": "GravelTrap",         "landmarkName": "Mergulho", "isCornerApex": true },
+    { "x": -265.0, "y": 0.0,  "z": -45.0,  "widthM": 12.2, "bankingDeg": -3.2, "racingLineOffsetNormalized": -0.56, "leftKerb": "LowSawtooth", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Junção", "isCornerApex": true },
+    { "x": -115.0, "y": 17.5, "z": -165.0, "widthM": 13.2, "bankingDeg": -4.6, "racingLineOffsetNormalized": -0.45, "leftKerb": "LowSawtooth", "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Subida dos Boxes (Aclive 9%)", "isCornerApex": false },
+    { "x": -22.0,  "y": 33.4, "z": -125.0, "widthM": 14.0, "bankingDeg": -3.5, "racingLineOffsetNormalized": -0.40, "leftKerb": "Flat",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Arquibancadas", "isCornerApex": true }
+  ],
+  "brakingZones": [
+    { "cornerName": "S de Interlagos (T1)", "cornerEntryDistanceM": 385.0,  "boardSide": "Right", "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 105.0 },
+    { "cornerName": "Descida do Lago (T4)", "cornerEntryDistanceM": 1410.0, "boardSide": "Right", "markerDistancesM": [300, 200, 150, 100, 50], "recommendedApexSpeedKphModern": 145.0 },
+    { "cornerName": "Pinheirinho (T8)",     "cornerEntryDistanceM": 2360.0, "boardSide": "Left",  "markerDistancesM": [150, 100, 50],           "recommendedApexSpeedKphModern": 92.0 },
+    { "cornerName": "Bico de Pato (T10)",   "cornerEntryDistanceM": 2660.0, "boardSide": "Right", "markerDistancesM": [150, 100, 50],           "recommendedApexSpeedKphModern": 78.0 },
+    { "cornerName": "Junção (T12)",         "cornerEntryDistanceM": 3190.0, "boardSide": "Right", "markerDistancesM": [200, 150, 100, 50],      "recommendedApexSpeedKphModern": 98.0 }
+  ],
+  "activeAeroZones": [
+    { "zoneName": "Subida e Reta dos Boxes", "detectionDistanceM": 3420.0, "activationStartM": 3680.0, "activationEndM": 295.0,  "enableDrs2011To2025": true, "enableModeX2026": true },
+    { "zoneName": "Reta Oposta",             "detectionDistanceM": 640.0,  "activationStartM": 815.0,  "activationEndM": 1310.0, "enableDrs2011To2025": true, "enableModeX2026": true }
+  ],
+  "pitLane": { "entryDistanceM": 3910.0, "exitDistanceM": 465.0, "speedLimitKph": 80.0, "side": "Left", "lateralOffsetM": 13.5 }
+}

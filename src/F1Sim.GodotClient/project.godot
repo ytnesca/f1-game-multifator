@@ -1,0 +1,53 @@
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="F1 Simulador Histórico & Moderno (1950-2026)"
+config/description="Simulador Realista Zero-Allocation 120Hz/240Hz de Fórmula 1 (1950-2026) com Circuitos 1:1 (PC + Mobile Offline)"
+config/version="2.0.0"
+run/main_scene="res://Scenes/MainSimulation.tscn"
+config/features=PackedStringArray("4.3", "C#", "Forward Plus")
+config/icon="res://icon.svg"
+
+[audio]
+
+driver/mix_rate=44100
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[dotnet]
+
+project/assembly_name="F1Sim.GodotClient"
+
+[input_devices]
+
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
+sensors/enable_gyroscope=true
+pointing/emulate_touch_from_mouse=false
+
+[physics]
+
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=8
+3d/physics_engine="DEFAULT"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+gl_compatibility/driver="opengl3"
+gl_compatibility/driver.android="opengl3"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=1024
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d.mobile=0

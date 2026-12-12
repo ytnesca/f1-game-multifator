@@ -1,0 +1,48 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1SimCore.Physics", "..\F1SimCore.Physics\F1SimCore.Physics.csproj", "{1C77804D-4881-4A9A-85E1-9A0123C0A00C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "F1Sim.GodotClient", "F1Sim.GodotClient.csproj", "{2CEDF250-F209-4610-A219-F95FE87753DA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|x64.Build.0 = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Debug|x86.Build.0 = Debug|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|x64.ActiveCfg = Release|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|x64.Build.0 = Release|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|x86.ActiveCfg = Release|Any CPU
+		{1C77804D-4881-4A9A-85E1-9A0123C0A00C}.Release|x86.Build.0 = Release|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|x64.Build.0 = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Debug|x86.Build.0 = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|x64.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|x64.Build.0 = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|x86.ActiveCfg = Debug|Any CPU
+		{2CEDF250-F209-4610-A219-F95FE87753DA}.Release|x86.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="36" fill="#0d1117"/>
+  <path d="M28 156 L88 92 L228 92 L196 124 L104 124 L68 156 Z" fill="#e10600"/>
+  <path d="M122 134 L218 134 L196 156 L100 156 Z" fill="#ffffff"/>
+  <text x="128" y="206" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#f0f6fc" text-anchor="middle">1950 • 2026</text>
+</svg>

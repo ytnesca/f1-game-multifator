@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://f1sim1950to2026main"]
+
+[ext_resource type="Script" path="res://Scripts/SimulationBootstrap.cs" id="1_boot"]
+
+[node name="MainSimulation" type="Node3D"]
+script = ExtResource("1_boot")

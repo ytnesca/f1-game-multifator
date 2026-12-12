@@ -1,0 +1,43 @@
+{
+  "trackId": "monte_carlo_1_1",
+  "ipSafeOfficialNamePtBr": "Circuito Urbano de Monte Carlo",
+  "countryPtBr": "Mônaco",
+  "profileCategoryPtBr": "Circuito Urbano Estreito de Precisão Mecânica & Guard-Rails",
+  "officialLengthMeters": 3337.0,
+  "altitudeMeters": 14.0,
+  "ambientTempC": 22.0,
+  "trackTempC": 34.0,
+  "controlNodes": [
+    { "x": 0.0,   "y": 7.0,  "z": 0.0,    "widthM": 11.0, "bankingDeg": 0.5,  "racingLineOffsetNormalized": -0.35, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Boulevard Principal", "isCornerApex": false },
+    { "x": 14.0,  "y": 9.5,  "z": 235.0,  "widthM": 10.5, "bankingDeg": 1.8,  "racingLineOffsetNormalized": 0.58,  "leftKerb": "Flat",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Sainte Dévote (T1)", "isCornerApex": true },
+    { "x": 145.0, "y": 25.0, "z": 365.0,  "widthM": 10.2, "bankingDeg": -1.2, "racingLineOffsetNormalized": -0.25, "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Subida Beau Rivage", "isCornerApex": false },
+    { "x": 285.0, "y": 42.0, "z": 475.0,  "widthM": 10.4, "bankingDeg": -2.2, "racingLineOffsetNormalized": -0.55, "leftKerb": "Flat",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Massenet", "isCornerApex": true },
+    { "x": 335.0, "y": 44.0, "z": 430.0,  "widthM": 10.2, "bankingDeg": 1.8,  "racingLineOffsetNormalized": 0.52,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Praça do Cassino", "isCornerApex": true },
+    { "x": 415.0, "y": 31.0, "z": 355.0,  "widthM": 10.0, "bankingDeg": 2.4,  "racingLineOffsetNormalized": 0.58,  "leftKerb": "None",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Mirabeau Alta", "isCornerApex": true },
+    { "x": 355.0, "y": 21.0, "z": 325.0,  "widthM": 10.0, "bankingDeg": -3.5, "racingLineOffsetNormalized": -0.62, "leftKerb": "LowSawtooth", "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Grampos da Estação (48 km/h)", "isCornerApex": true },
+    { "x": 445.0, "y": 14.0, "z": 315.0,  "widthM": 10.2, "bankingDeg": 1.8,  "racingLineOffsetNormalized": 0.52,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Mirabeau Baixa", "isCornerApex": true },
+    { "x": 485.0, "y": 8.5,  "z": 265.0,  "widthM": 10.4, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "None",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Portier", "isCornerApex": true },
+    { "x": 385.0, "y": 9.0,  "z": 55.0,   "widthM": 10.8, "bankingDeg": 2.0,  "racingLineOffsetNormalized": 0.40,  "leftKerb": "None",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Túnel do Porto", "isCornerApex": false },
+    { "x": 215.0, "y": 2.5,  "z": -95.0,  "widthM": 10.5, "bankingDeg": -0.5, "racingLineOffsetNormalized": 0.52,  "leftKerb": "None",        "rightKerb": "Flat",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Frenagem do Porto", "isCornerApex": false },
+    { "x": 182.0, "y": 2.0,  "z": -125.0, "widthM": 10.0, "bankingDeg": -1.5, "racingLineOffsetNormalized": -0.55, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Chicane do Porto T10", "isCornerApex": true },
+    { "x": 145.0, "y": 2.0,  "z": -115.0, "widthM": 10.2, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.52,  "leftKerb": "LowSawtooth", "rightKerb": "HighSausage", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Chicane do Porto Saída", "isCornerApex": true },
+    { "x": 55.0,  "y": 2.2,  "z": -155.0, "widthM": 10.4, "bankingDeg": -2.0, "racingLineOffsetNormalized": -0.54, "leftKerb": "Flat",        "rightKerb": "None",        "runoffSurface": "HighFrictionRunoff", "landmarkName": "Tabac", "isCornerApex": true },
+    { "x": 12.0,  "y": 2.2,  "z": -225.0, "widthM": 10.2, "bankingDeg": -1.5, "racingLineOffsetNormalized": -0.52, "leftKerb": "HighSausage", "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Complexo da Piscina Entrada", "isCornerApex": true },
+    { "x": -22.0, "y": 2.2,  "z": -265.0, "widthM": 10.2, "bankingDeg": 1.8,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "LowSawtooth", "rightKerb": "HighSausage", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Piscina Saída", "isCornerApex": true },
+    { "x": -48.0, "y": 2.8,  "z": -315.0, "widthM": 10.0, "bankingDeg": 2.0,  "racingLineOffsetNormalized": 0.58,  "leftKerb": "None",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "La Rascasse", "isCornerApex": true },
+    { "x": -18.0, "y": 4.8,  "z": -195.0, "widthM": 10.5, "bankingDeg": 1.5,  "racingLineOffsetNormalized": 0.55,  "leftKerb": "None",        "rightKerb": "LowSawtooth", "runoffSurface": "HighFrictionRunoff", "landmarkName": "Anthony Noguès", "isCornerApex": true }
+  ],
+  "brakingZones": [
+    { "cornerName": "Sainte Dévote",     "cornerEntryDistanceM": 245.0,  "boardSide": "Left",  "markerDistancesM": [150, 100, 50],      "recommendedApexSpeedKphModern": 104.0 },
+    { "cornerName": "Mirabeau Alta",     "cornerEntryDistanceM": 1030.0, "boardSide": "Left",  "markerDistancesM": [150, 100, 50],      "recommendedApexSpeedKphModern": 72.0 },
+    { "cornerName": "Grampos (Hairpin)", "cornerEntryDistanceM": 1165.0, "boardSide": "Right", "markerDistancesM": [100, 50],           "recommendedApexSpeedKphModern": 48.0 },
+    { "cornerName": "Chicane do Porto",  "cornerEntryDistanceM": 2015.0, "boardSide": "Right", "markerDistancesM": [200, 150, 100, 50], "recommendedApexSpeedKphModern": 68.0 },
+    { "cornerName": "Piscina",           "cornerEntryDistanceM": 2655.0, "boardSide": "Right", "markerDistancesM": [150, 100, 50],      "recommendedApexSpeedKphModern": 135.0 },
+    { "cornerName": "La Rascasse",       "cornerEntryDistanceM": 2890.0, "boardSide": "Left",  "markerDistancesM": [100, 50],           "recommendedApexSpeedKphModern": 58.0 }
+  ],
+  "activeAeroZones": [
+    { "zoneName": "Reta Principal do Porto", "detectionDistanceM": 2740.0, "activationStartM": 3120.0, "activationEndM": 185.0,  "enableDrs2011To2025": true,  "enableModeX2026": true },
+    { "zoneName": "Saída do Túnel Modo-X",   "detectionDistanceM": 1360.0, "activationStartM": 1520.0, "activationEndM": 1860.0, "enableDrs2011To2025": false, "enableModeX2026": true }
+  ],
+  "pitLane": { "entryDistanceM": 2925.0, "exitDistanceM": 285.0, "speedLimitKph": 60.0, "side": "Right", "lateralOffsetM": 11.5 }
+}
