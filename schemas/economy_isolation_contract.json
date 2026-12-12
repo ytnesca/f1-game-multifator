@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "project": "F1Sim1950To2026",
+  "wallets": {
+    "CareerMoney": {
+      "earned_via": ["team_contracts", "driver_salary", "commercial_sponsorships"],
+      "purchasable_with_real_money": false,
+      "convertible_to_premium_currency": false,
+      "uses": [
+        "helmet_editor_upgrades",
+        "specialized_managers_from_year_2",
+        "casual_clothing",
+        "smartphones_for_social_media",
+        "social_media_followers",
+        "personal_collection_vehicles_e_g_vw_golf_gti"
+      ]
+    },
+    "PremiumCurrency": {
+      "earned_via_gameplay": false,
+      "earned_via_salary_or_rewards": false,
+      "purchasable_exclusively_with_real_money": true,
+      "direct_real_money_item_purchase_forbidden": true,
+      "convertible_to_career_money": false,
+      "uses": [
+        "historical_helmet_replicas",
+        "special_podium_celebrations",
+        "exclusive_premium_vehicles"
+      ]
+    }
+  },
+  "competitive_segregation": {
+    "career_salary_vehicles": {
+      "example": "vw_golf_gti",
+      "allowed_in_time_trial": true,
+      "allowed_in_multiplayer_online": true,
+      "leaderboard_pool": "standard_career_vehicles"
+    },
+    "premium_currency_vehicles": {
+      "allowed_in_multiplayer_online": false,
+      "allowed_in_time_trial": true,
+      "leaderboard_pool": "exclusive_premium_only",
+      "mix_with_career_vehicle_leaderboards": false
+    }
+  },
+  "career_and_historical_rules": {
+    "debut_age_range": [18, 23],
+    "season_clamp": [1950, 2026],
+    "example_dob_2008_01_29_debut_season": 2026,
+    "manager_hiring_allowed_in_year_1": false,
+    "world_champion_number_1_lottery": true,
+    "team_reward_car_exclusivity": {
+      "example_car": "Mercedes W11",
+      "required_team": "Mercedes",
+      "min_season": 2020,
+      "requires_merit": true
+    }
+  },
+  "qa_audit_assertions": {
+    "zero_conversion_routes_between_wallets": true,
+    "zero_gameplay_sources_of_premium_currency": true,
+    "zero_direct_fiat_item_endpoints": true,
+    "premium_vehicles_rejected_in_multiplayer_lobby": true,
+    "time_trial_leaderboards_strictly_partitioned": true
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "project": "F1Sim1950To2026",
+  "target_assemblies": [
+    "src/F1SimCore.Physics",
+    "src/F1Sim.GodotClient",
+    "tests/F1Sim.Tests"
+  ],
+  "stability_requirements": {
+    "monza_straight_progressive_throttle": {
+      "throttle_ramp_0_to_100_seconds": 8.0,
+      "surface": "dry_asphalt",
+      "max_allowed_yaw_deg": 1.5,
+      "allow_random_spin": false
+    },
+    "progressive_straight_braking": {
+      "speed_from_kmh": 320.0,
+      "speed_to_kmh": 80.0,
+      "surface": "dry_asphalt",
+      "maintain_directional_stability": true
+    },
+    "physical_consequences_only": {
+      "grass_asymmetric_grip_spin_speed_kmh": 220.0,
+      "wet_standing_water_aquaplaning": true,
+      "arcade_override": false
+    }
+  },
+  "seasons_and_vehicle_classes": {
+    "f1_seasons_range": [1950, 2026],
+    "total_seasons": 77,
+    "annual_differentiation_examples": [
+      "2004_vs_2005_vs_2008",
+      "2022_porpoising_vs_2025_evolved",
+      "2026_active_aero_11_teams"
+    ],
+    "non_f1_collection_vehicles": {
+      "enabled": true,
+      "reference_vehicle": {
+        "id": "vw_golf_gti",
+        "drivetrain": "FWD",
+        "suspension_type": "street_sport",
+        "tire_model": "street_performance"
+      }
+    }
+  },
+  "setup_system": {
+    "optional_with_presets": true,
+    "parameters": [
+      "ride_height",
+      "aerodynamics",
+      "downforce",
+      "gear_ratios_when_applicable",
+      "balance",
+      "brake_bias",
+      "suspension"
+    ],
+    "monaco_low_downforce_must_degrade_laptime": true
+  },
+  "ai_and_collisions": {
+    "opponent_count": 19,
+    "ghost_opponents_forbidden": true,
+    "full_rigid_body_collisions": true,
+    "momentum_transfer_and_damage": true
+  },
+  "driving_assists": {
+    "references": ["F1 25", "F1 2009", "F1 2006"],
+    "menu_path": "Opcoes -> Assistencias de pilotagem",
+    "accessible_from": ["main_menu", "pause_menu"],
+    "bulk_actions": ["enable_all", "disable_all", "individual_toggle"],
+    "independent_from_locked_career_difficulty": true,
+    "assists": [
+      "braking_assist",
+      "auto_braking",
+      "traction_control",
+      "abs",
+      "steering_assist",
+      "spin_recovery",
+      "stability_control",
+      "gearbox_mode",
+      "dynamic_racing_line_3d",
+      "pit_assist_and_ers_drs_auto"
+    ]
+  },
+  "mobile_input": {
+    "multi_touch_simultaneous": true,
+    "track_by_touch_index": true,
+    "ui_focus_mode": "FOCUS_NONE",
+    "white_focus_border_forbidden": true,
+    "instant_throttle_on_touch_down": true,
+    "analog_side_throttle_bar": {
+      "mobile_exclusive": true,
+      "optional_toggle": true,
+      "continuous_range": [0.0, 1.0],
+      "simultaneous_with_steering": true
+    }
+  },
+  "streaming_and_multiplayer_ready": {
+    "pc_storage_limit_gb": null,
+    "mobile_max_storage_gb": 30,
+    "ram_streaming_decoupled_from_disk_size": true,
+    "future_multiplayer_max_players": 20
+  }
+}
