@@ -51,3 +51,23 @@ mkdir -p dist/pc-linux dist/pc-windows dist/android
 ```
 
 No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos. Abra **Opções → Assistências de pilotagem**, depois selecione ano, veículo e equipe. Use **Aplicar e reiniciar** antes de **Ir para a pista**. Use Esc para conferir as mesmas assistências na pausa.
+
+
+## 2026-12-14 13:12 UTC — Protocolo multi-IA para as três branches do F1Sim
+- Testes — Passaram 22 casos de integração do protocolo, incluindo ponteiro Git LFS e restauração do patch, e 39 testes xUnit do jogo. Go vet e builds x64 passaram. Executei o kit no Linux e o EXE no Wine com Git para Windows. Testei a pasta de destino localmente, sem sincronização remota do Drive.
+- Dependências para Gemini — Sem alteração no núcleo. Para gerar o registro em feat/core-gemini, use --codex e --claude. Os testes cobrem os limites de 1950 a 2026.
+- Dependências para Claude — Sem alteração em assets ou UI. Em feat/art-ui-claude, use --codex e --gemini. A transferência de mídia depende das regras de atributos e dos objetos no Git LFS.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Criado — `tests/F1Sim.Tests/MultiIA/Iniciar.cmd`
+  - Criado — `tests/F1Sim.Tests/MultiIA/README.md`
+  - Criado — `tests/F1Sim.Tests/MultiIA/cli_test.go`
+  - Criado — `tests/F1Sim.Tests/MultiIA/go.mod`
+  - Criado — `tests/F1Sim.Tests/MultiIA/log.go`
+  - Criado — `tests/F1Sim.Tests/MultiIA/main.go`
+  - Criado — `tests/F1Sim.Tests/MultiIA/package.go`
+  - Criado — `tests/F1Sim.Tests/MultiIA/package_test.go`
+  - Criado — `tests/F1Sim.Tests/MultiIA/scope.go`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 289c146b5d58e6057bb03bacad331ed28fbea9ce4a206f548eac00f6d15b4f82 -->
