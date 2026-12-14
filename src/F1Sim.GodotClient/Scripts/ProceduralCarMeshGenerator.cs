@@ -75,6 +75,117 @@ public partial class ProceduralCarNode3D : Node3D
         float zRear = -era.FrontWeightDistribution * wb;
         float yUnder = -era.CgHeightM;
 
+        if (era.FrontWheelDrive)
+            BuildTouringBody(yUnder, -(zFront + zRear) * 0.5f, bodyMat, accentMat, carbonMat);
+        else
+            BuildSingleSeaterBody(era, zFront, zRear, yUnder, bodyMat, accentMat, carbonMat);
+
+        // 7. Four Independent Wheels (Bias-Ply Narrow / Wide Slick / 4-Groove 1998-2008 / 18" Rim Covers 2022-2026)
+        string[] wheelNames = { "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr" };
+        float xF = 0.5f * era.FrontTrackM;
+        float xR = 0.5f * era.RearTrackM;
+        Vector3[] mounts =
+        {
+            new(-xF, yUnder + era.WheelRadiusFrontM, -zFront),
+            new(+xF, yUnder + era.WheelRadiusFrontM, -zFront),
+            new(-xR, yUnder + era.WheelRadiusRearM, -zRear),
+            new(+xR, yUnder + era.WheelRadiusRearM, -zRear)
+        };
+
+        bool grooved98 = era.DefaultTireCompound == TireCompoundType.Grooved1998_2008;
+        for (int i = 0; i < 4; i++)
+        {
+            bool front = i < 2;
+            float rad = front ? era.WheelRadiusFrontM : era.WheelRadiusRearM;
+            float width = era.FrontWheelDrive ? 0.225f : era.YearStart < 1966 ? 0.17f : (front ? 0.31f : (era.YearStart <= 1992 ? 0.43f : 0.39f));
+
+            var pivot = new Node3D { Name = wheelNames[i], Position = mounts[i] };
+            var spin = new Node3D { Name = "SpinHub" };
+
+            var tireCyl = new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = rad, BottomRadius = rad, Height = width, RadialSegments = 22 },
+                MaterialOverride = tireMat,
+                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
+            };
+            spin.AddChild(tireCyl);
+
+            float rimRad = era.YearStart >= 2022 ? rad * 0.64f : (era.YearStart < 1966 ? rad * 0.60f : rad * 0.48f);
+            var rimCyl = new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = rimRad, BottomRadius = rimRad, Height = width + 0.012f, RadialSegments = 16 },
+                MaterialOverride = era.YearStart >= 2022 ? carbonMat : accentMat,
+                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
+            };
+            spin.AddChild(rimCyl);
+
+            if (grooved98)
+            {
+                // 4 longitudinal FIA grooves (1998–2008)
+                for (int g = -2; g <= 1; g++)
+                {
+                    float xOff = (g + 0.5f) * (width * 0.18f);
+                    spin.AddChild(new MeshInstance3D
+                    {
+                        Mesh = new CylinderMesh { TopRadius = rad + 0.002f, BottomRadius = rad + 0.002f, Height = 0.012f, RadialSegments = 18 },
+                        MaterialOverride = carbonMat,
+                        Position = new Vector3(xOff, 0f, 0f),
+                        Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
+                    });
+                }
+            }
+
+            pivot.AddChild(spin);
+            AddChild(pivot);
+            _wheelPivots[i] = pivot;
+            _wheelSpinNodes[i] = spin;
+        }
+
+        if (!isGhostVisual)
+            SetupDesktopVfx(era, desktopParticles);
+    }
+
+    private void BuildTouringBody(float floor, float center, Material paint, Material trim, Material dark)
+    {
+        void Panel(float x, float h, float z, float w, float height, float length, Material material, float tilt = 0f)
+        {
+            _chassisRoot.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(w, height, length) },
+                MaterialOverride = material,
+                Position = new Vector3(x, floor + h, center + z),
+                Rotation = new Vector3(tilt, 0, 0)
+            });
+        }
+
+        // Compact hatch. The axle midpoint is behind the centre of gravity.
+        Panel(0, 0.32f, 0, 1.31f, 0.57f, 4.287f, paint);
+        Panel(0, 0.62f, 0, 1.79f, 0.19f, 4.25f, paint);
+        Panel(0, 0.89f, 0.56f, 1.61f, 0.48f, 2.32f, dark);
+        Panel(0, 0.87f, -0.78f, 1.6f, 0.12f, 0.89f, dark, -0.62f);
+        Panel(0, 0.89f, 1.79f, 1.6f, 0.12f, 0.62f, dark, 1.04f);
+        Panel(0, 1.15f, 0.62f, 1.62f, 0.075f, 2.36f, paint);
+        Panel(0, 0.33f, -2.15f, 1.28f, 0.34f, 0.024f, dark);
+        Panel(0, 0.32f, 2.15f, 1.29f, 0.29f, 0.024f, dark);
+        Panel(0, 0.36f, 2.17f, 0.47f, 0.105f, 0.035f, trim);
+        Panel(0, 1.16f, 1.89f, 1.63f, 0.056f, 0.30f, paint);
+        var rearLight = CreateBodyMaterial(new Color(1, 0.045f, 0.015f), _isGhostVisual, 0.2f);
+        for (int sign = -1; sign <= 1; sign += 2)
+        {
+            Panel(sign * 0.76f, 0.28f, 0, 0.245f, 0.56f, 1.88f, paint);
+            Panel(sign * 0.76f, 0.28f, -1.90f, 0.245f, 0.50f, 0.47f, paint);
+            Panel(sign * 0.76f, 0.28f, 1.90f, 0.245f, 0.50f, 0.47f, paint);
+            Panel(sign * 0.81f, 0.90f, 0.47f, 0.06f, 0.47f, 0.095f, paint);
+            Panel(sign * 0.81f, 0.90f, 1.62f, 0.08f, 0.47f, 0.21f, paint);
+            Panel(sign * 0.91f, 0.77f, -0.73f, 0.22f, 0.105f, 0.158f, paint);
+            Panel(sign * 0.63f, 0.57f, -2.14f, 0.43f, 0.11f, 0.055f, trim);
+            Panel(sign * 0.58f, 0.59f, 2.14f, 0.57f, 0.12f, 0.055f, rearLight);
+        }
+    }
+
+    private void BuildSingleSeaterBody(EraPhysicsConfig era, float zFront, float zRear, float yUnder,
+        Material bodyMat, Material accentMat, Material carbonMat)
+    {
         // 1. Sculpted Tapered Fuselage Profile by Era (1950 Cigar -> 2004 Needle Nose -> 2026 Compact Spec)
         MeshInstance3D fuselage = new()
         {
@@ -89,7 +200,7 @@ public partial class ProceduralCarNode3D : Node3D
         {
             float podW = era.YearStart >= 2022 ? 0.44f : (era.YearStart <= 1988 ? 0.50f : 0.46f);
             float podH = era.YearStart <= 1982 ? 0.34f : 0.29f;
-            float podL = wb * 0.56f;
+            float podL = era.WheelbaseM * 0.56f;
 
             for (int side = -1; side <= 1; side += 2)
             {
@@ -232,70 +343,6 @@ public partial class ProceduralCarNode3D : Node3D
             };
             _chassisRoot.AddChild(_haloCenterPillar);
         }
-
-        // 7. Four Independent Wheels (Bias-Ply Narrow / Wide Slick / 4-Groove 1998-2008 / 18" Rim Covers 2022-2026)
-        string[] wheelNames = { "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr" };
-        float xF = 0.5f * era.FrontTrackM;
-        float xR = 0.5f * era.RearTrackM;
-        Vector3[] mounts =
-        {
-            new(-xF, yUnder + era.WheelRadiusFrontM, -zFront),
-            new(+xF, yUnder + era.WheelRadiusFrontM, -zFront),
-            new(-xR, yUnder + era.WheelRadiusRearM, -zRear),
-            new(+xR, yUnder + era.WheelRadiusRearM, -zRear)
-        };
-
-        bool grooved98 = era.DefaultTireCompound == TireCompoundType.Grooved1998_2008;
-        for (int i = 0; i < 4; i++)
-        {
-            bool front = i < 2;
-            float rad = front ? era.WheelRadiusFrontM : era.WheelRadiusRearM;
-            float width = era.YearStart < 1966 ? 0.17f : (front ? 0.31f : (era.YearStart <= 1992 ? 0.43f : 0.39f));
-
-            var pivot = new Node3D { Name = wheelNames[i], Position = mounts[i] };
-            var spin = new Node3D { Name = "SpinHub" };
-
-            var tireCyl = new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = rad, BottomRadius = rad, Height = width, RadialSegments = 22 },
-                MaterialOverride = tireMat,
-                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-            };
-            spin.AddChild(tireCyl);
-
-            float rimRad = era.YearStart >= 2022 ? rad * 0.64f : (era.YearStart < 1966 ? rad * 0.60f : rad * 0.48f);
-            var rimCyl = new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = rimRad, BottomRadius = rimRad, Height = width + 0.012f, RadialSegments = 16 },
-                MaterialOverride = era.YearStart >= 2022 ? carbonMat : accentMat,
-                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-            };
-            spin.AddChild(rimCyl);
-
-            if (grooved98)
-            {
-                // 4 longitudinal FIA grooves (1998–2008)
-                for (int g = -2; g <= 1; g++)
-                {
-                    float xOff = (g + 0.5f) * (width * 0.18f);
-                    spin.AddChild(new MeshInstance3D
-                    {
-                        Mesh = new CylinderMesh { TopRadius = rad + 0.002f, BottomRadius = rad + 0.002f, Height = 0.012f, RadialSegments = 18 },
-                        MaterialOverride = carbonMat,
-                        Position = new Vector3(xOff, 0f, 0f),
-                        Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-                    });
-                }
-            }
-
-            pivot.AddChild(spin);
-            AddChild(pivot);
-            _wheelPivots[i] = pivot;
-            _wheelSpinNodes[i] = spin;
-        }
-
-        if (!isGhostVisual)
-            SetupDesktopVfx(era, desktopParticles);
     }
 
     public void SetHaloCockpitVisibility(HaloCockpitVisibility mode, bool isCockpitCameraActive)

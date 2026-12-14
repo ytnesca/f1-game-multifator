@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using F1SimCore.Physics.Math;
+using F1SimCore.Physics.Config;
 
 namespace F1SimCore.Physics.Weather;
 
@@ -26,6 +27,30 @@ public struct WeatherTrackLutState
     public float AltitudeMeters;
     public float RainIntensityMmPerMin;
     public float BaseStandingWaterMm;
+    private float _drainagePerSecond;
+    private float _evaporationPerSecond;
+
+    // Load the geographic profile only at a session/weather boundary.
+    public void ApplyCircuitClimate(string trackId)
+    {
+        string? key = trackId switch
+        {
+            "brianza_1_1" => "monza",
+            "monte_carlo_1_1" => "monaco",
+            _ => null
+        };
+        if (key == null) return;
+        using var climates = SeasonProfiles.ReadProfile("Climates.json");
+        var p = climates.RootElement.GetProperty(key);
+        AmbientTempC = p.GetProperty("ambient_c").GetSingle();
+        AltitudeMeters = p.GetProperty("altitude_m").GetSingle();
+        float rain = Condition switch { WeatherCondition.LightDrizzle => 0.35f, WeatherCondition.HeavyRain => 1f, _ => 0f };
+        if (rain > 0f) TrackTempC = AmbientTempC + 2f;
+        RainIntensityMmPerMin = rain * p.GetProperty("peak_rain_mm_h").GetSingle() / 60f;
+        _drainagePerSecond = p.GetProperty("drainage_per_s").GetSingle();
+        _evaporationPerSecond = 0.006f * (1f - p.GetProperty("humidity").GetSingle()) * AmbientTempC / 25f;
+        BaseStandingWaterMm = RainIntensityMmPerMin / (60f * _drainagePerSecond);
+    }
 
     /// <summary>0.0 (green asphalt) to 1.0 (heavily rubbered racing groove)</summary>
     public SectorFloatLut256 SectorRubber01;
@@ -77,6 +102,11 @@ public struct WeatherTrackLutState
         };
 
         float rate = targetBaseWater > BaseStandingWaterMm ? 0.035f : 0.015f;
+        if (_drainagePerSecond > 0f)
+        {
+            rate = _drainagePerSecond + (RainIntensityMmPerMin > 0f ? 0f : _evaporationPerSecond);
+            targetBaseWater = RainIntensityMmPerMin / (60f * rate);
+        }
         BaseStandingWaterMm += (targetBaseWater - BaseStandingWaterMm) * System.Math.Min(1f, rate * dt);
 
         if (RainIntensityMmPerMin > 0.01f)

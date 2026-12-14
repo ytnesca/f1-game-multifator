@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.godot/
+**/.mono/
+**/.vs/
+**/TestResults/
+*.user
+*.keystore
+*.pfx
+*.apk
+*.aab
+*.pck
+/dist/

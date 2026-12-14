@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "origin": "Parâmetros da implementação jogável Apex 77. Contrato do repositório em ../../../schemas/economy_isolation_contract.json",
+  "currencies": {
+    "CareerMoney": {
+      "credits": [
+        "salary"
+      ],
+      "debits": [
+        "golf"
+      ]
+    },
+    "PremiumCurrency": {
+      "credits": [],
+      "debits": []
+    }
+  },
+  "conversion_routes": [],
+  "direct_real_money_endpoints": [],
+  "vehicles": {
+    "formula": {
+      "group": "formula",
+      "acquisition": "standard",
+      "online": true
+    },
+    "golf": {
+      "group": "golf",
+      "acquisition": "CareerMoney",
+      "price": 30000,
+      "online": true
+    },
+    "w11": {
+      "group": "w11",
+      "acquisition": "historical",
+      "online": true,
+      "exclusive_team": "Mercedes",
+      "after_year": 2020,
+      "requires_merit": true
+    },
+    "golf_premium": {
+      "group": "golf",
+      "acquisition": "PremiumCurrency",
+      "online": false
+    },
+    "premium": {
+      "group": "exclusive",
+      "acquisition": "PremiumCurrency",
+      "online": false
+    }
+  },
+  "career": {
+    "first_season": 1950,
+    "last_season": 2026,
+    "minimum_age": 18,
+    "practice_laps_for_full_upgrade": 20,
+    "maximum_age": 23
+  },
+  "trial_key": [
+    "track",
+    "group",
+    "year",
+    "acquisition"
+  ]
+}

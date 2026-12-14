@@ -70,6 +70,7 @@ public sealed class ReferenceBenchmarksConfig
 /// </summary>
 public sealed class EraPhysicsConfig
 {
+    public bool FrontWheelDrive { get; set; }
     public string EraId { get; set; } = string.Empty;
     public int EraNumber { get; set; }
     public bool IsSprint2AnchorEra { get; set; }
@@ -209,6 +210,16 @@ public sealed class EraPhysicsConfig
         return SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
+    internal EraPhysicsConfig CopyForSeason()
+    {
+        var copy = (EraPhysicsConfig)MemberwiseClone();
+        copy.AllowedSetupParameters = new(AllowedSetupParameters);
+        copy.AllowedTireCompounds = new(AllowedTireCompounds);
+        copy.GearRatios = new(GearRatios);
+        copy.TorqueCurveRpmNm = TorqueCurveRpmNm.ConvertAll(point => (float[])point.Clone());
+        return copy;
+    }
+
     public EraBakedConfig BakeToZeroAllocStruct(bool isOfficialStock = true) =>
         EraBakedConfig.FromDto(this, isOfficialStock);
 }
@@ -220,6 +231,7 @@ public sealed class EraPhysicsConfig
 [StructLayout(LayoutKind.Sequential)]
 public struct EraBakedConfig
 {
+    public bool FrontWheelDrive;
     public int EraNumber;
     public int YearStart;
     public int YearEnd;
@@ -330,6 +342,7 @@ public struct EraBakedConfig
     {
         var b = new EraBakedConfig
         {
+            FrontWheelDrive = d.FrontWheelDrive,
             EraNumber = d.EraNumber,
             YearStart = d.YearStart,
             YearEnd = d.YearEnd,
@@ -486,7 +499,7 @@ public struct GarageSetupStruct
         return new GarageSetupStruct
         {
             Compound = era.DefaultTireCompound,
-            TirePressureBar = era.YearStart < 1970 ? 1.85f : (era.YearStart >= 2022 ? 1.55f : 1.38f),
+            TirePressureBar = era.FrontWheelDrive ? 2.4f : era.YearStart < 1970 ? 1.85f : (era.YearStart >= 2022 ? 1.55f : 1.38f),
             FuelLoadKg = era.DefaultFuelLoadKg,
             BrakeBiasFront = era.DefaultBrakeBiasFront,
             FinalDriveScale = 1.0f,
@@ -534,6 +547,9 @@ public struct GarageSetupStruct
                 s.DiffPowerLock = System.Math.Max(0.20f, era.DiffPowerLockFraction - 0.15f);
                 break;
         }
+        if (era.YearStart >= 2014 || era.FrontWheelDrive) s.FinalDriveScale = 1f;
+        if (era.BaseClFront + era.BaseClRear == 0f) s.FrontWingScale = s.RearWingScale = 1f;
+        if (era.FrontWheelDrive) s.Compound = TireCompoundType.StreetPerformance;
         return s;
     }
 }

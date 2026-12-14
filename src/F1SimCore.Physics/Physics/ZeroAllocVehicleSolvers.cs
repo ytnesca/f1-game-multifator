@@ -184,6 +184,16 @@ public static class ZeroAllocVehicleSolvers
             Vec3 mountWorld = chassisPos + chassisRot.Rotate(in w.MountLocalPos);
             track.QueryGroundZeroAlloc(in mountWorld, in weather, out w.LastGroundHit);
 
+            // A discrete racing-line label must not create a step in the dry
+            // friction coefficient as one tyre crosses the edge of the rubber.
+            if (!track.IsFlatProvingGround && w.LastGroundHit.Surface == SurfaceKind.RubberedRacingLine)
+            {
+                track.EvaluateAtDistance(w.LastGroundHit.SplineDistanceM, out SplineBakedPoint pt);
+                float offset = MathF.Abs(w.LastGroundHit.SignedLateralOffsetM - pt.RacingLineLateralM);
+                float coverage = 1f - DetMath.SmoothStep(0.55f, 1.85f, offset);
+                w.LastGroundHit.FrictionMultiplier = DetMath.Lerp(1f, w.LastGroundHit.FrictionMultiplier, coverage);
+            }
+
             if (w.LastGroundHit.Kerb != KerbKind.None)
             {
                 anyKerb = true;
@@ -419,7 +429,10 @@ public static class ZeroAllocVehicleSolvers
         float dyPeak = comp.BaseMuLat * gripBase * camberFactor * w.NormalLoadFzN;
 
         float fxPure = MagicFormula(slipRatio, comp.Bx, comp.Cx, dxPeak, comp.Ex);
-        float fyPure = (MagicFormula(slipAngle, comp.By, comp.Cy, dyPeak, comp.Ey) - comp.CamberStiffnessPerRad * w.DynamicCamberRad * w.NormalLoadFzN * 0.12f) * lowSpeedFade;
+        // Camber is measured inward at both wheels. Mirror the thrust in chassis coordinates.
+        float side = w.MountLocalPos.X < 0f ? -1f : 1f;
+        float camberThrust = side * comp.CamberStiffnessPerRad * w.DynamicCamberRad * w.NormalLoadFzN * 0.12f;
+        float fyPure = (MagicFormula(slipAngle, comp.By, comp.Cy, dyPeak, comp.Ey) + camberThrust) * lowSpeedFade;
 
         // Combined Slip Friction Ellipse
         float nx = slipRatio / MathF.Max(0.03f, comp.PeakSlipRatio);
@@ -444,6 +457,15 @@ public static class ZeroAllocVehicleSolvers
             fxComb = fxPure; fyComb = fyPure;
         }
 
+        // A stiff tyre near rolling contact can exchange more angular impulse in one
+        // explicit step than the slip allows. Bound reaction by the torque required
+        // to roll at patch speed, including external drive and braking.
+        float resistance = comp.RollingResistance * w.LastGroundHit.RollingDragMultiplier * w.NormalLoadFzN * wheelRadiusM;
+        float rollResNm = -MathF.Sign(w.OmegaRadS) * MathF.Min(resistance, MathF.Abs(w.OmegaRadS) * wheelInertiaKgM2 / dt);
+        float netTorque = driveTorqueNm + rollResNm - MathF.Sign(vzLocalMps) * brakeTorqueMagNm;
+        float rollingForce = ((rimSpeed - vzLocalMps) * wheelInertiaKgM2 / (dt * wheelRadiusM) + netTorque) / wheelRadiusM;
+        float stableFx = System.Math.Clamp(fxComb, MathF.Min(0f, rollingForce), MathF.Max(0f, rollingForce));
+        fxComb = DetMath.Lerp(stableFx, fxComb, DetMath.SmoothStep(6f, 15f, planarSpd));
         w.FxN = fxComb;
         w.FyN = fyComb;
 
@@ -452,7 +474,6 @@ public static class ZeroAllocVehicleSolvers
 
         // Wheel Rotational Semi-Implicit Integration
         float roadReactNm = -fxComb * wheelRadiusM;
-        float rollResNm = -MathF.Sign(w.OmegaRadS) * (comp.RollingResistance * w.LastGroundHit.RollingDragMultiplier * w.NormalLoadFzN * wheelRadiusM);
         float omegaNoBrake = w.OmegaRadS + ((driveTorqueNm + roadReactNm + rollResNm) / wheelInertiaKgM2) * dt;
 
         float maxStopBrake = MathF.Abs(omegaNoBrake) * wheelInertiaKgM2 / MathF.Max(1e-6f, dt);
@@ -707,8 +728,9 @@ public static class ZeroAllocVehicleSolvers
         else if (pt.CurrentGear == -1)
             totalRatio = -era.ReverseGearRatio * era.FinalDriveRatio * setup.FinalDriveScale;
 
-        float avgRearOmega = 0.5f * (wheels[2].OmegaRadS + wheels[3].OmegaRadS);
-        float wheelDrivenRpm = MathF.Abs(avgRearOmega * totalRatio) * DetMath.RadSToRpm;
+        int driven = era.FrontWheelDrive ? 0 : 2;
+        float axleOmega = 0.5f * (wheels[driven].OmegaRadS + wheels[driven + 1].OmegaRadS);
+        float wheelDrivenRpm = MathF.Abs(axleOmega * totalRatio) * DetMath.RadSToRpm;
 
         // Manual Clutch Bite-Point + Anti-Stall Protection
         antiStallActive = false;
@@ -765,7 +787,10 @@ public static class ZeroAllocVehicleSolvers
                 float targetB = era.MinBoostBar + (setup.TurboBoostBar - era.MinBoostBar) * throt * spool;
                 float tau = throt > 0.25f ? MathF.Max(0.04f, era.TurboLagTimeConstantSec) : MathF.Max(0.04f, era.TurboLagTimeConstantSec * 0.35f);
                 pt.CurrentBoostBar += (targetB - pt.CurrentBoostBar) * MathF.Min(1f, dt / tau);
-                boostMult = pt.CurrentBoostBar / MathF.Max(0.5f, era.DefaultBoostBar);
+                // The full-throttle torque curve already includes off-boost output
+                // at low RPM. Compare manifold pressure to its reference at this RPM.
+                float nominalBoost = DetMath.Lerp(era.MinBoostBar, era.DefaultBoostBar, spool);
+                boostMult = pt.CurrentBoostBar / MathF.Max(0.5f, nominalBoost);
             }
         }
         else
@@ -780,6 +805,10 @@ public static class ZeroAllocVehicleSolvers
         float wearPowerLoss = 1f - 0.22f * mechClutchGearWear01;
         float iceDriveNm = baseTorque * boostMult * throt * revLim * wearPowerLoss;
         float iceBrakeNm = (1f - throt) * era.EngineBrakingTorqueNm * (pt.EngineRpm / era.MaxRpm);
+        // Engine braking only reaches the wheels on overrun. While slipping
+        // against a faster engine, a starting clutch cannot pull the car backward.
+        if (wheelDrivenRpm < launchThreshRpm && wheelDrivenRpm < pt.EngineRpm)
+            iceBrakeNm = 0f;
         float netIceNm = shiftingCut ? 0f : (iceDriveNm - iceBrakeNm);
 
         float engOmega = MathF.Max(100f, pt.EngineRpm * DetMath.RpmToRadS);
@@ -874,14 +903,14 @@ public static class ZeroAllocVehicleSolvers
         pt.OilPressureBar = 2.1f + 4.8f * (pt.EngineRpm / era.MaxRpm);
         pt.CoolantTempC += ((78f + 26f * throt * boostFuel - 0.09f * speedKph) - pt.CoolantTempC) * MathF.Min(1f, 0.08f * dt);
 
-        float rearAxleTorque = (netIceNm + elecNm) * System.Math.Clamp(tcScale01, 0f, 1f) * totalRatio * (pt.ClutchEngagement01 > 0.05f ? MathF.Max(0.35f, pt.ClutchEngagement01) : 0f);
-        float omegaDiff = wheels[2].OmegaRadS - wheels[3].OmegaRadS;
-        float ramp = rearAxleTorque >= 0f ? setup.DiffPowerLock : setup.DiffCoastLock;
-        float maxLock = setup.DiffPreloadNm + ramp * MathF.Abs(rearAxleTorque) * 0.5f;
+        float axleTorque = (netIceNm + elecNm) * System.Math.Clamp(tcScale01, 0f, 1f) * totalRatio * (pt.ClutchEngagement01 > 0.05f ? MathF.Max(0.35f, pt.ClutchEngagement01) : 0f);
+        float omegaDiff = wheels[driven].OmegaRadS - wheels[driven + 1].OmegaRadS;
+        float ramp = axleTorque >= 0f ? setup.DiffPowerLock : setup.DiffCoastLock;
+        float maxLock = setup.DiffPreloadNm + ramp * MathF.Abs(axleTorque) * 0.5f;
         float visc = System.Math.Clamp(omegaDiff * 145f, -maxLock, maxLock);
 
-        driveTorqueRL = 0.5f * rearAxleTorque - visc;
-        driveTorqueRR = 0.5f * rearAxleTorque + visc;
+        driveTorqueRL = 0.5f * axleTorque - visc;
+        driveTorqueRR = 0.5f * axleTorque + visc;
 
         // Thermal Brakes (Drum / Steel / Carbon-Carbon)
         float fScale = setup.BrakeBiasFront / MathF.Max(0.1f, era.DefaultBrakeBiasFront);

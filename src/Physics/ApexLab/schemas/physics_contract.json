@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "origin": "Parâmetros da implementação jogável Apex 77. Contrato do repositório em ../../../schemas/physics_contract.json",
+  "solver": "sim/vehicle.gd",
+  "tick_hz": 120,
+  "coordinates": "Plano XY em metros. +Y à frente com rumo zero, +X à direita. Rumo e guinada positivos para a direita.",
+  "spec_source": "sim/profiles.gd::spec(year, model, team, upgrades, setup)",
+  "spec": {
+    "year": [
+      1950,
+      2026
+    ],
+    "model": [
+      "formula",
+      "golf"
+    ],
+    "drive": [
+      "rwd",
+      "fwd"
+    ],
+    "mass": "kg",
+    "length_m": "m",
+    "width_m": "m",
+    "wheelbase": "m",
+    "wheel_radius": "m",
+    "track_width": "m",
+    "cg_height": "m",
+    "ride_height_m": "m",
+    "grip": "coeficiente de atrito máximo",
+    "suspension": "multiplicador de rigidez lateral",
+    "front_weight": "fração do peso estático dianteiro",
+    "front_aero": "fração da carga aerodinâmica dianteira",
+    "drag_area": "CdA em m²",
+    "downforce_area": "ClA positivo em m²",
+    "porpoising": "amplitude relativa",
+    "active_aero": "bool",
+    "drs": "bool",
+    "power_kw": "kW",
+    "ers_kw": "kW",
+    "redline": "rpm",
+    "gear_ratios": "razões totais motor/roda em ordem de marcha",
+    "brake_bias": "fração dianteira",
+    "brake_power": "m/s² de desaceleração solicitada a 100%"
+  },
+  "controls": {
+    "throttle": [
+      0,
+      1
+    ],
+    "brake": [
+      0,
+      1
+    ],
+    "steer": [
+      -1,
+      1
+    ],
+    "shift": [
+      -1,
+      0,
+      1
+    ],
+    "ers": "bool",
+    "drs": "bool",
+    "xz": "bool, true seleciona baixa resistência"
+  },
+  "surface": {
+    "water_mm": [
+      0,
+      15
+    ],
+    "grass_left": "bool",
+    "grass_right": "bool"
+  },
+  "assists": {
+    "brake": [
+      "desligada",
+      "baixa",
+      "média",
+      "alta"
+    ],
+    "auto_brake": "bool",
+    "tc": [
+      "desligado",
+      "médio",
+      "completo"
+    ],
+    "abs": "bool",
+    "steering": "bool",
+    "recovery": "bool",
+    "stability": "bool",
+    "gearbox": [
+      "automático",
+      "manual",
+      "manual com sugestão"
+    ],
+    "line": [
+      "desligado",
+      "curvas",
+      "completo"
+    ],
+    "pit": "bool",
+    "start": "bool",
+    "ers": "bool",
+    "drs": "bool",
+    "xz": "bool"
+  },
+  "assist_encoding": "Listas em assists indicam os rótulos para os índices inteiros a partir de zero.",
+  "state": {
+    "pos": "Vector2 m",
+    "velocity": "Vector2 m/s",
+    "heading": "rad",
+    "yaw_rate": "rad/s",
+    "inertia": "kg·m²",
+    "front_drive_n": "N",
+    "rear_drive_n": "N",
+    "downforce_n": "N",
+    "damage": [
+      0,
+      1
+    ],
+    "aquaplaning": [
+      0,
+      1
+    ],
+    "rpm": "rpm",
+    "speed_kmh": "km/h",
+    "gear": "int",
+    "suggested_gear": "int",
+    "locked": "bool",
+    "energy_kj": "kJ"
+  },
+  "acceptance": {
+    "monza": {
+      "ramp_s": 8,
+      "peak_yaw_deg_exclusive": 1.5,
+      "repeatable": true
+    },
+    "braking": {
+      "kmh": [
+        320,
+        80
+      ],
+      "peak_yaw_deg_exclusive": 1.5,
+      "abs_lock_ticks": 0
+    },
+    "grass": {
+      "kmh": 220,
+      "tc": 0,
+      "mirror_yaw": true
+    },
+    "water": {
+      "depths_mm": [
+        0,
+        3,
+        6,
+        12
+      ],
+      "loss_monotonic_at_kmh": 220
+    },
+    "collision": "Contato entre corpos orientados com impulso em ambos e conservação do momento linear.",
+    "monaco": "Tempo com downforce mínimo maior que com downforce alto.",
+    "golf": {
+      "drive": "fwd",
+      "rear_drive_n": 0
+    },
+    "multitouch": {
+      "throttle_index": 0,
+      "steer_index": 1,
+      "shift_index": 2,
+      "focus_events": 0
+    }
+  }
+}

@@ -123,7 +123,7 @@
       "baseFuelBurnKgPerMinFullThrottle": 2.85,
       "gearboxType": "ManualHPattern",
       "shiftDurationSec": 0.23,
-      "finalDriveRatio": 3.52,
+      "finalDriveRatio": 4.35,
       "gearRatios": [
         2.42,
         1.66,

@@ -7,4 +7,8 @@
     <Deterministic>true</Deterministic>
     <Optimize>true</Optimize>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Physics/ApexLab/data/seasons/*.json" LogicalName="Seasons.%(Filename).json" />
+    <EmbeddedResource Include="../Physics/ApexLab/data/climates.json" LogicalName="Climates.json" />
+  </ItemGroup>
 </Project>

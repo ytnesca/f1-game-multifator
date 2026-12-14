@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using F1SimCore.Physics.Ghost;
+using F1SimCore.Physics.InputMobile;
 using F1SimCore.Physics.Physics;
 using Godot;
 
@@ -18,7 +19,7 @@ public enum CameraViewMode : byte
 
 /// <summary>
 /// Multi-Scheme PC &amp; Mobile Input Layer (Zero Physics Alteration) + Full Camera Suite &amp; Photo Mode:
-/// - 4 Mobile Schemes: (1) 2 Casual Left/Right Smart-Assist Buttons, (2) Virtual Wheel,
+/// - 4 Mobile Schemes: (1) 2 Left/Right Buttons, (2) Virtual Wheel,
 ///   (3) Low-Pass Filtered Gyroscope, and (4) Customizable Progressive Pedals + Bluetooth Gamepad (w/ Brake Bias &amp; Diff shortcuts).
 /// - PC Schemes: Speed-Sensitive Keyboard, XInput/DirectInput Gamepad, and Force Feedback Wheel (`Mz` + Kerb Texture + `FFBProfile`).
 /// - Cameras: Cockpit (with Translucent/Hidden Halo toggle), T-Cam, Hood, Chase, TV Spectator (free car selector), and Photo Mode w/ native OS Share!
@@ -30,16 +31,29 @@ public sealed class MultiSchemeInputAndCameraDirector
     public HaloCockpitVisibility HaloMode { get; set; } = HaloCockpitVisibility.SemiTransparent22Percent;
     public int SpectatorTargetCarIndex { get; set; }
 
-    // Mobile touch / customizable pedal layout state
-    public float TouchSteerInput { get; set; }
+    private const string TouchConfig = "user://touch.cfg";
+    private readonly bool _mobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
+    private bool _analog;
+    public TrackTouchInput Touch { get; } = new();
+    public bool AnalogSideThrottle
+    {
+        get => _analog;
+        set
+        {
+            if (!_mobile || value == _analog) return;
+            _analog = value;
+            Touch.Reset();
+            using var prefs = new ConfigFile();
+            prefs.SetValue("mobile", "analog_side_throttle", value);
+            if (prefs.Save(TouchConfig) != Error.Ok)
+                GD.PushWarning("Não foi possível salvar a configuração do acelerador lateral.");
+        }
+    }
+
+    // Used by the existing scripted performance probe.
     public float TouchThrottleInput { get; set; }
-    public float TouchBrakeInput { get; set; }
-    public float TouchClutchBiteInput { get; set; }
     public bool TouchAeroLowDragToggle { get; set; }
-    public bool TouchMomOrKersHeld { get; set; }
     public bool TouchPitLimiterToggle { get; set; }
-    public bool TouchUpshiftPulse { get; set; }
-    public bool TouchDownshiftPulse { get; set; }
 
     // Customizable Mobile Pedal Size & Horizontal Margin
     public float MobilePedalScale { get; set; } = 1.0f;
@@ -58,8 +72,11 @@ public sealed class MultiSchemeInputAndCameraDirector
 
     public MultiSchemeInputAndCameraDirector()
     {
-        bool isMobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
-        ActiveControlScheme = isMobile ? ControlInputTag.MobileCasual2Buttons : ControlInputTag.PcKeyboard;
+        ActiveControlScheme = _mobile ? ControlInputTag.MobileCasual2Buttons : ControlInputTag.PcKeyboard;
+        if (!_mobile) return;
+        using var prefs = new ConfigFile();
+        if (prefs.Load(TouchConfig) == Error.Ok)
+            _analog = prefs.GetValue("mobile", "analog_side_throttle", false).AsBool();
     }
 
     public DriverCommandStruct SampleDriverCommand(
@@ -68,9 +85,10 @@ public sealed class MultiSchemeInputAndCameraDirector
         float dt)
     {
         float rawSteer = 0f;
-        float throttle = TouchThrottleInput;
-        float brake = TouchBrakeInput;
-        float clutchDisengage = TouchClutchBiteInput;
+        var touch = Touch.Sample();
+        float throttle = MathF.Max(touch.Throttle01, TouchThrottleInput);
+        float brake = touch.Brake01;
+        float clutchDisengage = touch.ManualClutchDisengage01;
 
         // 1. Keyboard inputs (PC)
         float kbLeft = (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Left)) ? 1f : 0f;
@@ -123,17 +141,10 @@ public sealed class MultiSchemeInputAndCameraDirector
             _filteredGyroTilt += (rawTilt - _filteredGyroTilt) * System.Math.Clamp(GyroLowPassAlpha, 0.04f, 0.65f);
             rawSteer = System.Math.Clamp(_filteredGyroTilt * GyroSensitivity, -1f, 1f);
         }
-        else if (MathF.Abs(TouchSteerInput) > 0.01f)
+        else if (MathF.Abs(touch.SteerMinus1To1) > 0.01f)
         {
-            rawSteer = TouchSteerInput;
-            // Casual 2-Button Mobile Smart Assist: modulates throttle automatically if player isn't touching pedals
-            if (ActiveControlScheme == ControlInputTag.MobileCasual2Buttons && TouchThrottleInput < 0.02f && TouchBrakeInput < 0.02f)
-            {
-                float turnSeverity = MathF.Abs(TouchSteerInput);
-                throttle = turnSeverity > 0.55f && currentSpeedKph > 165f ? 0.35f : 0.88f;
-                if (turnSeverity > 0.75f && currentSpeedKph > 215f)
-                    brake = 0.45f;
-            }
+            // Coasting with the throttle at 0% must remain possible while turning.
+            rawSteer = touch.SteerMinus1To1;
         }
 
         // Speed-dependent progressive steering filter for digital inputs (Keyboard & 2-Button Casual Touch)
@@ -151,17 +162,15 @@ public sealed class MultiSchemeInputAndCameraDirector
         }
 
         // Edge-triggered manual gear shifts & active aero toggles
-        bool shiftUpNow = Input.IsKeyPressed(Key.E) || Input.IsKeyPressed(Key.Pageup) || TouchUpshiftPulse ||
+        bool shiftUpNow = Input.IsKeyPressed(Key.E) || Input.IsKeyPressed(Key.Pageup) ||
                           (connectedPads.Count > 0 && Input.IsJoyButtonPressed(connectedPads[0], JoyButton.RightShoulder));
-        bool shiftDownNow = Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Pagedown) || TouchDownshiftPulse ||
+        bool shiftDownNow = Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Pagedown) ||
                             (connectedPads.Count > 0 && Input.IsJoyButtonPressed(connectedPads[0], JoyButton.LeftShoulder));
 
-        bool upEdge = shiftUpNow && !_prevShiftUpKey;
-        bool downEdge = shiftDownNow && !_prevShiftDownKey;
+        bool upEdge = touch.UpshiftEdge || (shiftUpNow && !_prevShiftUpKey);
+        bool downEdge = touch.DownshiftEdge || (shiftDownNow && !_prevShiftDownKey);
         _prevShiftUpKey = shiftUpNow;
         _prevShiftDownKey = shiftDownNow;
-        TouchUpshiftPulse = false;
-        TouchDownshiftPulse = false;
 
         bool drsKey = Input.IsKeyPressed(Key.R);
         if (drsKey && !_prevDrsKey) TouchAeroLowDragToggle = !TouchAeroLowDragToggle;
@@ -171,7 +180,7 @@ public sealed class MultiSchemeInputAndCameraDirector
         if (pitKey && !_prevPitKey) TouchPitLimiterToggle = !TouchPitLimiterToggle;
         _prevPitKey = pitKey;
 
-        bool momHeld = Input.IsKeyPressed(Key.Space) || TouchMomOrKersHeld ||
+        bool momHeld = Input.IsKeyPressed(Key.Space) || touch.OvertakeOrKersHeld ||
                        (connectedPads.Count > 0 && Input.IsJoyButtonPressed(connectedPads[0], JoyButton.A));
 
         // Output Force Feedback / Haptic Rumble from Mz + Kerb + FlatSpot
@@ -185,7 +194,7 @@ public sealed class MultiSchemeInputAndCameraDirector
             ManualClutchDisengage01 = System.Math.Clamp(clutchDisengage, 0f, 1f),
             UpshiftEdge = upEdge,
             DownshiftEdge = downEdge,
-            AeroLowDragRequested = TouchAeroLowDragToggle || playerCar.Assists.AutoErsAndActiveAero,
+            AeroLowDragRequested = touch.AeroLowDragRequested || TouchAeroLowDragToggle || playerCar.Assists.AutoErsAndActiveAero,
             OvertakeOrKersHeld = momHeld,
             PitLimiterActive = TouchPitLimiterToggle
         };

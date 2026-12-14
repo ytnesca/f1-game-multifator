@@ -14,7 +14,8 @@ public enum TireCompoundType : byte
     Medium = 4,
     Hard = 5,
     Intermediate = 6,
-    ExtremeWet = 7
+    ExtremeWet = 7,
+    StreetPerformance = 8
 }
 
 /// <summary>
@@ -134,7 +135,13 @@ public readonly struct TireCompoundSpec
         new(TireCompoundType.ExtremeWet,
             1.32f, 9.2f, 1.42f, 0.00f, 0.140f,
             1.34f, 8.2f, 1.34f, -0.05f, 0.165f, 0.18f,
-            0.040f, 7.8f, 1.95f, 38f, 68f, 0.12f, 0.28f, 0.0210f, 8.50f, 0.018f)
+            0.040f, 7.8f, 1.95f, 38f, 68f, 0.12f, 0.28f, 0.0210f, 8.50f, 0.018f),
+
+        // Road summer tyre, effective friction and thermal window at touring pressures.
+        new(TireCompoundType.StreetPerformance,
+            1.02f, 10.8f, 1.48f, 0.10f, 0.130f,
+            1.04f, 8.5f, 1.34f, -0.10f, 0.155f, 0.12f,
+            0.032f, 8.4f, 1.90f, 30f, 68f, 0.08f, 0.22f, 0.0030f, 3.40f, 0.012f)
     };
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

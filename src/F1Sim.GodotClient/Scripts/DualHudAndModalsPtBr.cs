@@ -24,7 +24,7 @@ public enum ActiveGameMode : byte
 /// 100% Native-Resolution CanvasLayer UI (Unaffected by 3D SubViewport 65%–100% Scaling!):
 /// - Dual HUD: Historical Era-Authentic Instrument Cluster (1950s Analog / 1990s LED / 2026 OLED)
 ///   OR Minimalist Intuitive Telemetry (4-Tire/Brake Thermal Colors, Downforce Vectors, Live Track Grip mu, Delta vs Best/.f1ghost).
-/// - 4 Mobile Touch Layouts (incl. 2 Casual Left/Right Smart-Assist Buttons + Customizable Progressive Pedals) &amp; Manual Clutch Bite-Point Bar.
+/// - 4 Mobile Touch Layouts (incl. 2 Left/Right Buttons + Customizable Progressive Pedals) &amp; Manual Clutch Bite-Point Bar.
 /// - Modals: Era-Filtered Garage w/ Practical Tooltips &amp; Weather-Auto Presets, Offline 2D QR Code `.f1ghost` Viewer,
 ///   1-Tap Mod Importer (`DisplayServer.FileDialogShow`), and Modular Offline Storage Manager (&lt;350 MB).
 /// </summary>
@@ -49,11 +49,6 @@ public partial class DualHudAndModalsPtBr : Control
 
     // Touch controls container so user can resize/reposition pedals live
     private Control _touchOverlayRoot = null!;
-    private Button _btnBrakePedal = null!;
-    private Button _btnThrottlePedal = null!;
-    private Button _btnSteerLeft = null!;
-    private Button _btnSteerRight = null!;
-    private HSlider _virtualWheelSlider = null!;
 
     public void BindSimulation(SimulationBootstrap sim)
     {
@@ -68,6 +63,9 @@ public partial class DualHudAndModalsPtBr : Control
         BuildMobileTouchOverlay();
         BuildGarageAndGlossaryModal();
         BuildGhostQrModsAndStorageModal();
+        BuildDrivingMenus();
+        _garageModal.VisibilityChanged += RefreshTouchOverlay;
+        _ghostModsStorageModal.VisibilityChanged += RefreshTouchOverlay;
     }
 
     public void ShowToast(string messagePtBr)
@@ -88,7 +86,7 @@ public partial class DualHudAndModalsPtBr : Control
 
     public override void _Draw()
     {
-        if (_sim == null || HideHudForPhotoMode) return;
+        if (_sim == null || HideHudForPhotoMode || _menuBackdrop.Visible) return;
 
         Vector2 vp = GetViewportRect().Size;
         ref readonly VehiclePhysicsState car = ref _sim.PlayerVehicle;
@@ -131,6 +129,10 @@ public partial class DualHudAndModalsPtBr : Control
                     break;
             }
         }
+
+        if (_sim.SuggestedGear > 0)
+            DrawString(ThemeDB.FallbackFont, new Vector2(vp.X / 2 - 95f, vp.Y - 190f),
+                $"Sugestão de marcha   {_sim.SuggestedGear}", HorizontalAlignment.Center, 190f, 17, Colors.Cyan);
 
         // 4. Top-Right Compact Engineering Telemetry & Governor Audit Card
         DrawCompactSessionAndGovernorCard(vp, in car, era);
@@ -408,6 +410,9 @@ public partial class DualHudAndModalsPtBr : Control
         var row1 = new HBoxContainer();
         vbox.AddChild(row1);
 
+        var pause = new Button { Text = "Pausa", FocusMode = FocusModeEnum.None };
+        pause.Pressed += () => ShowDriveMenu(MenuPage.Pause);
+        row1.AddChild(pause);
         int[] anchorIndices = { 0, 4, 7, 11 };
         string[] anchorLabels = { "★ 1955 Dianteiro", "★ 1986 Turbo 1.5L", "★ 2004 V10 Sulcado", "★ 2026 Aero X/Z" };
         for (int i = 0; i < anchorIndices.Length; i++)
@@ -453,6 +458,7 @@ public partial class DualHudAndModalsPtBr : Control
         modeOpt.AddItem("Modo: Campeonato Histórico", 3);
         modeOpt.AddItem("Modo: Desafios 1950–2026", 4);
         modeOpt.AddItem("Modo: Micro-Tutorial 60s", 5);
+        modeOpt.Selected = (int)_sim.CurrentMode;
         modeOpt.ItemSelected += idx => _sim.StartGameMode((ActiveGameMode)idx);
         row2.AddChild(modeOpt);
 
@@ -498,7 +504,7 @@ public partial class DualHudAndModalsPtBr : Control
         btnTouch.Pressed += () =>
         {
             ShowMobileTouchControls = !ShowMobileTouchControls;
-            _touchOverlayRoot.Visible = ShowMobileTouchControls;
+            RefreshTouchOverlay();
         };
         row2.AddChild(btnTouch);
 
@@ -523,140 +529,12 @@ public partial class DualHudAndModalsPtBr : Control
 
     private void BuildMobileTouchOverlay()
     {
-        _touchOverlayRoot = new Control
+        _touchOverlayRoot = new TrackTouchOverlay
         {
-            AnchorRight = 1f,
-            AnchorBottom = 1f,
-            MouseFilter = MouseFilterEnum.Ignore,
+            Director = _sim.InputAndCamera,
             Visible = ShowMobileTouchControls
         };
         AddChild(_touchOverlayRoot);
-
-        // Mobile Scheme Switcher (2 Casual Buttons / Virtual Wheel / Low-Pass Gyro) + Pedal Size Customizer
-        var schemeBar = new HBoxContainer { Position = new Vector2(16f, 225f) };
-        var btn2Casual = new Button { Text = "2 Botões Casuais" };
-        btn2Casual.Pressed += () =>
-        {
-            _sim.InputAndCamera.ActiveControlScheme = ControlInputTag.MobileCasual2Buttons;
-            _btnSteerLeft.Visible = _btnSteerRight.Visible = true;
-            _virtualWheelSlider.Visible = false;
-        };
-        var btnVWheel = new Button { Text = "Volante Virtual" };
-        btnVWheel.Pressed += () =>
-        {
-            _sim.InputAndCamera.ActiveControlScheme = ControlInputTag.MobileVirtualWheel;
-            _btnSteerLeft.Visible = _btnSteerRight.Visible = false;
-            _virtualWheelSlider.Visible = true;
-        };
-        var btnGyro = new Button { Text = "Giroscópio Filtro" };
-        btnGyro.Pressed += () =>
-        {
-            _sim.InputAndCamera.ActiveControlScheme = ControlInputTag.MobileGyroscope;
-            _btnSteerLeft.Visible = _btnSteerRight.Visible = false;
-            _virtualWheelSlider.Visible = false;
-        };
-        var btnPedalSize = new Button { Text = "Pedais +/-" };
-        btnPedalSize.Pressed += () =>
-        {
-            _sim.InputAndCamera.MobilePedalScale = _sim.InputAndCamera.MobilePedalScale >= 1.25f ? 0.85f : _sim.InputAndCamera.MobilePedalScale + 0.20f;
-            ApplyCustomizableMobilePedalLayout();
-        };
-        schemeBar.AddChild(btn2Casual);
-        schemeBar.AddChild(btnVWheel);
-        schemeBar.AddChild(btnGyro);
-        schemeBar.AddChild(btnPedalSize);
-        _touchOverlayRoot.AddChild(schemeBar);
-
-        // Left Steering Controls: 2 Casual Left/Right Smart-Assist Buttons + Virtual Steering Slider
-        _btnSteerLeft = new Button { Text = "◄ ESQ", CustomMinimumSize = new Vector2(115f, 110f), AnchorTop = 1f, AnchorBottom = 1f, OffsetLeft = 24f, OffsetTop = -140f, OffsetRight = 139f, OffsetBottom = -30f };
-        _btnSteerLeft.ButtonDown += () => _sim.InputAndCamera.TouchSteerInput = -1f;
-        _btnSteerLeft.ButtonUp += () => _sim.InputAndCamera.TouchSteerInput = 0f;
-
-        _btnSteerRight = new Button { Text = "DIR ►", CustomMinimumSize = new Vector2(115f, 110f), AnchorTop = 1f, AnchorBottom = 1f, OffsetLeft = 152f, OffsetTop = -140f, OffsetRight = 267f, OffsetBottom = -30f };
-        _btnSteerRight.ButtonDown += () => _sim.InputAndCamera.TouchSteerInput = +1f;
-        _btnSteerRight.ButtonUp += () => _sim.InputAndCamera.TouchSteerInput = 0f;
-
-        _virtualWheelSlider = new HSlider
-        {
-            MinValue = -1.0,
-            MaxValue = 1.0,
-            Step = 0.01,
-            Value = 0.0,
-            Visible = false,
-            AnchorTop = 1f,
-            AnchorBottom = 1f,
-            OffsetLeft = 28f,
-            OffsetTop = -110f,
-            OffsetRight = 290f,
-            OffsetBottom = -60f
-        };
-        _virtualWheelSlider.ValueChanged += v => _sim.InputAndCamera.TouchSteerInput = (float)v;
-
-        _touchOverlayRoot.AddChild(_btnSteerLeft);
-        _touchOverlayRoot.AddChild(_btnSteerRight);
-        _touchOverlayRoot.AddChild(_virtualWheelSlider);
-
-        // Right Customizable Progressive Touch Pedals + Action Buttons (DRS/ModeX, MOM/KERS, Bite-Point Clutch)
-        _btnBrakePedal = new Button { Text = "FREIO" };
-        _btnBrakePedal.ButtonDown += () => _sim.InputAndCamera.TouchBrakeInput = 1f;
-        _btnBrakePedal.ButtonUp += () => _sim.InputAndCamera.TouchBrakeInput = 0f;
-
-        _btnThrottlePedal = new Button { Text = "ACEL" };
-        _btnThrottlePedal.ButtonDown += () => _sim.InputAndCamera.TouchThrottleInput = 1f;
-        _btnThrottlePedal.ButtonUp += () => _sim.InputAndCamera.TouchThrottleInput = 0f;
-
-        _touchOverlayRoot.AddChild(_btnBrakePedal);
-        _touchOverlayRoot.AddChild(_btnThrottlePedal);
-        ApplyCustomizableMobilePedalLayout();
-
-        var actionCol = new VBoxContainer
-        {
-            AnchorLeft = 1f,
-            AnchorRight = 1f,
-            AnchorTop = 1f,
-            AnchorBottom = 1f,
-            OffsetLeft = -275f,
-            OffsetTop = -285f,
-            OffsetRight = -24f,
-            OffsetBottom = -175f
-        };
-        var actionRow = new HBoxContainer();
-        var bAero = new Button { Text = "DRS / Modo X" };
-        bAero.Pressed += () => _sim.InputAndCamera.TouchAeroLowDragToggle = !_sim.InputAndCamera.TouchAeroLowDragToggle;
-        var bMom = new Button { Text = "MOM / KERS" };
-        bMom.ButtonDown += () => _sim.InputAndCamera.TouchMomOrKersHeld = true;
-        bMom.ButtonUp += () => _sim.InputAndCamera.TouchMomOrKersHeld = false;
-        var bClutch = new Button { Text = "Bite 50%" };
-        bClutch.ButtonDown += () => _sim.InputAndCamera.TouchClutchBiteInput = 0.50f;
-        bClutch.ButtonUp += () => _sim.InputAndCamera.TouchClutchBiteInput = 0f;
-        actionRow.AddChild(bAero);
-        actionRow.AddChild(bMom);
-        actionRow.AddChild(bClutch);
-        actionCol.AddChild(actionRow);
-        _touchOverlayRoot.AddChild(actionCol);
-    }
-
-    private void ApplyCustomizableMobilePedalLayout()
-    {
-        float s = _sim.InputAndCamera.MobilePedalScale;
-        float inset = _sim.InputAndCamera.MobilePedalHorizontalInsetPx;
-        float w = 108f * s;
-        float hThrot = 135f * s;
-        float hBrk = 105f * s;
-
-        _btnThrottlePedal.AnchorLeft = _btnThrottlePedal.AnchorRight = 1f;
-        _btnThrottlePedal.AnchorTop = _btnThrottlePedal.AnchorBottom = 1f;
-        _btnThrottlePedal.OffsetRight = -inset;
-        _btnThrottlePedal.OffsetLeft = -inset - w;
-        _btnThrottlePedal.OffsetBottom = -26f;
-        _btnThrottlePedal.OffsetTop = -26f - hThrot;
-
-        _btnBrakePedal.AnchorLeft = _btnBrakePedal.AnchorRight = 1f;
-        _btnBrakePedal.AnchorTop = _btnBrakePedal.AnchorBottom = 1f;
-        _btnBrakePedal.OffsetRight = -inset - w - 14f;
-        _btnBrakePedal.OffsetLeft = -inset - 2f * w - 14f;
-        _btnBrakePedal.OffsetBottom = -26f;
-        _btnBrakePedal.OffsetTop = -26f - hBrk;
     }
 
     public void ToggleGarageModal()

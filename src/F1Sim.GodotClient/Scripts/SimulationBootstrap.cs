@@ -56,6 +56,16 @@ public partial class SimulationBootstrap : Node3D
     public ref readonly WeatherTrackLutState WeatherLut => ref _weatherLut;
     public ref readonly RaceRulesState RaceRules => ref _raceRules;
     public ref readonly StaticReplayRingBuffer ReplayRingBuffer => ref _replayRing;
+    public DrivingAssists PlayerAids { get; private set; }
+    public int SuggestedGear => PlayerAids.GearSuggestion(in _vehiclesBuffer[0], in _bakedEras[CurrentEraIndex]);
+    private int _warningsAtLapStart;
+
+    public void SetDrivingAssists(DrivingAssists settings)
+    {
+        PlayerAids = settings;
+        _vehiclesBuffer[0].Assists = settings.SolverSettings;
+    }
+
     public DriverCommandStruct LastPlayerCommand => _lastPlayerCmd;
 
     // Pre-allocated Ghost Lap Recording & Deterministic Ghost Car Playback (0 Heap Allocs in Tick!)
@@ -94,6 +104,7 @@ public partial class SimulationBootstrap : Node3D
     public override void _Ready()
     {
         LoadDataAndExternalMods();
+        PlayerAids = DrivingAssists.Defaults(OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile"));
 
         // Pre-allocate 90-minute 100% Race Static Ring Buffer once (648,000 ticks = 7.78 MB, 0 runtime allocations!)
         _replayRing = StaticReplayRingBuffer.AllocateFullRace();
@@ -128,13 +139,15 @@ public partial class SimulationBootstrap : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_activeGridCarCount <= 0) return;
+        if (_activeGridCarCount <= 0 || _hudUi.IsMenuOpen) return;
 
         float dt = ZeroAllocPhysicsWorld.OuterDt;
         _sessionElapsedSec += dt;
 
         // 1. Sample Player Command (Zero Physics Alteration Input Layer)
         _lastPlayerCmd = InputAndCamera.SampleDriverCommand(ref _vehiclesBuffer[0], _vehiclesBuffer[0].SpeedKph, dt);
+        PlayerAids.Apply(in _vehiclesBuffer[0], in _bakedEras[CurrentEraIndex], in _bakedTrack,
+            in _raceRules, ref _lastPlayerCmd);
         _commandsBuffer[0] = _lastPlayerCmd;
 
         // 2. Compute Zero-Allocation Physics-Based AI Commands for Remaining Grid Cars (Up to 19 Opponents)
@@ -151,6 +164,7 @@ public partial class SimulationBootstrap : Node3D
                 out _commandsBuffer[i]);
         }
 
+        float lapDuration = _vehiclesBuffer[0].CurrentLapTimeSec;
         int prevPlayerLap = _vehiclesBuffer[0].CurrentLap;
         float prevBestLap = _vehiclesBuffer[0].BestLapTimeSec;
 
@@ -197,13 +211,17 @@ public partial class SimulationBootstrap : Node3D
                     : (_currentLapGhostTickCount / 120.0f));
             }
             _currentLapGhostTickCount = 0;
+            if (CurrentMode == ActiveGameMode.FreePracticeHotlap && lapDuration > 20f &&
+                _warningsAtLapStart == PlayerVehicle.Sporting.TrackLimitWarnings)
+                OnPracticeCompleted();
+            _warningsAtLapStart = PlayerVehicle.Sporting.TrackLimitWarnings;
         }
     }
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        HandleDesktopKeyboardShortcuts();
+        if (!_hudUi.IsMenuOpen) HandleDesktopKeyboardShortcuts();
 
         // 1. Govern 3D SubViewport Resolution Scale (65%–100%) with 15/90-frame Temporal Hysteresis!
         FrameGovernor.MonitorFrameAndGovern3DViewport(dt, WorldSubViewport3D, _sunLight);
@@ -231,13 +249,13 @@ public partial class SimulationBootstrap : Node3D
                 _camera3D,
                 _carNodes3D[camCarIdx],
                 in _vehiclesBuffer[camCarIdx],
-                ErasCatalog.Eras[_vehiclesBuffer[camCarIdx].EraIndex].CgHeightM,
+                _bakedEras[_vehiclesBuffer[camCarIdx].EraIndex].CgHeightM,
                 dt);
         }
 
         // 4. Pump Real-Time 44.1 kHz Engine DSP Audio Harmonics & Sync Track LUT / FIA Gantry
-        _audioDsp.PumpDspFrames(in _vehiclesBuffer[0], CurrentEraDto, _lastPlayerCmd.Throttle01, dt);
-        _trackBuilder3D.SyncDynamicTrackSignage(in _bakedTrack, in _raceRules, _vehiclesBuffer[0].Assists.DynamicRacingLine3D);
+        if (!_hudUi.IsMenuOpen) _audioDsp.PumpDspFrames(in _vehiclesBuffer[0], CurrentEraDto, _lastPlayerCmd.Throttle01, dt);
+        _trackBuilder3D.SyncDynamicTrackSignage(in _bakedTrack, in _raceRules, PlayerAids.RacingLine);
 
         _lutUploadFrameCounter++;
         if (_lutUploadFrameCounter >= 12)
@@ -250,6 +268,7 @@ public partial class SimulationBootstrap : Node3D
 
     public void SelectEraAndRebuild(int eraIndex)
     {
+        ResetSeasonOverride();
         CurrentEraIndex = System.Math.Clamp(eraIndex, 0, ErasCatalog.Eras.Count - 1);
         RebuildTrackAndGridSession(standingStartLights: CurrentMode != ActiveGameMode.FreePracticeHotlap);
         _hudUi?.ShowToast($"Era selecionada: {CurrentEraDto.IpSafeCarName} ({CurrentEraDto.YearStart}–{CurrentEraDto.YearEnd})");
@@ -265,6 +284,7 @@ public partial class SimulationBootstrap : Node3D
     public void SetWeatherCondition(WeatherCondition condition)
     {
         _weatherLut = WeatherTrackLutState.Create(condition, CurrentTrackDto.AmbientTempC, CurrentTrackDto.TrackTempC, CurrentTrackDto.AltitudeMeters);
+        ConfigureClimate(ref _weatherLut);
         _trackBuilder3D.UploadWeatherLutTexture(in _weatherLut);
 
         // Weather-Intelligent Auto-Preset Suggestion
@@ -319,6 +339,7 @@ public partial class SimulationBootstrap : Node3D
             case ActiveGameMode.HistoricalChallenge1950To2026:
                 var ch = LocalizationAndGlossaryPtBr.HistoricalChallenges[_challengeCursor % LocalizationAndGlossaryPtBr.HistoricalChallenges.Count];
                 _challengeCursor++;
+                ResetSeasonOverride();
                 CurrentEraIndex = ch.EraIndex;
                 CurrentTrackIndex = ch.TrackIndex;
                 ActiveObjectiveBannerPtBr = $"{ch.TitlePtBr} (Alvo {ch.TargetLapSec:F1}s): {ch.NarrativePtBr}";
@@ -405,9 +426,11 @@ public partial class SimulationBootstrap : Node3D
 
     private void RebuildTrackAndGridSession(bool standingStartLights, int? overrideGridCars = null)
     {
+        RefreshDevelopedProfile();
         bool isMobileLod = FrameGovernor.CurrentTier != HardwareBudgetTier.PcDesktopUltra_240HzAll20;
         _bakedTrack = TrackSplineCompiler.Compile1To1(CurrentTrackDto, 1.25f);
         _weatherLut = WeatherTrackLutState.Create(_weatherLut.Condition, CurrentTrackDto.AmbientTempC, CurrentTrackDto.TrackTempC, CurrentTrackDto.AltitudeMeters);
+        ConfigureClimate(ref _weatherLut);
         _raceRules = RaceRulesState.CreateGreen();
         if (standingStartLights) _raceRules.ArmFiveLightStart();
 
@@ -415,11 +438,12 @@ public partial class SimulationBootstrap : Node3D
 
         int defaultCars = FrameGovernor.CurrentTier switch
         {
-            HardwareBudgetTier.PcDesktopUltra_240HzAll20 => 10,
-            HardwareBudgetTier.MobileStandard60_240HzPlayer_120HzAi => 8,
+            HardwareBudgetTier.PcDesktopUltra_240HzAll20 => 20,
+            HardwareBudgetTier.MobileStandard60_240HzPlayer_120HzAi => 20,
             HardwareBudgetTier.MobileEntry3Gb_30Fps_ReducedGrid => 8,
             _ => 4 // Ultra-Lite 2 GB RAM (1-6 cars)
         };
+        if (CurrentMode == ActiveGameMode.FreePracticeHotlap) defaultCars = 1;
         _activeGridCarCount = System.Math.Clamp(overrideGridCars ?? defaultCars, 1, FrameGovernor.MaxRecommendedGridCars);
 
         foreach (var oldCar in _carNodes3D)
@@ -429,15 +453,8 @@ public partial class SimulationBootstrap : Node3D
         _ghostCarNode3D = null;
 
         ref readonly EraBakedConfig eraBaked = ref _bakedEras[CurrentEraIndex];
-        bool isMobileOs = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
-        AssistSettingsStruct playerAssists = isMobileOs ? AssistSettingsStruct.AccessibleMobile : new AssistSettingsStruct
-        {
-            TractionControl = TractionAssistLevel.Off,
-            AntiLockBrakes = false,
-            AutoGearbox = true,
-            AutoErsAndActiveAero = false,
-            DynamicRacingLine3D = true
-        };
+        AssistSettingsStruct playerAssists = PlayerAids.SolverSettings;
+        _warningsAtLapStart = 0;
 
         // Intelligent Default Track Preset (Low Drag on Brianza, Max Downforce on Monte Carlo, Balanced on Interlagos)
         SetupPresetKind autoPreset = CurrentTrackDto.TrackId.Contains("brianza", StringComparison.OrdinalIgnoreCase)
@@ -459,6 +476,7 @@ public partial class SimulationBootstrap : Node3D
             float gridLateralM = i == 0 ? 0f : ((i % 2 == 0) ? -2.4f : 2.4f);
             float rollingSpeedMps = standingStartLights ? 0f : 32f;
             _vehiclesBuffer[i].PlaceOnTrack(in eraBaked, in _bakedTrack, in _weatherLut, gridSlotDistM, gridLateralM, rollingSpeedMps);
+            if (!isPlayer) ApplyOpponentTeam(ref _vehiclesBuffer[i], i);
 
             var carNode = new ProceduralCarNode3D { Name = $"Monoposto_{i:00}" };
             uint? customColor = isPlayer ? null : aiTeamColors[i % aiTeamColors.Length];
@@ -546,14 +564,14 @@ public partial class SimulationBootstrap : Node3D
         _hudUi?.ShowToast($"Volta Fantasma salva automaticamente ({lapTimeSec:F3}s -> {Path.GetFileName(path)})!");
     }
 
-    private static ActiveAssistFlags PackAssistFlags(in AssistSettingsStruct a)
+    private ActiveAssistFlags PackAssistFlags(in AssistSettingsStruct a)
     {
         ActiveAssistFlags f = ActiveAssistFlags.None;
         if (a.TractionControl == TractionAssistLevel.Low) f |= ActiveAssistFlags.TractionControlLow;
         if (a.TractionControl == TractionAssistLevel.High) f |= ActiveAssistFlags.TractionControlHigh;
         if (a.AntiLockBrakes) f |= ActiveAssistFlags.AntiLockBrakes;
         if (a.AutoGearbox) f |= ActiveAssistFlags.AutoGearbox;
-        if (a.AutoErsAndActiveAero) f |= ActiveAssistFlags.AutoErsAndActiveAero;
+        if (a.AutoErsAndActiveAero || PlayerAids.Ers || PlayerAids.Drs || PlayerAids.ModeXZ) f |= ActiveAssistFlags.AutoErsAndActiveAero;
         if (a.PredictiveTouchCounterSteer) f |= ActiveAssistFlags.PredictiveTouchCounterSteer;
         return f;
     }
@@ -760,6 +778,14 @@ public partial class SimulationBootstrap : Node3D
             GetTree().Quit(1);
             return;
         }
+
+        if (!_hudUi.CheckAssistNavigation())
+        {
+            GD.PrintErr("[SMOKE-TEST-FAIL] Navegação de assistências indisponível.");
+            GetTree().Quit(1);
+            return;
+        }
+        GD.Print("[SMOKE-TEST] Assistências no menu inicial e na pausa validadas.");
 
         // Exercise all 4 Sprint-2 Anchor Eras (1955, 1986, 2004, 2026) in rolling motion through 120Hz/240Hz steps + procedural 3D meshes + QR Ghost
         StartGameMode(ActiveGameMode.FreePracticeHotlap);

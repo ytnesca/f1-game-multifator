@@ -1,0 +1,9 @@
+.godot/
+*.tmp
+*.keystore
+*.apk
+*.pck
+*.exe
+*.x86_64
+.android/
+build/

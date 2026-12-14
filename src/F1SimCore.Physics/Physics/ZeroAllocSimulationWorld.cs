@@ -135,6 +135,8 @@ public struct VehiclePhysicsState
     public float LateralG;
     public float SteerWheelAngleRad;
     public float EffectiveTrackGripCoeff;
+    public float CollisionDamage01;
+    public float CollisionRecoverySec;
 
     public float SplineDistanceM;
     public int CurrentLap;
@@ -246,7 +248,7 @@ public struct VehiclePhysicsState
 
         if (initialSpeedMps > 5f)
         {
-            float rOmega = initialSpeedMps / era.WheelRadiusRearM;
+            float rOmega = initialSpeedMps / (era.FrontWheelDrive ? era.WheelRadiusFrontM : era.WheelRadiusRearM);
             ReadOnlySpan<float> gears = era.GearRatios;
             int chosen = 1;
             for (int g = 0; g < era.ForwardGearCount; g++)
@@ -324,6 +326,7 @@ public static class ZeroAllocPhysicsWorld
         Span<float> gapAheadSec = stackalloc float[32];
         Span<float> wakeAlign01 = stackalloc float[32];
         int cappedCount = System.Math.Min(carCount, 32);
+        Span<DriverCommandStruct> executed = stackalloc DriverCommandStruct[cappedCount];
 
         for (int i = 0; i < cappedCount; i++)
         {
@@ -352,6 +355,10 @@ public static class ZeroAllocPhysicsWorld
                 }
             }
 
+            car.CollisionRecoverySec = MathF.Max(0f, car.CollisionRecoverySec - OuterDt);
+            cmd.Throttle01 *= 1f - 0.40f * car.CollisionDamage01;
+            executed[i] = cmd;
+
             // Adaptive Frequency Scaling:
             // - PC Desktop: 240 Hz sub-stepping for ALL 20 cars
             // - Mobile Standard (60 FPS): 240 Hz sub-stepping for Player car + 120 Hz for 19 AI cars
@@ -377,7 +384,15 @@ public static class ZeroAllocPhysicsWorld
                 cmd.UpshiftEdge = false;
                 cmd.DownshiftEdge = false;
             }
+        }
 
+        // Resolve the full field at the common 120 Hz boundary, before publishing
+        // poses or recording the player's post-impact speed.
+        VehicleContacts.ResolveGrid(vehicles[..cappedCount], eraCatalogBaked);
+        for (int i = 0; i < cappedCount; i++)
+        {
+            ref VehiclePhysicsState car = ref vehicles[i];
+            DriverCommandStruct cmd = executed[i];
             car.CapturePose(out car.CurrPose);
 
             // Record Player Car into the 7.78 MB Pre-Allocated 90-Minute Ring Buffer (0 Heap Bytes!)
@@ -422,6 +437,9 @@ public static class ZeroAllocPhysicsWorld
         Span<WheelCornerStruct> ws = car.Wheels;
         float mass = era.DryMassKg + car.Powertrain.FuelRemainingKg;
 
+        int driven = era.FrontWheelDrive ? 0 : 2;
+        float driveSlip = MathF.Max(ws[driven].SlipRatio, ws[driven + 1].SlipRatio);
+
         // Manual or Auto Gear Shifts
         if (cmd.UpshiftEdge && car.Powertrain.CurrentGear < era.ForwardGearCount && car.Powertrain.ShiftCutTimerSec <= 0f)
         {
@@ -434,12 +452,11 @@ public static class ZeroAllocPhysicsWorld
 
         if (car.Assists.AutoGearbox && car.Powertrain.ShiftCutTimerSec <= 0f)
         {
-            float rearSlipMax = MathF.Max(ws[2].SlipRatio, ws[3].SlipRatio);
             if (car.Powertrain.CurrentGear >= 1 &&
                 car.Powertrain.CurrentGear < era.ForwardGearCount &&
                 car.Powertrain.EngineRpm >= era.MaxRpm * 0.942f &&
                 cmd.Throttle01 > 0.45f &&
-                (rearSlipMax < 0.32f || car.Powertrain.EngineRpm >= era.MaxRpm * 0.985f))
+                (driveSlip < 0.32f || car.Powertrain.EngineRpm >= era.MaxRpm * 0.985f))
             {
                 RequestShiftZeroAlloc(in era, ref car.Powertrain, car.Powertrain.CurrentGear + 1);
             }
@@ -535,11 +552,10 @@ public static class ZeroAllocPhysicsWorld
         float tcScale = 1f;
         if (tcStrength > 0.01f)
         {
-            float maxRearSlip = MathF.Max(ws[2].SlipRatio, ws[3].SlipRatio);
             float thresh = comp.PeakSlipRatio * (1.35f - 0.35f * tcStrength);
-            if (maxRearSlip > thresh)
+            if (driveSlip > thresh)
             {
-                float cut = tcStrength * System.Math.Clamp(((maxRearSlip - thresh) / comp.PeakSlipRatio) * 1.45f, 0f, 0.92f);
+                float cut = tcStrength * System.Math.Clamp(((driveSlip - thresh) / comp.PeakSlipRatio) * 1.45f, 0f, 0.92f);
                 tcScale = System.Math.Clamp(1f - cut, 0.08f, 1f);
             }
         }
@@ -579,8 +595,8 @@ public static class ZeroAllocPhysicsWorld
             ws,
             weather.AmbientTempC,
             subDt,
-            out float driveRL,
-            out float driveRR,
+            out float driveLeft,
+            out float driveRight,
             out FloatArray4 brakeTorques);
 
         // 4. Pacejka Tire Forces & 6-DOF Rigid Body Accumulation
@@ -624,7 +640,7 @@ public static class ZeroAllocPhysicsWorld
 
             float vxW = Vec3.Dot(in vPatch, in wRight);
             float vzW = Vec3.Dot(in vPatch, in wFwd);
-            float drvT = i == 2 ? driveRL : (i == 3 ? driveRR : 0f);
+            float drvT = i == driven ? driveLeft : (i == driven + 1 ? driveRight : 0f);
 
             ZeroAllocVehicleSolvers.SolvePacejkaThermalWheel(
                 in era,
@@ -813,6 +829,8 @@ public static class ZeroAllocPhysicsWorld
         ref readonly TireCompoundSpec comp = ref TireCompoundSpec.Get(car.Setup.Compound);
         ReadOnlySpan<WheelCornerStruct> ws = car.Wheels;
 
+        int driven = era.FrontWheelDrive ? 0 : 2;
+        float driveSlip = MathF.Max(ws[driven].SlipRatio, ws[driven + 1].SlipRatio);
         float sNow = car.SplineDistanceM;
         float vNow = MathF.Max(0f, car.ForwardSpeedMps);
         float lookM = System.Math.Clamp(11f + 0.42f * vNow, 12f, 48f);
@@ -892,19 +910,28 @@ public static class ZeroAllocPhysicsWorld
         if (brakeCmd < 0.05f)
         {
             throtCmd = vNow > minCornerV * 1.04f ? 0.22f : System.Math.Clamp(1.08f - 0.55f * MathF.Abs(steerNorm), 0.25f, 1f);
-            float rearSlip = MathF.Max(ws[2].SlipRatio, ws[3].SlipRatio);
-            if (rearSlip > comp.PeakSlipRatio * 0.82f)
+            if (driveSlip > comp.PeakSlipRatio * 0.82f)
             {
-                float ex = (rearSlip - comp.PeakSlipRatio * 0.82f) / comp.PeakSlipRatio;
+                float ex = (driveSlip - comp.PeakSlipRatio * 0.82f) / comp.PeakSlipRatio;
                 throtCmd *= System.Math.Clamp(1f - ex * 1.85f, 0.08f, 1f);
             }
         }
 
+        if (car.CollisionRecoverySec > 0f)
+        {
+            // Recover through the same steering/brake inputs as a human. The
+            // chassis keeps its post-impact velocity, including any induced yaw.
+            float recovery = MathF.Min(1f, car.CollisionRecoverySec * 5f);
+            steerNorm = System.Math.Clamp(steerNorm + recovery *
+                (0.65f * sideslip - 0.25f * car.AngularVelocityBody.Y), -1f, 1f);
+            throtCmd *= 1f - recovery;
+            if (vNow > 5f) brakeCmd = MathF.Max(brakeCmd, recovery * 0.32f);
+        }
+
         bool up = false, down = false;
-        float rSlip = MathF.Max(ws[2].SlipRatio, ws[3].SlipRatio);
         if (car.Powertrain.ShiftCutTimerSec <= 0f)
         {
-            if (car.Powertrain.CurrentGear < era.ForwardGearCount && car.Powertrain.EngineRpm >= era.MaxRpm * 0.96f && throtCmd > 0.35f && rSlip < 0.28f)
+            if (car.Powertrain.CurrentGear < era.ForwardGearCount && car.Powertrain.EngineRpm >= era.MaxRpm * 0.96f && throtCmd > 0.35f && driveSlip < 0.28f)
                 up = true;
             else if (car.Powertrain.CurrentGear > 1 && car.Powertrain.EngineRpm <= MathF.Max(era.IdleRpm * 1.45f, era.MaxRpm * 0.59f) && brakeCmd > 0.15f)
                 down = true;

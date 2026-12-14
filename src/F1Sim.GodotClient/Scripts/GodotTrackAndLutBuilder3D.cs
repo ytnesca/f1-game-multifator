@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using F1SimCore.Physics.Math;
 using F1SimCore.Physics.Rules;
+using F1SimCore.Physics.Physics;
 using F1SimCore.Physics.Track;
 using F1SimCore.Physics.Weather;
 using Godot;
@@ -26,6 +27,7 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
     private readonly StandardMaterial3D[] _gantryLightMats = new StandardMaterial3D[5];
     private StandardMaterial3D? _flagPanelMaterial;
     private MeshInstance3D? _dynamicRacingLineMesh;
+    private MeshInstance3D? _cornerRacingLineMesh;
 
     public bool ShaderCompiledCleanly { get; private set; }
 
@@ -99,7 +101,8 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         BuildStartGantryAndFlagPanels(in baked);
 
         // 8. 3D Dynamic Racing Line Ribbon (Toggleable Accessibility Assist)
-        BuildDynamicRacingLine3D(in baked);
+        _dynamicRacingLineMesh = BuildDynamicRacingLine3D(in baked, false);
+        _cornerRacingLineMesh = BuildDynamicRacingLine3D(in baked, true);
     }
 
     public void UploadWeatherLutTexture(in WeatherTrackLutState weather)
@@ -122,10 +125,12 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         _lutTexture256.Update(_lutImage256);
     }
 
-    public void SyncDynamicTrackSignage(in TrackBakedLookup baked, in RaceRulesState rules, bool showDynamicLine3D)
+    public void SyncDynamicTrackSignage(in TrackBakedLookup baked, in RaceRulesState rules, LineHelp lineMode)
     {
         if (_dynamicRacingLineMesh != null)
-            _dynamicRacingLineMesh.Visible = showDynamicLine3D;
+            _dynamicRacingLineMesh.Visible = lineMode == LineHelp.Full;
+        if (_cornerRacingLineMesh != null)
+            _cornerRacingLineMesh.Visible = lineMode == LineHelp.Corners;
 
         // Sync detachable braking boards (including flying knocked-down boards!)
         if (_brakeBoardsMultiMesh?.Multimesh != null)
@@ -361,9 +366,10 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         }
     }
 
-    private void BuildDynamicRacingLine3D(in TrackBakedLookup baked)
+    private MeshInstance3D? BuildDynamicRacingLine3D(in TrackBakedLookup baked, bool cornersOnly)
     {
-        var st = new SurfaceTool();
+        using var st = new SurfaceTool();
+        bool any = false;
         st.Begin(Mesh.PrimitiveType.Triangles);
 
         int n = baked.Samples.Length;
@@ -373,6 +379,8 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
             ref readonly SplineBakedPoint a = ref baked.Samples[i];
             ref readonly SplineBakedPoint b = ref baked.Samples[(i + step) % n];
 
+            if (cornersOnly && MathF.Abs(a.SignedCurvatureInvM) < 0.003f) continue;
+            any = true;
             Vec3 ca = a.CenterPos + a.RightVec * a.RacingLineLateralM + Vec3.Up * 0.045f;
             Vec3 cb = b.CenterPos + b.RightVec * b.RacingLineLateralM + Vec3.Up * 0.045f;
 
@@ -394,10 +402,12 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
             st.SetColor(lineCol); st.AddVertex(bL);
         }
 
+        if (!any) return null;
         st.GenerateNormals();
-        _dynamicRacingLineMesh = new MeshInstance3D
+        var ribbon = new MeshInstance3D
         {
-            Name = "DynamicRacingLine3D",
+            Name = cornersOnly ? "CornerRacingLine3D" : "DynamicRacingLine3D",
+            Visible = false,
             Mesh = st.Commit(),
             MaterialOverride = new StandardMaterial3D
             {
@@ -405,7 +415,8 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
             }
         };
-        AddChild(_dynamicRacingLineMesh);
+        AddChild(ribbon);
+        return ribbon;
     }
 
     private static Vector3[] ConvertVec3List(List<Vec3> src)
