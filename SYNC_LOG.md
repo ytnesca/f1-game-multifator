@@ -17,3 +17,37 @@
 - [Apex 77](src/Physics/ApexLab/) contém o projeto jogável em GDScript e os dados compartilhados. Os modelos anuais e climáticos são estimativas de engenharia.
 - Em Linux com .NET 8.0.428 passaram 39 testes xUnit. O Godot 4.3 .NET validou os menus de assistências e os três toques com arraste em modo headless. No Apex 77 passaram 38 casos e a validação HTTPS local.
 - O cache limita páginas de arquivos. O teste com 30 GiB usa dados esparsos ou virtuais. Ainda faltam medições com bibliotecas reais desse porte em hardware móvel. A auditoria de economia cobre contratos e regras locais. A entrega não inclui um servidor multijogador ou loja.
+
+### Verificação gráfica e mapa de alterações
+
+Em 14/12/2026, a execução do cliente exportado no Linux revelou que as faces da pista ficavam ocultas acima do piso. O eixo Z já era invertido durante a conversão para Godot. A malha agora preserva a ordem dos índices na pista e na colisão, com o traçado ideal voltado para a câmera. Testei a correção com o piloto em movimento. O modo de compatibilidade também passa a usar escala bilinear.
+
+| ID | Comportamento | Arquivo e identificador | Verificação |
+| --- | --- | --- | --- |
+| FIS-01 | Aceleração e frenagem progressivas em reta, grama e água | [ZeroAllocSimulationWorld.cs](src/F1SimCore.Physics/Physics/ZeroAllocSimulationWorld.cs) · `StepSingleVehicleZeroAlloc`, [solvers](src/F1SimCore.Physics/Physics/ZeroAllocVehicleSolvers.cs) | `DirectionalStabilityTests` e testes originais |
+| FIS-02 | 77 temporadas, equipe, P&D, Golf de tração dianteira | [SeasonProfiles.cs](src/F1SimCore.Physics/Config/SeasonProfiles.cs) · `Formula`, `TeamCount`, `GolfGti`. Os JSON em [seasons](src/Physics/ApexLab/data/seasons) são incorporados ao compilar a biblioteca. | `SeasonProfileTests` |
+| FIS-03 | Água na pista, temperatura e passagem dos carros | [WeatherLutSystem.cs](src/F1SimCore.Physics/Weather/WeatherLutSystem.cs) · `ApplyCircuitClimate`, [climates.json](src/Physics/ApexLab/data/climates.json) | `SeasonProfileTests` |
+| FIS-04 | Contatos no grid, dano e reação da IA | [VehicleContacts.cs](src/F1SimCore.Physics/Physics/VehicleContacts.cs) · `ResolveGrid`, `Restitution`, `Friction`. As caixas orientadas representam a carroceria inteira a 120 Hz. | `VehicleContactTests` |
+| UI-01 | Assistências no início e na pausa | [DrivingAssists.cs](src/F1SimCore.Physics/Physics/DrivingAssists.cs) · `Apply`. [Menu](src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Driving.cs) · `BuildDrivingMenus` e `user://driving.cfg` | `DrivingAssistsTests` e `CheckAssistNavigation` |
+| UI-02 | Toques simultâneos e barra lateral | [TrackTouchInput.cs](src/F1SimCore.Physics/InputMobile/TrackTouchInput.cs) · `Press`, `Drag`, `Release`, `Layout`. [Overlay](src/F1Sim.GodotClient/Scripts/TrackTouchOverlay.cs) · `VerifyTouchOverlay` | `TouchInputTests`, arrastar enquanto troca marcha |
+| VIS-01 | Asfalto, zebras e orientação de faces | [GodotTrackAndLutBuilder3D.cs](src/F1Sim.GodotClient/Scripts/GodotTrackAndLutBuilder3D.cs) · `AddIndexedSurface` e `BuildDynamicRacingLine3D` | Entrar em Brianza com a câmera do piloto |
+| MEM-01 | Cache de páginas, orçamento e verificação de módulos | [PagedAssetReader.cs](src/F1SimCore.Physics/Streaming/PagedAssetReader.cs) · `PageBytes`, `CanStageModule`, `VerifyModule` | `StreamingAndEconomyTests` |
+| ECO-01 | Critérios de admissão e segregação de tempos, estreia e W11 | [CompetitionPolicy.cs](src/F1SimCore.Physics/Streaming/CompetitionPolicy.cs) · `CanEnterOnline`, `TimeTrialPool`, `DebutSeason`, `CanClaimW11`. [Carreira local no Apex 77](src/Physics/ApexLab/docs/REGRAS.md) | `StreamingAndEconomyTests` e `test_rules.gd` |
+| BUILD-01 | Plataformas e pacote móvel | [Presets do cliente](src/F1Sim.GodotClient/export_presets.cfg) · `binary_format/architecture`, `architectures/arm64-v8a`, `package/unique_name`. [Presets do Apex](src/Physics/ApexLab/export_presets.cfg) · `permissions/internet` para módulos HTTPS | Exportar, validar a assinatura e abrir o pacote |
+
+### Reproduzir no cliente C#
+
+Com Godot 4.3 .NET, .NET 8 e os modelos de exportação instalados, execute na raiz do repositório. Use o caminho do editor .NET em `GODOT_BIN`. Para Android, configure JDK 17, SDK e assinatura de teste localmente. Os salvos ficam no diretório de dados de cada jogo.
+
+```bash
+dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release
+dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj
+"$GODOT_BIN" --headless --path src/F1Sim.GodotClient --editor --import
+"$GODOT_BIN" --headless --path src/F1Sim.GodotClient -- --smoke-test
+mkdir -p dist/pc-linux dist/pc-windows dist/android
+"$GODOT_BIN" --headless --path src/F1Sim.GodotClient --export-release "Linux Desktop" "$PWD/dist/pc-linux/F1Sim.x86_64"
+"$GODOT_BIN" --headless --path src/F1Sim.GodotClient --export-release "Windows Desktop" "$PWD/dist/pc-windows/F1Sim.exe"
+"$GODOT_BIN" --headless --path src/F1Sim.GodotClient --export-release Android "$PWD/dist/android/F1Sim.apk"
+```
+
+No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos. Abra **Opções → Assistências de pilotagem**, depois selecione ano, veículo e equipe. Use **Aplicar e reiniciar** antes de **Ir para a pista**. Use Esc para conferir as mesmas assistências na pausa.

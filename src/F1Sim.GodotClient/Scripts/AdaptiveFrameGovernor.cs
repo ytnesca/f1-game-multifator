@@ -68,13 +68,15 @@ public sealed class AdaptiveFrameGovernor
                 }
                 if (worldEnv?.Environment != null)
                 {
-                    worldEnv.Environment.SsrEnabled = !DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase);
+                    worldEnv.Environment.SsrEnabled = RenderingServer.GetRenderingDevice() != null;
                     worldEnv.Environment.GlowEnabled = true;
                 }
                 if (worldViewport3D != null)
                 {
                     worldViewport3D.Msaa3D = Viewport.Msaa.Msaa2X;
-                    worldViewport3D.Scaling3DMode = Viewport.Scaling3DModeEnum.Fsr;
+                    worldViewport3D.Scaling3DMode = RenderingServer.GetRenderingDevice() == null
+                        ? Viewport.Scaling3DModeEnum.Bilinear
+                        : Viewport.Scaling3DModeEnum.Fsr;
                     worldViewport3D.Scaling3DScale = Current3DScale;
                 }
                 break;

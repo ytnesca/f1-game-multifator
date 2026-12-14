@@ -185,13 +185,9 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         if (triIndices < 3) return;
 
         var faces = new Vector3[triIndices];
-        for (int i = 0; i < triIndices; i += 3)
-        {
-            // Flip winding (i, i+2, i+1) for right-handed Godot Z-negation
-            faces[i + 0] = ProceduralCarNode3D.ToGodotVec3(separated.CollisionVertices[separated.CollisionIndices[i + 0]]);
-            faces[i + 1] = ProceduralCarNode3D.ToGodotVec3(separated.CollisionVertices[separated.CollisionIndices[i + 2]]);
-            faces[i + 2] = ProceduralCarNode3D.ToGodotVec3(separated.CollisionVertices[separated.CollisionIndices[i + 1]]);
-        }
+        // Use the same winding as the road surface so top-down ray tests hit its front side.
+        for (int i = 0; i < triIndices; i++)
+            faces[i] = ProceduralCarNode3D.ToGodotVec3(separated.CollisionVertices[separated.CollisionIndices[i]]);
 
         var shape = new ConcavePolygonShape3D { Data = faces };
         var body = new StaticBody3D { Name = "HighDensityCollision1To1" };
@@ -394,12 +390,12 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
                 : LocalizationAndGlossaryPtBr.AccentPositive;
 
             st.SetColor(lineCol); st.AddVertex(aL);
-            st.SetColor(lineCol); st.AddVertex(aR);
             st.SetColor(lineCol); st.AddVertex(bL);
+            st.SetColor(lineCol); st.AddVertex(aR);
 
             st.SetColor(lineCol); st.AddVertex(aR);
-            st.SetColor(lineCol); st.AddVertex(bR);
             st.SetColor(lineCol); st.AddVertex(bL);
+            st.SetColor(lineCol); st.AddVertex(bR);
         }
 
         if (!any) return null;
@@ -438,20 +434,13 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
     private static void AddIndexedSurface(ArrayMesh mesh, Vector3[] verts, Vector3[] norms, Vector2[] uvs, List<int> indices, Material mat)
     {
         if (indices.Count < 3) return;
-        int[] flipped = new int[indices.Count];
-        for (int i = 0; i < indices.Count; i += 3)
-        {
-            flipped[i + 0] = indices[i + 0];
-            flipped[i + 1] = indices[i + 2];
-            flipped[i + 2] = indices[i + 1];
-        }
-
+        // ToGodotVec3 already reflects Z. The resulting top faces are clockwise in Godot.
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = verts;
         arrays[(int)Mesh.ArrayType.Normal] = norms;
         arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-        arrays[(int)Mesh.ArrayType.Index] = flipped;
+        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
 
         int sIdx = mesh.GetSurfaceCount();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
