@@ -105,3 +105,17 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `F1Simulator1950To2026.sln`
   - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 12:02 UTC — FASE 2: Motor de Download Modular exclusivo Mobile e Wizard em etapas integrados ao PagedAssetReader
+- Testes — 46/46 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`, 39 testes do Codex + 4 da Fase 1 + 3 testes completos da Fase 2 cobrindo teto 30 GB mobile, opção "Baixar jogo completo", 4 fluxos paralelos, preservação do Campeão Mundial/histórico do piloto e Wizard em etapas).
+- Dependências para Claude — `MobileModularDownloadManager` e `ModularSessionStepWizard` prontos para vinculação nas telas 10 (`CharacterCreationDobFirst`), 12 (`CareerHub`), 14 (`SettingsAndPackages` com botão `"Baixar jogo completo"`) e 15 (`SessionStepWizard`).
+- Dependências para Codex — Integração 100% nativa com `PagedAssetReader` (`MobileStorageBytes = 30_000_000_000`, `MobileBudgetBytes = 2 MiB`, `DesktopBudgetBytes = 8 MiB`, `CanStageModule`, `VerifyModule`) e `CompetitionPolicy.DebutSeason`, sem alterar uma linha de `src/F1SimCore.Physics/`.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `src/ModularDownload/F1Sim.ModularDownload.csproj`
+  - Criado — `src/ModularDownload/MobileModularDownloadEngine.cs`
+  - Criado — `build/Tests/Fase2ModularDownloadTests.cs`
+  - Alterado — `F1Simulator1950To2026.sln`
+  - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
+  - Atualizado — `SYNC_LOG.md`
