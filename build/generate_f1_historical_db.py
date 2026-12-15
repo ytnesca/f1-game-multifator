@@ -1,39 +1,122 @@
 #!/usr/bin/env python3
 """
-FASE 1 — Official Historical Database Generator (1950–2026)
+FASE 1 / LOTE 1 — Official Historical Database Generator (1950–2026)
+Cross-platform (Windows & Linux) pipeline with zero hardcoded machine paths.
+
+Cache / Source Resolution Order:
+  1. --cache-dir <PATH> (CLI argument)
+  2. F1SIM_JOLPICA_CACHE_DIR (environment variable)
+  3. ./build/.cache/jolpica (repository-local cache directory)
+  4. Existing repository data/seasons/*.json & data/calendars/*.json (unless --refresh-api)
+  5. Live Jolpica-F1 API (https://api.jolpi.ca/ergast/f1/)
+
 Generates:
   - data/seasons/1950.json .. data/seasons/2026.json (77 files)
   - data/calendars/1950.json .. data/calendars/2026.json (77 files)
-  - data/climates.json (all historical F1 circuits 1950-2026 with monthly & geographic climate physics)
-Source: Jolpica-F1 API (https://api.jolpi.ca/ergast/f1/) with local cache support.
+  - data/climates.json (all historical F1 circuits 1950-2026 with calibrated topography & climate)
 """
 
 from __future__ import annotations
+
+import argparse
 import json
 import os
 import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SEASONS_OUT_DIR = os.path.join(ROOT_DIR, "data", "seasons")
-CALENDARS_OUT_DIR = os.path.join(ROOT_DIR, "data", "calendars")
-CLIMATES_OUT_PATH = os.path.join(ROOT_DIR, "data", "climates.json")
-LOCAL_JOLPICA_CACHE_DIR = "/home/antigravity/ytnesca/IPC-ia-programadora-geral-/data/seasons"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SEASONS_OUT_DIR = ROOT_DIR / "data" / "seasons"
+CALENDARS_OUT_DIR = ROOT_DIR / "data" / "calendars"
+CLIMATES_OUT_PATH = ROOT_DIR / "data" / "climates.json"
+DEFAULT_LOCAL_CACHE_DIR = ROOT_DIR / "build" / ".cache" / "jolpica"
 API_BASE = "https://api.jolpi.ca/ergast/f1"
 
-# Explicit meteorological and topographic calibration for key F1 circuits
+INDY500_ONLY_CONSTRUCTORS = {
+    "kurtis_kraft", "deidt", "watson", "epperly", "kuzma", "lesovsky", "phillips",
+    "trevis", "moore", "pankratz", "schroeder", "stevens", "marchese", "bromme",
+    "christensen", "dunn", "elder", "ewing", "hall", "langley", "meskowski",
+    "nicolson", "olson", "pawl", "rae", "sherman", "snowberger", "sutton", "turner",
+    "adams", "del_roy", "emery", "meyer", "etter", "mcguire",
+}
+
+TEAM_COLORS: dict[str, tuple[int, int, int]] = {
+    "ferrari": (0xDC0000, 0xFFF200, 0xFFFFFF),
+    "mclaren": (0xFF8000, 0x181C24, 0x47C7FC),
+    "mercedes": (0x00D2BE, 0x141619, 0xC8CDD2),
+    "red_bull": (0x121F45, 0xFCD700, 0xCC1E4A),
+    "williams": (0x005AFF, 0xFFFFFF, 0x041E42),
+    "lotus": (0x154734, 0xE6C229, 0x111111),
+    "team_lotus": (0x111111, 0xD4AF37, 0x154734),
+    "lotus_climax": (0x154734, 0xF4D03F, 0xFFFFFF),
+    "lotus_ford": (0x111111, 0xD4AF37, 0xCC0000),
+    "lotus_f1": (0x111111, 0xD4AF37, 0xC8102E),
+    "alfa": (0x9B0000, 0xF5F5F0, 0x1E4D2B),
+    "maserati": (0xB80F0A, 0xE8E8E8, 0x003366),
+    "vanwall": (0x004225, 0xE5E5E5, 0xFFD700),
+    "cooper": (0x003B2B, 0xFFFFFF, 0x1A1A1A),
+    "cooper-climax": (0x003B2B, 0xFFFFFF, 0x1A1A1A),
+    "brabham": (0x002B5C, 0xFFFFFF, 0xC5A059),
+    "brm": (0x0B3B24, 0xFF6600, 0xE0E0E0),
+    "tyrrell": (0x003399, 0xFFFFFF, 0xCC0000),
+    "benetton": (0x00994C, 0x0066CC, 0xFFCC00),
+    "renault": (0xFFF500, 0x111111, 0xFFFFFF),
+    "alpine": (0x0090FF, 0xFF66B2, 0x0A1128),
+    "aston_martin": (0x006F62, 0xCEDC00, 0x0A2420),
+    "haas": (0xE6002B, 0xFFFFFF, 0x18181B),
+    "rb": (0x1634CB, 0xFFFFFF, 0xE10600),
+    "racing_bulls": (0x1634CB, 0xFFFFFF, 0xE10600),
+    "alphatauri": (0x2B4562, 0xFFFFFF, 0x142130),
+    "toro_rosso": (0x0032FF, 0xCC0000, 0xFFD700),
+    "sauber": (0x006EFF, 0xFFFFFF, 0x52E252),
+    "audi": (0xBB0A30, 0x1A1C1E, 0xE5E7EB),
+    "cadillac": (0xD4AF37, 0x0B192C, 0xE5E7EB),
+    "jordan": (0xEAB308, 0x111111, 0xFFFFFF),
+    "bar": (0xF5F5F5, 0xCC0000, 0x8C7853),
+    "honda": (0xF8F9FA, 0xCC0000, 0x111111),
+    "brawn": (0xF5F7FA, 0xB8FF00, 0x111111),
+    "toyota": (0xE10600, 0xFFFFFF, 0xCCCCCC),
+    "jaguar": (0x004225, 0xFFFFFF, 0xC0C0C0),
+    "minardi": (0x141414, 0xFFD700, 0xFFFFFF),
+    "ligier": (0x0055A4, 0xFFFFFF, 0xEF4135),
+    "arrows": (0xFF7F00, 0x141414, 0xFFFFFF),
+    "matra": (0x0047AB, 0xFFFFFF, 0xED2939),
+    "march": (0xD92B2B, 0xFFFFFF, 0x1A1A1A),
+    "shadow": (0x111111, 0xE5E5E5, 0xCC0000),
+    "wolf": (0x0B0E14, 0xD4AF37, 0xCC0000),
+    "hesketh": (0xFFFFFF, 0x003399, 0xCC0000),
+    "force_india": (0xFF80C7, 0xFF7F00, 0x008000),
+    "racing_point": (0xF596C8, 0x1E3A8A, 0xFFFFFF),
+    "bmw_sauber": (0xFFFFFF, 0x003399, 0xCC0000),
+}
+
+TEAM_GIFT_CARS: dict[str, tuple[int, str, str]] = {
+    "mercedes": (2020, "gift_mercedes_w11_2020", "Mercedes-AMG F1 W11 EQ Performance (2020)"),
+    "ferrari": (2004, "gift_ferrari_f2004_2004", "Scuderia Ferrari F2004 V10 (2004)"),
+    "mclaren": (1988, "gift_mclaren_mp4_4_1988", "McLaren-Honda MP4/4 Turbo (1988)"),
+    "williams": (1992, "gift_williams_fw14b_1992", "Williams-Renault FW14B Active (1992)"),
+    "red_bull": (2023, "gift_redbull_rb19_2023", "Red Bull Racing RB19 Venturi (2023)"),
+    "renault": (2005, "gift_renault_r25_2005", "Renault F1 R25 V10 (2005)"),
+    "brawn": (2009, "gift_brawn_bgp001_2009", "Brawn GP BGP 001 Double Diffuser (2009)"),
+    "alfa": (1950, "gift_alfa_158_1950", "Alfa Romeo 158 Alfetta Compressore (1950)"),
+    "team_lotus": (1978, "gift_lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)"),
+    "lotus": (1978, "gift_lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)"),
+    "benetton": (1995, "gift_benetton_b195_1995", "Benetton-Renault B195 V10 (1995)"),
+}
+
+# Explicit meteorological and topographic calibration for key F1 circuits (1950-2026)
 CIRCUIT_CLIMATE_PROFILES: dict[str, dict] = {
     "losail": {
         "zone": "hyper_arid_desert", "altitude_m": 13, "ambient_c": 27.5, "track_dry_c": 33.0,
         "humidity": 0.44, "peak_rain_mm_h": 0.0, "drainage_per_s": 0.012, "ponding_factor": 1.2,
-        "base_rain_prob": 0.000, "drizzle_share": 0.0, "rain_disabled": True,
+        "base_rain_prob": 0.000, "drizzle_share": 0.0, "rain_disabled": True, "max_monthly_cap": 0.0,
     },
     "yas_marina": {
         "zone": "hyper_arid_desert", "altitude_m": 4, "ambient_c": 28.0, "track_dry_c": 34.5,
         "humidity": 0.48, "peak_rain_mm_h": 0.0, "drainage_per_s": 0.012, "ponding_factor": 1.2,
-        "base_rain_prob": 0.000, "drizzle_share": 0.0, "rain_disabled": True,
+        "base_rain_prob": 0.000, "drizzle_share": 0.0, "rain_disabled": True, "max_monthly_cap": 0.0,
     },
     "bahrain": {
         "zone": "arid_desert", "altitude_m": 17, "ambient_c": 29.0, "track_dry_c": 36.0,
@@ -44,6 +127,96 @@ CIRCUIT_CLIMATE_PROFILES: dict[str, dict] = {
         "zone": "arid_coastal", "altitude_m": 6, "ambient_c": 28.5, "track_dry_c": 34.0,
         "humidity": 0.55, "peak_rain_mm_h": 5.0, "drainage_per_s": 0.010, "ponding_factor": 1.6,
         "base_rain_prob": 0.010, "drizzle_share": 0.85, "rain_disabled": False,
+    },
+    "vegas": {
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 14.5, "track_dry_c": 18.5,
+        "humidity": 0.30, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
+    },
+    "las_vegas": {
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 29.5, "track_dry_c": 42.0,
+        "humidity": 0.24, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
+    },
+    "caesars_palace": {
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 29.5, "track_dry_c": 42.0,
+        "humidity": 0.24, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
+    },
+    "phoenix": {
+        "zone": "sonoran_arid_desert", "altitude_m": 331, "ambient_c": 33.5, "track_dry_c": 48.0,
+        "humidity": 0.22, "peak_rain_mm_h": 9.0, "drainage_per_s": 0.010, "ponding_factor": 1.7,
+        "base_rain_prob": 0.024, "drizzle_share": 0.80, "rain_disabled": False, "max_monthly_cap": 0.035,
+    },
+    "baku": {
+        "zone": "caspian_semi_arid_depression", "altitude_m": -28, "ambient_c": 24.5, "track_dry_c": 38.5,
+        "humidity": 0.54, "peak_rain_mm_h": 18.0, "drainage_per_s": 0.0095, "ponding_factor": 2.2,
+        "base_rain_prob": 0.052, "drizzle_share": 0.78, "rain_disabled": False, "max_monthly_cap": 0.065,
+    },
+    "miami": {
+        "zone": "tropical_monsoon_coastal", "altitude_m": 2, "ambient_c": 29.5, "track_dry_c": 46.0,
+        "humidity": 0.74, "peak_rain_mm_h": 82.0, "drainage_per_s": 0.0092, "ponding_factor": 4.3,
+        "base_rain_prob": 0.280, "drizzle_share": 0.45, "rain_disabled": False,
+    },
+    "albert_park": {
+        "zone": "oceanic_temperate_bay", "altitude_m": 10, "ambient_c": 21.5, "track_dry_c": 34.0,
+        "humidity": 0.64, "peak_rain_mm_h": 46.0, "drainage_per_s": 0.0090, "ponding_factor": 3.5,
+        "base_rain_prob": 0.240, "drizzle_share": 0.62, "rain_disabled": False,
+    },
+    "zandvoort": {
+        "zone": "north_sea_coastal_dunes", "altitude_m": 3, "ambient_c": 18.5, "track_dry_c": 28.5,
+        "humidity": 0.77, "peak_rain_mm_h": 54.0, "drainage_per_s": 0.0092, "ponding_factor": 3.7,
+        "base_rain_prob": 0.360, "drizzle_share": 0.64, "rain_disabled": False,
+    },
+    "marina_bay": {
+        "zone": "equatorial_maritime_night", "altitude_m": 5, "ambient_c": 29.5, "track_dry_c": 35.5,
+        "humidity": 0.82, "peak_rain_mm_h": 88.0, "drainage_per_s": 0.0090, "ponding_factor": 4.7,
+        "base_rain_prob": 0.310, "drizzle_share": 0.42, "rain_disabled": False,
+    },
+    "imola": {
+        "zone": "emilia_romagna_subcontinental", "altitude_m": 37, "ambient_c": 20.5, "track_dry_c": 33.5,
+        "humidity": 0.66, "peak_rain_mm_h": 56.0, "drainage_per_s": 0.0088, "ponding_factor": 3.9,
+        "base_rain_prob": 0.270, "drizzle_share": 0.58, "rain_disabled": False,
+    },
+    "villeneuve": {
+        "zone": "st_lawrence_humid_continental", "altitude_m": 15, "ambient_c": 22.0, "track_dry_c": 35.0,
+        "humidity": 0.68, "peak_rain_mm_h": 62.0, "drainage_per_s": 0.0086, "ponding_factor": 4.1,
+        "base_rain_prob": 0.340, "drizzle_share": 0.56, "rain_disabled": False,
+    },
+    "catalunya": {
+        "zone": "mediterranean_catalonia", "altitude_m": 120, "ambient_c": 24.5, "track_dry_c": 41.0,
+        "humidity": 0.57, "peak_rain_mm_h": 42.0, "drainage_per_s": 0.0095, "ponding_factor": 3.1,
+        "base_rain_prob": 0.160, "drizzle_share": 0.62, "rain_disabled": False,
+    },
+    "hungaroring": {
+        "zone": "pannonian_continental_basin", "altitude_m": 210, "ambient_c": 27.5, "track_dry_c": 45.0,
+        "humidity": 0.56, "peak_rain_mm_h": 58.0, "drainage_per_s": 0.0090, "ponding_factor": 3.7,
+        "base_rain_prob": 0.240, "drizzle_share": 0.54, "rain_disabled": False,
+    },
+    "red_bull_ring": {
+        "zone": "styrian_alpine_foothills", "altitude_m": 677, "ambient_c": 21.0, "track_dry_c": 35.0,
+        "humidity": 0.70, "peak_rain_mm_h": 68.0, "drainage_per_s": 0.0092, "ponding_factor": 4.0,
+        "base_rain_prob": 0.350, "drizzle_share": 0.55, "rain_disabled": False,
+    },
+    "oesterreichring": {
+        "zone": "styrian_alpine_foothills", "altitude_m": 677, "ambient_c": 21.0, "track_dry_c": 34.5,
+        "humidity": 0.70, "peak_rain_mm_h": 68.0, "drainage_per_s": 0.0088, "ponding_factor": 4.1,
+        "base_rain_prob": 0.350, "drizzle_share": 0.55, "rain_disabled": False,
+    },
+    "americas": {
+        "zone": "central_texas_subtropical", "altitude_m": 161, "ambient_c": 26.5, "track_dry_c": 41.5,
+        "humidity": 0.60, "peak_rain_mm_h": 60.0, "drainage_per_s": 0.0092, "ponding_factor": 3.6,
+        "base_rain_prob": 0.210, "drizzle_share": 0.55, "rain_disabled": False,
+    },
+    "kyalami": {
+        "zone": "highveld_subtropical_plateau", "altitude_m": 1500, "ambient_c": 24.5, "track_dry_c": 40.0,
+        "humidity": 0.52, "peak_rain_mm_h": 55.0, "drainage_per_s": 0.0095, "ponding_factor": 3.3,
+        "base_rain_prob": 0.190, "drizzle_share": 0.52, "rain_disabled": False,
+    },
+    "rodriguez": {
+        "zone": "valley_of_mexico_high_altitude", "altitude_m": 2240, "ambient_c": 21.5, "track_dry_c": 39.5,
+        "humidity": 0.50, "peak_rain_mm_h": 52.0, "drainage_per_s": 0.0090, "ponding_factor": 3.5,
+        "base_rain_prob": 0.190, "drizzle_share": 0.58, "rain_disabled": False,
     },
     "interlagos": {
         "zone": "humid_subtropical_highland", "altitude_m": 765, "ambient_c": 23.5, "track_dry_c": 39.0,
@@ -85,14 +258,43 @@ CIRCUIT_CLIMATE_PROFILES: dict[str, dict] = {
         "humidity": 0.45, "peak_rain_mm_h": 35.0, "drainage_per_s": 0.0100, "ponding_factor": 2.6,
         "base_rain_prob": 0.120, "drizzle_share": 0.65, "rain_disabled": False,
     },
+    "nurburgring": {
+        "zone": "eifel_upland_temperate", "altitude_m": 620, "ambient_c": 17.5, "track_dry_c": 27.0,
+        "humidity": 0.78, "peak_rain_mm_h": 64.0, "drainage_per_s": 0.0085, "ponding_factor": 4.3,
+        "base_rain_prob": 0.410, "drizzle_share": 0.60, "rain_disabled": False,
+    },
+    "hockenheimring": {
+        "zone": "rhine_valley_continental", "altitude_m": 103, "ambient_c": 24.0, "track_dry_c": 37.5,
+        "humidity": 0.64, "peak_rain_mm_h": 56.0, "drainage_per_s": 0.0090, "ponding_factor": 3.8,
+        "base_rain_prob": 0.340, "drizzle_share": 0.56, "rain_disabled": False,
+    },
+    "fuji": {
+        "zone": "mount_fuji_foothills_humid", "altitude_m": 580, "ambient_c": 18.5, "track_dry_c": 27.5,
+        "humidity": 0.81, "peak_rain_mm_h": 84.0, "drainage_per_s": 0.0084, "ponding_factor": 4.7,
+        "base_rain_prob": 0.460, "drizzle_share": 0.50, "rain_disabled": False,
+    },
+    "shanghai": {
+        "zone": "yangtze_delta_subtropical", "altitude_m": 5, "ambient_c": 21.0, "track_dry_c": 32.0,
+        "humidity": 0.73, "peak_rain_mm_h": 62.0, "drainage_per_s": 0.0086, "ponding_factor": 4.2,
+        "base_rain_prob": 0.320, "drizzle_share": 0.58, "rain_disabled": False,
+    },
 }
+
+
+def resolve_cache_dir(cli_cache_dir: str | None) -> Path:
+    if cli_cache_dir and cli_cache_dir.strip():
+        return Path(cli_cache_dir).expanduser().resolve()
+    env_cache = os.environ.get("F1SIM_JOLPICA_CACHE_DIR", "").strip()
+    if env_cache:
+        return Path(env_cache).expanduser().resolve()
+    return DEFAULT_LOCAL_CACHE_DIR
 
 
 def fetch_json(url: str) -> dict:
     for attempt in range(6):
         try:
-            time.sleep(0.30)
-            req = urllib.request.Request(url, headers={"User-Agent": "F1Sim1950To2026-Fase1Pipeline/1.0"})
+            time.sleep(0.32)
+            req = urllib.request.Request(url, headers={"User-Agent": "F1Sim1950To2026-HistoricalPipeline/2.0"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as he:
@@ -109,7 +311,32 @@ def fetch_json(url: str) -> dict:
     return {}
 
 
-def fetch_all_circuits_metadata() -> dict[str, dict]:
+def load_or_fetch_circuits_metadata(cache_dir: Path, refresh_api: bool) -> dict[str, dict]:
+    cache_meta_file = cache_dir / "circuits_meta.json"
+    if not refresh_api and cache_meta_file.is_file():
+        with cache_meta_file.open("r", encoding="utf-8") as fp:
+            return json.load(fp)
+
+    if not refresh_api and CLIMATES_OUT_PATH.is_file():
+        try:
+            with CLIMATES_OUT_PATH.open("r", encoding="utf-8") as fp:
+                existing = json.load(fp).get("circuits", {})
+            seeded: dict[str, dict] = {}
+            for cid, entry in existing.items():
+                if cid.endswith("_1_1") or cid == "caesars_palace":
+                    continue
+                seeded[cid] = {
+                    "circuitName": entry.get("circuit_name", cid),
+                    "locality": entry.get("locality", ""),
+                    "country": entry.get("country", ""),
+                    "lat": float(entry.get("latitude_deg", 0.0)),
+                    "long": float(entry.get("longitude_deg", 0.0)),
+                }
+            if len(seeded) >= 75:
+                return seeded
+        except Exception:
+            pass
+
     circuits: dict[str, dict] = {}
     offset = 0
     try:
@@ -133,27 +360,423 @@ def fetch_all_circuits_metadata() -> dict[str, dict]:
             offset += len(items)
             if offset >= total:
                 break
+        if circuits:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            with cache_meta_file.open("w", encoding="utf-8") as fp:
+                json.dump(circuits, fp, indent=2, ensure_ascii=False)
     except Exception as exc:
         print(f"Warning: Jolpica circuits endpoint fallback ({exc})", file=sys.stderr)
     return circuits
 
 
-def build_monthly_probabilities(base_prob: float, lat: float, disabled: bool) -> dict[str, float]:
+def infer_engine_supplier(constructor_id: str, constructor_name: str, year: int) -> str:
+    cid = constructor_id.lower()
+    if year == 2026:
+        return {
+            "mercedes": "Mercedes-AMG F1 M17 E Performance",
+            "ferrari": "Ferrari 067/6 Hybrid",
+            "mclaren": "Mercedes-AMG F1 M17 E Performance",
+            "williams": "Mercedes-AMG F1 M17 E Performance",
+            "alpine": "Mercedes-AMG F1 M17 E Performance",
+            "red_bull": "Red Bull Ford DM01",
+            "rb": "Red Bull Ford DM01",
+            "racing_bulls": "Red Bull Ford DM01",
+            "aston_martin": "Honda RA626H",
+            "haas": "Ferrari 067/6 Hybrid",
+            "cadillac": "Ferrari 067/6 Hybrid",
+            "audi": "Audi AFR 26 Hybrid",
+        }.get(cid, constructor_name)
+    if cid == "mclaren":
+        if 1995 <= year <= 2014 or year >= 2021:
+            return "Mercedes"
+        if 1988 <= year <= 1992 or 2015 <= year <= 2017:
+            return "Honda"
+        if 2018 <= year <= 2020:
+            return "Renault"
+        if 1984 <= year <= 1987:
+            return "TAG Porsche Turbo"
+        return "Ford Cosworth"
+    if cid == "williams":
+        if 2000 <= year <= 2005:
+            return "BMW"
+        if 1989 <= year <= 1997 or 2012 <= year <= 2013:
+            return "Renault"
+        if 1983 <= year <= 1987:
+            return "Honda Turbo"
+        if year >= 2014:
+            return "Mercedes"
+        return "Ford Cosworth"
+    if cid == "red_bull":
+        if 2007 <= year <= 2018:
+            return "Renault"
+        if 2019 <= year <= 2025:
+            return "Honda RBPT"
+        return "Ferrari"
+    if cid in ("bar", "jordan") and 2000 <= year <= 2005:
+        return "Honda" if cid == "bar" else ("Honda" if year <= 2002 else ("Ford Cosworth" if year <= 2004 else "Toyota"))
+    if cid == "sauber":
+        if 1997 <= year <= 2005 or 2010 <= year <= 2025:
+            return "Ferrari"
+        if 2006 <= year <= 2009:
+            return "BMW"
+        return "Mercedes / Ilmor"
+    if cid == "haas":
+        return "Ferrari"
+    if cid == "aston_martin":
+        return "Mercedes" if year <= 2025 else "Honda"
+    if cid == "alpine":
+        return "Renault E-Tech" if year <= 2025 else "Mercedes"
+    if cid in ("rb", "racing_bulls", "alphatauri", "toro_rosso"):
+        return "Honda RBPT" if year >= 2018 else "Ferrari / Renault"
+    if "-" in constructor_name:
+        return constructor_name.split("-", 1)[1].strip()
+    return constructor_name
+
+
+def compute_base_annual_regulation_spec(year: int) -> dict:
+    if year <= 1957:
+        era_idx, era_id, archetype = 0, "era_01_1950_1957", "FrontEngineCigar_1950s"
+        min_kg, wb = 710.0 - (year - 1950) * 8.0, 2.50 - (year - 1950) * 0.015
+        cyl, rpm, kw = (8 if year <= 1955 else 6), 8500 + (year - 1950) * 110, 295 + (year - 1950) * 3.5
+        cl_s, cd_s, porp = 1.0, 1.0 - (year - 1950) * 0.006, 0.0
+    elif year <= 1967:
+        era_idx, era_id, archetype = 1, "era_02_1958_1967", "RearEngineMonocoque_1960s"
+        is_3l = year >= 1966
+        min_kg = 450.0 if 1961 <= year <= 1965 else (500.0 if is_3l else 530.0)
+        wb = 2.34 + (0.09 if is_3l else 0.0)
+        cyl, rpm, kw = 8, (10600 if is_3l else 10200), (155 if 1961 <= year <= 1965 else (305 if is_3l else 210))
+        cl_s, cd_s, porp = 1.0, (1.0 if is_3l else 0.96), 0.0
+    elif year <= 1976:
+        era_idx, era_id = 2, "era_03_1968_1976"
+        archetype = "HighStrutWings_1968" if year <= 1969 else "WedgeSlickWings_1970s"
+        min_kg, wb = 530.0 + (year - 1968) * 5.5, 2.52 + (year - 1968) * 0.012
+        cyl, rpm, kw = (12 if year >= 1974 else 8), 10800 + (year - 1968) * 180, 325 + (year - 1968) * 6.0
+        cl_s, cd_s, porp = 0.82 + (year - 1968) * 0.03, 0.96 + (year - 1968) * 0.01, 0.0
+    elif year <= 1982:
+        era_idx, era_id, archetype = 3, "era_04_1977_1982", "VenturiSlidingSkirts_1978"
+        min_kg, wb = 575.0 + (year - 1977) * 2.0, 2.72 + (year - 1977) * 0.015
+        cyl, rpm, kw = (6 if year >= 1981 else 8), (11500 if year >= 1981 else 11100), 365 + (year - 1977) * 14.0
+        cl_s, cd_s, porp = (1.08 if year in (1979, 1980, 1982) else 0.95), 1.0, 0.14
+    elif year <= 1988:
+        era_idx, era_id, archetype = 4, "era_05_1983_1988", "FlatBottomTwinTurbo_1986"
+        min_kg, wb = 540.0, 2.82 + (year - 1983) * 0.012
+        peak_kw = {1983: 620, 1984: 680, 1985: 760, 1986: 940, 1987: 735, 1988: 515}[year]
+        cyl, rpm, kw = 6, 11800 + (year - 1983) * 180, peak_kw
+        cl_s, cd_s, porp = 0.92 + (year - 1983) * 0.025, 1.0, 0.08
+    elif year <= 1993:
+        era_idx, era_id, archetype = 5, "era_06_1989_1993", "ActiveSuspensionV10V12_1992"
+        min_kg, wb = 505.0, 2.89 + (year - 1989) * 0.015
+        cyl, rpm, kw = (10 if year >= 1991 else 12), 13200 + (year - 1989) * 320, 505 + (year - 1989) * 16.0
+        cl_s, cd_s, porp = 0.94 + (year - 1989) * 0.022, 0.99, 0.05
+    elif year <= 1997:
+        era_idx, era_id, archetype = 6, "era_07_1994_1997", "SteppedFloorHighNose_1996"
+        min_kg, wb = (515.0 if year == 1994 else 595.0), 2.94 + (year - 1994) * 0.015
+        cyl, rpm, kw = 10, 14500 + (year - 1994) * 550, (535 if year == 1995 else 560 + (year - 1994) * 8)
+        cl_s, cd_s, porp = 0.95 + (year - 1994) * 0.02, 1.0, 0.06
+    elif year <= 2008:
+        era_idx, era_id = 7, "era_08_1998_2008"
+        is_v8 = year >= 2006
+        archetype = "GroovedV8AeroAppendages_2008" if is_v8 else "GroovedV10NeedleNose_2004"
+        min_kg, wb = (600.0 if year <= 2004 else 605.0), 3.05 + (year - 1998) * 0.008
+        cyl = 8 if is_v8 else 10
+        rpm = 19000 if is_v8 else (17400 + min(2000, (year - 1998) * 300))
+        kw = 565 if is_v8 else (590 + (year - 1998) * 16.0)
+        cl_s = 1.075 if year == 2004 else (0.935 if year == 2005 else (1.035 if year == 2008 else 0.98))
+        cd_s, porp = (0.98 if year == 2004 else 1.01), 0.05
+    elif year <= 2013:
+        era_idx, era_id, archetype = 8, "era_09_2009_2013", "HighNarrowRearWingKers_2013"
+        min_kg = 605.0 if year == 2009 else (620.0 if year == 2010 else 642.0)
+        wb = 3.12 + (year - 2009) * 0.015
+        cyl, rpm, kw = 8, 18000, 560 + (60 if year != 2010 else 0)
+        cl_s, cd_s, porp = (1.05 if year in (2011, 2013) else 0.97), 1.0, 0.06
+    elif year <= 2021:
+        era_idx, era_id = 9, "era_10_2014_2021"
+        wide_17 = year >= 2017
+        archetype = "WideHybridHalo_2020" if year >= 2018 else ("WideHybridSharkFin_2017" if wide_17 else "NarrowV6Hybrid_2014")
+        min_kg, wb = 691.0 + (year - 2014) * 8.5, (3.68 if wide_17 else 3.45)
+        cyl, rpm, kw = 6, 12500, 650 + (year - 2014) * 14.0
+        cl_s = 0.82 if not wide_17 else (1.06 if year == 2020 else (0.97 if year == 2021 else 1.01))
+        cd_s, porp = (1.0 if wide_17 else 0.91), 0.08
+    elif year <= 2025:
+        era_idx, era_id, archetype = 10, "era_11_2022_2025", "ModernVenturi18Inch_2022_2025"
+        min_kg, wb = {2022: 798.0, 2023: 798.0, 2024: 798.0, 2025: 800.0}[year], 3.60
+        cyl, rpm, kw = 6, 12800, 745 + (year - 2022) * 5.0
+        porp = {2022: 0.96, 2023: 0.62, 2024: 0.42, 2025: 0.24}[year]
+        cl_s = {2022: 0.96, 2023: 1.01, 2024: 1.04, 2025: 1.065}[year]
+        cd_s = {2022: 1.01, 2023: 0.99, 2024: 0.98, 2025: 0.97}[year]
+    else:
+        era_idx, era_id, archetype = 11, "era_12_2026_active_aero", "ActiveAeroXZCompact_2026"
+        min_kg, wb = 768.0, 3.40
+        cyl, rpm, kw = 6, 12600, 750.0
+        cl_s, cd_s, porp = 1.0, 1.0, 0.08
+
+    return {
+        "baseEraIndex": era_idx,
+        "baseEraId": era_id,
+        "chassis3DArchetype": archetype,
+        "minWeightKg": round(min_kg, 1),
+        "wheelbaseM": round(wb, 3),
+        "wheelRimInches": 18 if year >= 2022 else 13,
+        "tireGrooves": 4 if 1998 <= year <= 2008 else 0,
+        "hasHalo": year >= 2018,
+        "hasActiveSuspension": 1992 <= year <= 1993,
+        "hasRefueling": 1994 <= year <= 2009,
+        "hasKers": 2009 <= year <= 2013 and year != 2010,
+        "hasDrs": 2011 <= year <= 2025,
+        "has2026ActiveAeroXZ": year == 2026,
+        "engineCylinders": cyl,
+        "maxRpm": int(rpm),
+        "combinedPeakPowerKw": round(kw, 1),
+        "annualAeroClMultiplier": round(cl_s, 4),
+        "annualAeroCdMultiplier": round(cd_s, 4),
+        "annualPorpoisingSensitivity": round(porp, 3),
+    }
+
+
+def map_3d_track_profile(circuit_id: str) -> str:
+    cid = circuit_id.lower()
+    if cid in ("monaco", "marina_bay", "baku", "jeddah", "madring", "vegas", "las_vegas", "caesars_palace",
+               "detroit", "phoenix", "long_beach", "adelaide", "montjuic", "boavista", "pedralbes", "valencia"):
+        return "monte_carlo_1_1"
+    if cid in ("monza", "spa", "silverstone", "red_bull_ring", "oesterreichring", "villeneuve", "hockenheimring",
+               "reims", "avus", "pescara", "bahrain", "shanghai", "zeltweg"):
+        return "brianza_1_1"
+    return "interlagos_1_1"
+
+
+def normalize_team_name(cid: str, raw_name: str, year: int) -> tuple[str, str]:
+    if year >= 2025 and cid == "rb":
+        return ("racing_bulls", "Racing Bulls")
+    if year == 2026:
+        mapping_2026 = {
+            "mercedes": ("mercedes", "Mercedes"),
+            "ferrari": ("ferrari", "Ferrari"),
+            "mclaren": ("mclaren", "McLaren"),
+            "red_bull": ("red_bull", "Red Bull"),
+            "rb": ("racing_bulls", "Racing Bulls"),
+            "racing_bulls": ("racing_bulls", "Racing Bulls"),
+            "alpine": ("alpine", "Alpine"),
+            "aston_martin": ("aston_martin", "Aston Martin"),
+            "haas": ("haas", "Haas"),
+            "williams": ("williams", "Williams"),
+            "cadillac": ("cadillac", "Cadillac"),
+            "audi": ("audi", "Audi"),
+        }
+        if cid in mapping_2026:
+            return mapping_2026[cid]
+    return (cid, raw_name.replace(" F1 Team", "").strip())
+
+
+def fetch_all_races_bulk() -> dict[int, list[dict]]:
+    by_year: dict[int, list[dict]] = {}
+    offset = 0
+    while True:
+        page = fetch_json(f"{API_BASE}/races.json?limit=100&offset={offset}")
+        mr = page.get("MRData", {})
+        total = int(mr.get("total", "0") or 0)
+        races = mr.get("RaceTable", {}).get("Races", [])
+        if not races:
+            break
+        for r in races:
+            by_year.setdefault(int(r["season"]), []).append(r)
+        offset += len(races)
+        if offset >= total:
+            break
+    return by_year
+
+
+def fetch_season_from_jolpica_api(year: int, races_raw: list[dict]) -> dict:
+    drivers_data = fetch_json(f"{API_BASE}/{year}/driverStandings.json?limit=150")
+    constructors_data = fetch_json(f"{API_BASE}/{year}/constructorStandings.json?limit=100") if year >= 1958 else {}
+
+    d_lists = drivers_data.get("MRData", {}).get("StandingsTable", {}).get("StandingsLists", [])
+    d_standings = d_lists[0].get("DriverStandings", []) if d_lists else []
+    c_lists = constructors_data.get("MRData", {}).get("StandingsTable", {}).get("StandingsLists", []) if year >= 1958 else []
+    c_standings = c_lists[0].get("ConstructorStandings", []) if c_lists else []
+
+    team_drivers: dict[str, list[dict]] = {}
+    agg_team_points: dict[str, float] = {}
+    agg_team_names: dict[str, str] = {}
+    wdc_info = {
+        "driverId": "unknown", "fullName": "Unknown Champion", "constructorId": "unknown",
+        "constructorName": "Unknown", "permanentNumber": 1, "points": 0.0,
+    }
+
+    for idx, ds in enumerate(d_standings):
+        drv = ds.get("Driver", {})
+        d_id = drv.get("driverId", f"drv_{idx}")
+        full_name = f"{drv.get('givenName', '')} {drv.get('familyName', '')}".strip()
+        perm_raw = drv.get("permanentNumber")
+        perm_num = int(perm_raw) if (perm_raw and str(perm_raw).isdigit()) else ((idx * 2 + 2) % 98 + 1)
+        pts = float(ds.get("points", "0") or 0.0)
+        c_arr = ds.get("Constructors", [])
+        primary_c = next(
+            (ci for ci in c_arr if not (year <= 1960 and ci.get("constructorId", "").lower() in INDY500_ONLY_CONSTRUCTORS)),
+            c_arr[0] if c_arr else None,
+        )
+        if primary_c:
+            raw_cid = primary_c.get("constructorId", "privateer")
+            norm_cid, norm_cname = normalize_team_name(raw_cid, primary_c.get("name", raw_cid), year)
+            if idx == 0:
+                wdc_info = {
+                    "driverId": d_id, "fullName": full_name, "constructorId": norm_cid,
+                    "constructorName": norm_cname, "permanentNumber": perm_num, "points": pts,
+                }
+            if year <= 1960 and raw_cid.lower() in INDY500_ONLY_CONSTRUCTORS:
+                continue
+            agg_team_names[norm_cid] = norm_cname
+            agg_team_points[norm_cid] = agg_team_points.get(norm_cid, 0.0) + pts
+            if len(team_drivers.setdefault(norm_cid, [])) < 2:
+                team_drivers[norm_cid].append({
+                    "driverId": d_id, "fullName": full_name, "carNumber": perm_num, "driverPoints": pts,
+                })
+
+    raw_teams = []
+    if c_standings:
+        for cs in c_standings:
+            c_obj = cs.get("Constructor", {})
+            raw_cid = c_obj.get("constructorId", "")
+            if year <= 1960 and raw_cid.lower() in INDY500_ONLY_CONSTRUCTORS:
+                continue
+            norm_cid, norm_cname = normalize_team_name(raw_cid, c_obj.get("name", raw_cid), year)
+            raw_teams.append((norm_cid, norm_cname, float(cs.get("points", "0") or 0.0), int(cs.get("wins", "0") or 0)))
+    else:
+        for norm_cid, pts in sorted(agg_team_points.items(), key=lambda kv: kv[1], reverse=True)[:12]:
+            raw_teams.append((norm_cid, agg_team_names[norm_cid], pts, 0))
+
+    max_pts = max((t[2] for t in raw_teams), default=1.0) or 1.0
+    constructors_out = []
+    for pos_idx, (cid, cname, pts, wins) in enumerate(raw_teams, start=1):
+        ratio = max(0.0, min(1.0, pts / max_pts))
+        perf_idx = round(0.885 + 0.115 * (ratio ** 0.72), 5)
+        rookie_wt = round((1.045 - perf_idx) ** 2.25 * 100.0, 4)
+        pri, sec, acc = TEAM_COLORS.get(cid, (0x2A4B7C, 0xF0F2F5, 0xD97706))
+        drvs = list(team_drivers.get(cid, []))
+        while len(drvs) < 2:
+            drvs.append({
+                "driverId": f"{cid}_reserve_{len(drvs)+1}_{year}",
+                "fullName": f"{cname} Driver #{len(drvs)+1}",
+                "carNumber": pos_idx * 2 + len(drvs),
+                "driverPoints": 0.0,
+            })
+        gift_spec = None
+        if cid in TEAM_GIFT_CARS and year >= TEAM_GIFT_CARS[cid][0]:
+            gy, gid, gname = TEAM_GIFT_CARS[cid]
+            gift_spec = {"giftCarId": gid, "displayName": gname, "modelOriginYear": gy, "eligibleConstructorId": cid}
+        constructors_out.append({
+            "championshipPosition": pos_idx,
+            "constructorId": cid,
+            "constructorName": cname,
+            "engineSupplier": infer_engine_supplier(cid, cname, year),
+            "chassisCode": f"{cname.split()[0].upper()[:4]}-{str(year)[2:]}",
+            "constructorPoints": pts,
+            "seasonWins": wins,
+            "proportionalPerformanceIndex": perf_idx,
+            "rookieOfferProbabilityWeight": rookie_wt,
+            "primaryLiveryHex": pri,
+            "secondaryLiveryHex": sec,
+            "accentLiveryHex": acc,
+            "drivers": drvs,
+            "meritGiftCar": gift_spec,
+        })
+
+    wcc_info = {
+        "constructorId": constructors_out[0]["constructorId"] if constructors_out else wdc_info["constructorId"],
+        "constructorName": constructors_out[0]["constructorName"] if constructors_out else wdc_info["constructorName"],
+        "points": constructors_out[0]["constructorPoints"] if constructors_out else wdc_info["points"],
+    }
+
+    calendar_out = []
+    for r in races_raw:
+        r_num = int(r.get("round", len(calendar_out) + 1))
+        circ = r.get("Circuit", {})
+        c_id = circ.get("circuitId", f"circuit_{r_num}")
+        loc = circ.get("Location", {})
+        calendar_out.append({
+            "round": r_num,
+            "gpId": f"{year}_r{r_num:02d}_{c_id}",
+            "officialRaceName": r.get("raceName", f"Round {r_num}"),
+            "circuitId": c_id,
+            "circuitName": circ.get("circuitName", c_id),
+            "locality": loc.get("locality", ""),
+            "country": loc.get("country", ""),
+            "dateIso": r.get("date", f"{year}-06-01"),
+            "mapped3DTrackProfileId": map_3d_track_profile(c_id),
+        })
+
+    return {
+        "seasonYear": year,
+        "totalRounds": len(calendar_out),
+        "totalConstructors": len(constructors_out),
+        "annualRegulationSpec": compute_base_annual_regulation_spec(year),
+        "worldDriversChampion": wdc_info,
+        "worldConstructorsChampion": wcc_info,
+        "constructors": constructors_out,
+        "calendar": calendar_out,
+    }
+
+
+def load_raw_season_with_fallback(
+    year: int,
+    cache_dir: Path,
+    refresh_api: bool,
+    bulk_races_holder: dict[str, dict[int, list[dict]]],
+) -> dict:
+    # 1. Explicit / configured cache directory (supports either <cache_dir>/<year>.json or <cache_dir>/seasons/<year>.json)
+    for candidate in (cache_dir / f"{year}.json", cache_dir / "seasons" / f"{year}.json"):
+        if not refresh_api and candidate.is_file():
+            with candidate.open("r", encoding="utf-8") as fp:
+                cached = json.load(fp)
+            if "calendar" not in cached:
+                cal_cache = cache_dir / "calendars" / f"{year}.json"
+                if cal_cache.is_file():
+                    with cal_cache.open("r", encoding="utf-8") as cfp:
+                        cached["calendar"] = json.load(cfp).get("rounds", [])
+            if cached.get("calendar"):
+                return cached
+
+    # 2. Existing repository data/seasons/{year}.json + data/calendars/{year}.json (offline deterministic re-calibration)
+    repo_season = SEASONS_OUT_DIR / f"{year}.json"
+    repo_cal = CALENDARS_OUT_DIR / f"{year}.json"
+    if not refresh_api and repo_season.is_file() and repo_cal.is_file():
+        with repo_season.open("r", encoding="utf-8") as sfp, repo_cal.open("r", encoding="utf-8") as cfp:
+            s_doc = json.load(sfp)
+            c_doc = json.load(cfp)
+        s_doc["calendar"] = c_doc.get("rounds", [])
+        return s_doc
+
+    # 3. Live Jolpica-F1 API fetch + local cache write
+    if "races" not in bulk_races_holder:
+        print("Fetching historical Grand Prix index from Jolpica-F1 API...")
+        bulk_races_holder["races"] = fetch_all_races_bulk()
+
+    fetched = fetch_season_from_jolpica_api(year, bulk_races_holder["races"].get(year, []))
+    cache_seasons_dir = cache_dir / "seasons"
+    cache_seasons_dir.mkdir(parents=True, exist_ok=True)
+    with (cache_seasons_dir / f"{year}.json").open("w", encoding="utf-8") as fp:
+        json.dump(fetched, fp, indent=2, ensure_ascii=False)
+    return fetched
+
+
+def build_monthly_probabilities(
+    base_prob: float,
+    lat: float,
+    disabled: bool,
+    max_monthly_cap: float | None = None,
+) -> dict[str, float]:
     if disabled or base_prob <= 0.001:
         return {str(m): 0.0 for m in range(1, 13)}
     out: dict[str, float] = {}
     southern = lat < -5.0
+    cap = max_monthly_cap if max_monthly_cap is not None else 0.85
     for m in range(1, 13):
         if southern:
-            # Southern hemisphere (e.g. Interlagos Nov/Feb/Mar wetter than Jul)
             seasonal = 1.15 if m in (10, 11, 12, 1, 2, 3) else 0.72
         elif abs(lat) < 12.0:
-            # Equatorial monsoon
             seasonal = 1.12 if m in (3, 4, 9, 10, 11) else 0.88
         else:
-            # Northern hemisphere
             seasonal = 1.12 if m in (4, 5, 9, 10, 11) else 0.88
-        out[str(m)] = round(min(0.85, max(0.0, base_prob * seasonal)), 4)
+        out[str(m)] = round(min(cap, max(0.0, base_prob * seasonal)), 4)
     return out
 
 
@@ -170,7 +793,7 @@ def infer_climate_entry(cid: str, meta: dict) -> dict:
             preset = CIRCUIT_CLIMATE_PROFILES["bahrain"]
         elif country in ("brazil",):
             preset = {
-                "zone": "tropical_brazil", "altitude_m": 25 if "jacarepagua" in cid else 765,
+                "zone": "tropical_brazil", "altitude_m": 5 if "jacarepagua" in cid else 765,
                 "ambient_c": 27.0, "track_dry_c": 41.0, "humidity": 0.76,
                 "peak_rain_mm_h": 72.0, "drainage_per_s": 0.0085, "ponding_factor": 4.4,
                 "base_rain_prob": 0.400, "drizzle_share": 0.55, "rain_disabled": False,
@@ -191,7 +814,7 @@ def infer_climate_entry(cid: str, meta: dict) -> dict:
             }
         else:
             preset = {
-                "zone": "temperate_continental", "altitude_m": 140 if "rodriguez" not in cid else 2240,
+                "zone": "temperate_continental", "altitude_m": 140,
                 "ambient_c": 23.5, "track_dry_c": 36.0, "humidity": 0.60,
                 "peak_rain_mm_h": 48.0, "drainage_per_s": 0.0090, "ponding_factor": 3.6,
                 "base_rain_prob": 0.210, "drizzle_share": 0.60, "rain_disabled": False,
@@ -200,7 +823,8 @@ def infer_climate_entry(cid: str, meta: dict) -> dict:
     base_prob = float(preset["base_rain_prob"])
     disabled = bool(preset["rain_disabled"])
     drizzle_share = float(preset["drizzle_share"])
-    monthly = build_monthly_probabilities(base_prob, lat, disabled)
+    max_cap = preset.get("max_monthly_cap")
+    monthly = build_monthly_probabilities(base_prob, lat, disabled, max_cap)
 
     return {
         "circuit_id": cid,
@@ -208,7 +832,7 @@ def infer_climate_entry(cid: str, meta: dict) -> dict:
         "locality": meta.get("locality", ""),
         "country": meta.get("country", ""),
         "climate_zone": preset["zone"],
-        "calibration": "historical_geographic_meteorology_v1",
+        "calibration": "historical_geographic_meteorology_v2",
         "latitude_deg": round(lat, 5),
         "longitude_deg": round(lon, 5),
         "altitude_m": preset["altitude_m"],
@@ -227,7 +851,6 @@ def infer_climate_entry(cid: str, meta: dict) -> dict:
 
 
 def enrich_annual_spec(year: int, base_spec: dict) -> dict:
-    """Guarantees unmistakable year-by-year physics differentiation (e.g. 2004 != 2005 != 2008, 2022 != 2025 != 2026)."""
     spec = dict(base_spec)
     if year == 2004:
         spec["regulationHighlightPtBr"] = "Auge V10 3.0L (~19.000 RPM), pneus sulcados com troca permitida e aerodinâmica irrestrita."
@@ -276,26 +899,39 @@ def enrich_annual_spec(year: int, base_spec: dict) -> dict:
     return spec
 
 
-def main() -> None:
-    os.makedirs(SEASONS_OUT_DIR, exist_ok=True)
-    os.makedirs(CALENDARS_OUT_DIR, exist_ok=True)
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Generate F1Sim 1950-2026 historical seasons, calendars, and calibrated climates (Windows & Linux)."
+    )
+    parser.add_argument(
+        "--cache-dir",
+        default=None,
+        help="Optional Jolpica cache directory (fallback: F1SIM_JOLPICA_CACHE_DIR -> ./build/.cache/jolpica -> Jolpica-F1 API).",
+    )
+    parser.add_argument(
+        "--refresh-api",
+        action="store_true",
+        help="Force fresh HTTP fetch from Jolpica-F1 API ignoring local cached JSON files.",
+    )
+    return parser.parse_args(argv)
 
-    circuits_meta = fetch_all_circuits_metadata()
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    cache_dir = resolve_cache_dir(args.cache_dir)
+
+    SEASONS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    CALENDARS_OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    circuits_meta = load_or_fetch_circuits_metadata(cache_dir, args.refresh_api)
     seen_circuits: dict[str, dict] = {}
+    bulk_races_holder: dict[str, dict[int, list[dict]]] = {}
 
     for year in range(1950, 2027):
-        cache_file = os.path.join(LOCAL_JOLPICA_CACHE_DIR, f"{year}.json")
-        if not os.path.exists(cache_file):
-            raise FileNotFoundError(f"Expected cached Jolpica season file {cache_file}")
+        raw = load_raw_season_with_fallback(year, cache_dir, args.refresh_api, bulk_races_holder)
 
-        with open(cache_file, "r", encoding="utf-8") as fp:
-            raw = json.load(fp)
-
-        # Ensure strict proportional ranking metrics & gap to leader
         constructors = raw["constructors"]
-        leader_pts = max((float(c["constructorPoints"]) for c in constructors), default=1.0)
-        if leader_pts <= 0.0:
-            leader_pts = 1.0
+        leader_pts = max((float(c["constructorPoints"]) for c in constructors), default=1.0) or 1.0
 
         enriched_constructors = []
         for c in constructors:
@@ -309,19 +945,18 @@ def main() -> None:
             c_copy["rookieOfferProbabilityWeight"] = rookie_wt
             enriched_constructors.append(c_copy)
 
-        # Build dedicated calendar JSON & collect circuit metadata for climates.json
         cal_rounds = []
         for r in raw["calendar"]:
             cid = r["circuitId"]
             date_iso = r["dateIso"]
             month = int(date_iso.split("-")[1]) if "-" in date_iso else 6
-            cmeta = circuits_meta.get(cid, {
+            cmeta = dict(circuits_meta.get(cid, {
                 "circuitName": r["circuitName"],
                 "locality": r["locality"],
                 "country": r["country"],
-                "lat": 0.0,
-                "long": 0.0,
-            })
+                "lat": float(r.get("latitudeDeg", 0.0)),
+                "long": float(r.get("longitudeDeg", 0.0)),
+            }))
             if not cmeta.get("locality"):
                 cmeta["locality"] = r["locality"]
             if not cmeta.get("country"):
@@ -351,7 +986,7 @@ def main() -> None:
                 "monthlyRainProbability01": month_rain,
                 "drizzleProbability01": round(month_rain * clim["drizzle_share_when_wet_01"], 4),
                 "heavyRainProbability01": round(month_rain * clim["heavy_rain_share_when_wet_01"], 4),
-                "mapped3DTrackProfileId": r["mapped3DTrackProfileId"],
+                "mapped3DTrackProfileId": r.get("mapped3DTrackProfileId") or map_3d_track_profile(cid),
             })
 
         calendar_doc = {
@@ -360,7 +995,7 @@ def main() -> None:
             "totalRounds": len(cal_rounds),
             "rounds": cal_rounds,
         }
-        with open(os.path.join(CALENDARS_OUT_DIR, f"{year}.json"), "w", encoding="utf-8") as fp:
+        with (CALENDARS_OUT_DIR / f"{year}.json").open("w", encoding="utf-8") as fp:
             json.dump(calendar_doc, fp, indent=2, ensure_ascii=False)
 
         season_doc = {
@@ -374,31 +1009,36 @@ def main() -> None:
             "worldConstructorsChampion": raw["worldConstructorsChampion"],
             "constructors": enriched_constructors,
         }
-        with open(os.path.join(SEASONS_OUT_DIR, f"{year}.json"), "w", encoding="utf-8") as fp:
+        with (SEASONS_OUT_DIR / f"{year}.json").open("w", encoding="utf-8") as fp:
             json.dump(season_doc, fp, indent=2, ensure_ascii=False)
 
-    # Build comprehensive data/climates.json covering all historical circuits + 1:1 aliases
     circuits_climates: dict[str, dict] = {}
     for cid in sorted(seen_circuits.keys()):
         circuits_climates[cid] = infer_climate_entry(cid, seen_circuits[cid])
 
-    # Add 1:1 Godot/Physics track aliases for seamless WeatherLutSystem lookups
+    # Explicit aliases (1:1 track profiles + Caesars Palace canonical alias)
+    if "las_vegas" in circuits_climates:
+        circuits_climates["caesars_palace"] = dict(
+            circuits_climates["las_vegas"],
+            circuit_id="caesars_palace",
+            circuit_name="Caesars Palace Grand Prix Circuit",
+        )
     circuits_climates["brianza_1_1"] = dict(circuits_climates["monza"], circuit_id="brianza_1_1")
     circuits_climates["interlagos_1_1"] = dict(circuits_climates["interlagos"], circuit_id="interlagos_1_1")
     circuits_climates["monte_carlo_1_1"] = dict(circuits_climates["monaco"], circuit_id="monte_carlo_1_1")
 
     climates_doc = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "total_circuits": len(seen_circuits),
         "circuits": circuits_climates,
     }
-    with open(CLIMATES_OUT_PATH, "w", encoding="utf-8") as fp:
+    with CLIMATES_OUT_PATH.open("w", encoding="utf-8") as fp:
         json.dump(climates_doc, fp, indent=2, ensure_ascii=False)
 
     print(
-        f"FASE 1 DATA READY: 77 seasons in {SEASONS_OUT_DIR}, "
+        f"HISTORICAL DB READY (cache={cache_dir}): 77 seasons in {SEASONS_OUT_DIR}, "
         f"77 calendars in {CALENDARS_OUT_DIR}, "
-        f"{len(seen_circuits)} historical circuits (+3 aliases) in {CLIMATES_OUT_PATH}."
+        f"{len(seen_circuits)} historical circuits (+aliases) in {CLIMATES_OUT_PATH}."
     )
 
 

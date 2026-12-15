@@ -21,13 +21,13 @@
         "label_pt_br": "Saldo da Carreira",
         "symbol": "CR$",
         "color_hex": "#2ECC71",
-        "tooltip_pt_br": "Obtido exclusivamente por contratos, salarios e patrocinios no Modo Carreira."
+        "tooltip_pt_br": "Obtido exclusivamente por contratos, salários e patrocínios no Modo Carreira."
       },
       "PremiumCurrency": {
-        "label_pt_br": " Creditos Premium",
+        "label_pt_br": "Créditos Premium",
         "symbol": "PM",
         "color_hex": "#F1C40F",
-        "tooltip_pt_br": "Obtido exclusivamente via pacotes de recarga na Loja. Sem conversao com Saldo da Carreira."
+        "tooltip_pt_br": "Obtido exclusivamente via pacotes de recarga na Loja. Sem conversão com Saldo da Carreira."
       }
     }
   },
@@ -44,97 +44,97 @@
       "screen_number": 1,
       "screen_id": "01_splash_entry",
       "scene_path": "ui/screens/SplashEntry.tscn",
-      "purpose": "Logotipo oficial F1Sim 1950-2026, verificacao de pacotes locais e acao 'Toque ou pressione qualquer tecla para iniciar'."
+      "purpose": "Logotipo oficial F1Sim 1950–2026, verificação de pacotes locais e ação 'Toque ou pressione qualquer tecla para iniciar'."
     },
     {
       "screen_number": 2,
       "screen_id": "02_main_menu",
       "scene_path": "ui/screens/MainMenu.tscn",
-      "purpose": "Menu Principal com Jogar, Multiplayer, Opcoes, Trofeus e premiacoes, Loja e Creditos (exclusivamente Ruan Matheus Gleydson Correia de Moraes / Ruan Moraes)."
+      "purpose": "Menu Principal com Jogar, Multiplayer, Opções, Troféus e premiações, Loja e Créditos (exclusivamente Ruan Matheus Gleydson Correia de Moraes / Ruan Moraes)."
     },
     {
       "screen_number": 3,
       "screen_id": "03_pause_menu",
       "scene_path": "ui/screens/PauseMenu.tscn",
-      "purpose": "Menu de pausa em corrida com acesso direto a Opcoes -> Assistencias de pilotagem, telemetria, reiniciar e retorno ao menu."
+      "purpose": "Menu de pausa em corrida com acesso direto a Opções -> Assistências de pilotagem, telemetria, reiniciar e retorno ao menu."
     },
     {
       "screen_number": 4,
       "screen_id": "04_race_hud",
       "scene_path": "ui/hud/RaceHud.tscn",
-      "purpose": "HUD adaptativo por era (1950-1980 analogico, 1981-2008 LED, 2009-2026 OLED ERS/DRS/Modo X-Z), zero corte de texto, zero -0 km/h, multi-touch sem borda branca e barra lateral de acelerador analogico progressivo opcional no mobile."
+      "purpose": "HUD adaptativo por era (1950–1980 analógico, 1981–2008 LED, 2009–2026 OLED ERS/DRS/Modo X-Z), zero corte de texto, zero -0 km/h, multi-touch sem borda branca e barra lateral de acelerador analógico progressivo opcional no mobile."
     },
     {
       "screen_number": 5,
       "screen_id": "05_track_selection",
       "scene_path": "ui/screens/TrackSelection.tscn",
-      "purpose": "Selecao de circuitos 1:1 filtrados pelo calendario historico real da temporada escolhida + previsao climatica geografica."
+      "purpose": "Seleção de circuitos 1:1 filtrados pelo calendário histórico real da temporada escolhida + previsão climática geográfica."
     },
     {
       "screen_number": 6,
       "screen_id": "06_season_selection_1950_2026",
       "scene_path": "ui/screens/SeasonSelection.tscn",
-      "purpose": "Seletor cronologico das 77 temporadas (1950 a 2026) com resumo do regulamento tecnico anual e status de pacote modular no mobile."
+      "purpose": "Seletor cronológico das 77 temporadas (1950 a 2026) com resumo do regulamento técnico anual e status de pacote modular no mobile."
     },
     {
       "screen_number": 7,
       "screen_id": "07_team_selection",
       "scene_path": "ui/screens/TeamSelection.tscn",
-      "purpose": "Selecao estrita das equipes construtoras reais daquele ano (ex.: 11 equipes em 2026 incluindo Cadillac e Audi; sem Mercedes construtora em 2004; sem Lotus em 2026) com barras proporcionais de desempenho."
+      "purpose": "Seleção estrita das equipes construtoras reais daquele ano (ex.: 11 equipes em 2026 incluindo Cadillac e Audi; sem Mercedes construtora em 2004; sem Lotus em 2026) com barras proporcionais de desempenho."
     },
     {
       "screen_number": 8,
       "screen_id": "08_driver_selection",
       "scene_path": "ui/screens/DriverSelection.tscn",
-      "purpose": "Selecao de pilotos titulares historicos da equipe/temporada ou perfil do jogador."
+      "purpose": "Seleção de pilotos titulares históricos da equipe/temporada ou perfil do jogador."
     },
     {
       "screen_number": 9,
       "screen_id": "09_car_selection",
       "scene_path": "ui/screens/CarSelection.tscn",
-      "purpose": "Inspecao 3D PBR do monoposto da temporada ou veiculo dirigivel da colecao (ex.: Volkswagen Golf GTI no Time Trial/Multiplayer; veiculos Premium apenas no Time Trial segregado)."
+      "purpose": "Inspeção 3D PBR do monoposto da temporada ou veículo dirigível da coleção (ex.: Volkswagen Golf GTI no Time Trial/Multiplayer; veículos Premium apenas no Time Trial segregado)."
     },
     {
       "screen_number": 10,
       "screen_id": "10_character_creation_dob_first",
       "scene_path": "ui/screens/CharacterCreationDobFirst.tscn",
-      "purpose": "Etapa 1 obrigatoria com Data de Nascimento (dispara sorteio silencioso 18-23 anos em [1950, 2026] e download modular imediato em background no mobile) seguida pelos demais 16 campos e trava permanente de dificuldade (Facil/Medio/Dificil)."
+      "purpose": "Etapa 1 obrigatória com Data de Nascimento (dispara sorteio silencioso 18–23 anos em [1950, 2026] e download modular imediato em background no mobile) seguida pelos demais 16 campos e trava permanente de dificuldade (Fácil/Médio/Difícil)."
     },
     {
       "screen_number": 11,
       "screen_id": "11_character_customization_and_helmet_editor",
       "scene_path": "ui/screens/CharacterAndHelmetEditor.tscn",
-      "purpose": "Blendshapes dos 17 atributos do piloto, vestuario casual adquirido e Editor Progressivo de Capacetes com camadas/cores desbloqueadas via CareerMoney."
+      "purpose": "Blendshapes dos 17 atributos do piloto, vestuário casual adquirido e Editor Progressivo de Capacetes com camadas/cores desbloqueadas via CareerMoney."
     },
     {
       "screen_number": 12,
       "screen_id": "12_career_hub",
       "scene_path": "ui/screens/CareerHub.tscn",
-      "purpose": "Central do Modo Carreira: propostas de contrato, papel (Titular, Testes, Reserva com avanco imediato de ano), Empresarios especializados (a partir do 2o ano), questionario tecnico de Treinos Livres, Rede Social estilo BitLife/Instagram + compra de celulares/seguidores e concessionaria CareerMoney (VW Golf GTI)."
+      "purpose": "Central do Modo Carreira: propostas de contrato, papel (Titular, Testes, Reserva com avanço imediato de ano), Empresários especializados (a partir do 2º ano), questionário técnico de Treinos Livres, Rede Social estilo BitLife/Instagram + compra de celulares/seguidores e concessionária CareerMoney (VW Golf GTI)."
     },
     {
       "screen_number": 13,
       "screen_id": "13_trophy_gallery_and_collection",
       "scene_path": "ui/screens/TrophyAndVehicleCollection.tscn",
-      "purpose": "Galeria 3D de Trofeus vinculados a GPs/anos reais e garagem de carros presenteados por merito/equipe/epoca (ex.: Mercedes W11 apenas Mercedes pos-2020) + carros comprados."
+      "purpose": "Galeria 3D de Troféus vinculados a GPs/anos reais e garagem de carros presenteados por mérito/equipe/época (ex.: Mercedes W11 apenas Mercedes pós-2020) + carros comprados."
     },
     {
       "screen_number": 14,
       "screen_id": "14_settings_and_assists",
       "scene_path": "ui/screens/SettingsAndPackages.tscn",
-      "purpose": "Opcoes -> Assistencias de pilotagem (ativar tudo, desativar tudo, individual), controles PC/Mobile, toggle mobile 'Baixar jogo completo' vs Download Modular (<= 30 GB), gerenciador de pacotes e importador de Mods .zip em 1 clique."
+      "purpose": "Opções -> Assistências de pilotagem (ativar tudo, desativar tudo, individual), controles PC/Mobile, toggle mobile 'Baixar jogo completo' vs Download Modular (<= 30 GB), gerenciador de pacotes e importador de Mods .zip em 1 clique."
     },
     {
       "screen_number": 15,
       "screen_id": "15_session_step_wizard",
       "scene_path": "ui/screens/SessionStepWizard.tscn",
-      "purpose": "Wizard em etapas individuais para Corrida Rapida, Grand Prix, Campeonato e Time Trial: Etapa 1 escolhe temporada/GP/carro (inicia download paralelo no mobile) -> Etapa 2 Clima (Seco, Garoa Leve, Chuva) -> Etapa 3 Dificuldade/Voltas -> Etapa 4 Pronto/Aguardando pacote."
+      "purpose": "Wizard em etapas individuais para Corrida Rápida, Grand Prix, Campeonato e Time Trial: Etapa 1 escolhe temporada/GP/carro (inicia download paralelo no mobile) -> Etapa 2 Clima (Seco, Garoa Leve, Chuva) -> Etapa 3 Dificuldade/Voltas -> Etapa 4 Pronto/Aguardando pacote."
     },
     {
       "screen_number": 16,
       "screen_id": "16_premium_currency_store",
       "scene_path": "ui/screens/PremiumStore.tscn",
-      "purpose": "Loja Etica Zero Pay-to-Win: aba de recarga de PremiumCurrency (unico ponto com dinheiro real) e catalogo de Capacetes Historicos, Comemoracoes e Veiculos Exclusivos precificados SOMENTE em PremiumCurrency, com selo 'Apenas Time Trial Exclusivo — Bloqueado no Multiplayer'."
+      "purpose": "Loja Ética Zero Pay-to-Win: aba de recarga de PremiumCurrency (único ponto com dinheiro real) e catálogo de Capacetes Históricos, Comemorações e Veículos Exclusivos precificados SOMENTE em PremiumCurrency, com selo 'Apenas Time Trial Exclusivo — Bloqueado no Multiplayer'."
     }
   ]
 }

@@ -113,14 +113,14 @@
       "country": "Netherlands",
       "latitudeDeg": 52.3888,
       "longitudeDeg": 4.54092,
-      "altitudeMeters": 180,
+      "altitudeMeters": 3,
       "dateIso": "1965-07-18",
       "month": 7,
       "climateKey": "zandvoort",
       "rainDisabled": false,
-      "monthlyRainProbability01": 0.3256,
-      "drizzleProbability01": 0.2019,
-      "heavyRainProbability01": 0.1237,
+      "monthlyRainProbability01": 0.3168,
+      "drizzleProbability01": 0.2028,
+      "heavyRainProbability01": 0.114,
       "mapped3DTrackProfileId": "interlagos_1_1"
     },
     {
@@ -133,14 +133,14 @@
       "country": "Germany",
       "latitudeDeg": 50.3356,
       "longitudeDeg": 6.9475,
-      "altitudeMeters": 180,
+      "altitudeMeters": 620,
       "dateIso": "1965-08-01",
       "month": 8,
       "climateKey": "nurburgring",
       "rainDisabled": false,
-      "monthlyRainProbability01": 0.3256,
-      "drizzleProbability01": 0.2019,
-      "heavyRainProbability01": 0.1237,
+      "monthlyRainProbability01": 0.3608,
+      "drizzleProbability01": 0.2165,
+      "heavyRainProbability01": 0.1443,
       "mapped3DTrackProfileId": "interlagos_1_1"
     },
     {
@@ -198,9 +198,9 @@
       "month": 10,
       "climateKey": "rodriguez",
       "rainDisabled": false,
-      "monthlyRainProbability01": 0.2352,
-      "drizzleProbability01": 0.1411,
-      "heavyRainProbability01": 0.0941,
+      "monthlyRainProbability01": 0.2128,
+      "drizzleProbability01": 0.1234,
+      "heavyRainProbability01": 0.0894,
       "mapped3DTrackProfileId": "interlagos_1_1"
     }
   ]

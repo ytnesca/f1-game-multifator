@@ -93,14 +93,14 @@
       "country": "Netherlands",
       "latitudeDeg": 52.3888,
       "longitudeDeg": 4.54092,
-      "altitudeMeters": 180,
+      "altitudeMeters": 3,
       "dateIso": "1955-06-19",
       "month": 6,
       "climateKey": "zandvoort",
       "rainDisabled": false,
-      "monthlyRainProbability01": 0.3256,
-      "drizzleProbability01": 0.2019,
-      "heavyRainProbability01": 0.1237,
+      "monthlyRainProbability01": 0.3168,
+      "drizzleProbability01": 0.2028,
+      "heavyRainProbability01": 0.114,
       "mapped3DTrackProfileId": "interlagos_1_1"
     },
     {

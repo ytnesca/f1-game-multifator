@@ -145,5 +145,43 @@ public sealed class Fase1HistoricalDatabaseTests
         Assert.Equal(WeatherCondition.LightDrizzle, drizzleState.Condition);
         Assert.Equal(WeatherCondition.HeavyRain, heavyRainState.Condition);
         Assert.True(heavyRainState.BaseStandingWaterMm > drizzleState.BaseStandingWaterMm);
+
+        // Lote 1 calibrated circuit profiles (topography + meteorological rain ceilings)
+        foreach (string vegasKey in new[] { "vegas", "las_vegas", "caesars_palace" })
+        {
+            var v = repo.GetCircuitClimate(vegasKey);
+            Assert.Equal(610f, v.AltitudeM);
+            Assert.True(v.DefaultRainProbability01 <= 0.035f && v.GetRainProbabilityForMonth(11) <= 0.035f);
+        }
+
+        var phoenix = repo.GetCircuitClimate("phoenix");
+        Assert.Equal(331f, phoenix.AltitudeM);
+        Assert.True(phoenix.DefaultRainProbability01 <= 0.035f && phoenix.GetRainProbabilityForMonth(3) <= 0.035f);
+
+        var baku = repo.GetCircuitClimate("baku");
+        Assert.Equal(-28f, baku.AltitudeM);
+        Assert.True(baku.DefaultRainProbability01 <= 0.065f && baku.GetRainProbabilityForMonth(4) <= 0.065f);
+
+        Assert.Equal(2f, repo.GetCircuitClimate("miami").AltitudeM);
+        Assert.Equal(0.28f, repo.GetCircuitClimate("miami").DefaultRainProbability01, 3);
+        Assert.Equal(10f, repo.GetCircuitClimate("albert_park").AltitudeM);
+        Assert.Equal(0.24f, repo.GetCircuitClimate("albert_park").DefaultRainProbability01, 3);
+        Assert.Equal(3f, repo.GetCircuitClimate("zandvoort").AltitudeM);
+        Assert.Equal(0.36f, repo.GetCircuitClimate("zandvoort").DefaultRainProbability01, 3);
+        Assert.Equal(5f, repo.GetCircuitClimate("marina_bay").AltitudeM);
+        Assert.Equal(37f, repo.GetCircuitClimate("imola").AltitudeM);
+        Assert.Equal(15f, repo.GetCircuitClimate("villeneuve").AltitudeM);
+        Assert.Equal(120f, repo.GetCircuitClimate("catalunya").AltitudeM);
+        Assert.Equal(210f, repo.GetCircuitClimate("hungaroring").AltitudeM);
+        Assert.Equal(677f, repo.GetCircuitClimate("red_bull_ring").AltitudeM);
+        Assert.Equal(161f, repo.GetCircuitClimate("americas").AltitudeM);
+        Assert.Equal(1500f, repo.GetCircuitClimate("kyalami").AltitudeM);
+        Assert.Equal(2240f, repo.GetCircuitClimate("rodriguez").AltitudeM);
+
+        // Verify generator script is cross-platform with zero hardcoded Linux paths
+        string generatorScript = File.ReadAllText(Path.Combine(DataDir, "..", "build", "generate_f1_historical_db.py"));
+        Assert.DoesNotContain("/home/antigravity", generatorScript, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--cache-dir", generatorScript, StringComparison.Ordinal);
+        Assert.Contains("F1SIM_JOLPICA_CACHE_DIR", generatorScript, StringComparison.Ordinal);
     }
 }

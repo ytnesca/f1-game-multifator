@@ -157,3 +157,19 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `F1Simulator1950To2026.sln`
   - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 16:59 UTC — LOTE 1: Portabilidade Windows/Linux do gerador histórico, correção de acentos/typos em schemas e calibração climática/altimétrica real
+- Testes — 53/53 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`), validando ausência de caminhos Linux hardcoded em `build/generate_f1_historical_db.py`, correções em `schemas/ui_screens.json` e `schemas/art_manifest.json` e calibração topográfica/meteorológica dos 15 circuitos do Lote 1.
+- Dependências para Claude — Corrigidos `"Créditos Premium"` e acentuação pt-BR integral em `schemas/ui_screens.json` e `"present as empty locator"` em `schemas/art_manifest.json`.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/MultiIA/`; `data/climates.json` e `data/calendars/*.json` calibrados com altitudes e tetos reais de chuva (`vegas`/`las_vegas`/`caesars_palace` 610 m <= 0.035, `phoenix` 331 m <= 0.035, `baku` -28 m <= 0.065, `miami` 2 m 0.28, `albert_park` 10 m 0.24, `zandvoort` 3 m 0.36, `marina_bay` 5 m, `imola` 37 m, `villeneuve` 15 m, `catalunya` 120 m, `hungaroring` 210 m, `red_bull_ring` 677 m, `americas` 161 m, `kyalami` 1500 m, `rodriguez` 2240 m, `losail`/`yas_marina` `rain_disabled: true`).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `schemas/ui_screens.json`
+  - Alterado — `schemas/art_manifest.json`
+  - Alterado — `src/Core/CreditsAndSchemaContractVerifier.cs`
+  - Alterado — `data/climates.json`
+  - Alterado — `data/calendars/1951.json` .. `data/calendars/2026.json`
+  - Atualizado — `SYNC_LOG.md`

@@ -113,14 +113,14 @@
       "country": "Germany",
       "latitudeDeg": 50.3356,
       "longitudeDeg": 6.9475,
-      "altitudeMeters": 180,
+      "altitudeMeters": 620,
       "dateIso": "1954-08-01",
       "month": 8,
       "climateKey": "nurburgring",
       "rainDisabled": false,
-      "monthlyRainProbability01": 0.3256,
-      "drizzleProbability01": 0.2019,
-      "heavyRainProbability01": 0.1237,
+      "monthlyRainProbability01": 0.3608,
+      "drizzleProbability01": 0.2165,
+      "heavyRainProbability01": 0.1443,
       "mapped3DTrackProfileId": "interlagos_1_1"
     },
     {

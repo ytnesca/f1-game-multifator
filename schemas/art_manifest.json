@@ -68,7 +68,7 @@
       "driver_seat"
     ],
     "conditional_node_rules": {
-      "wing_front": "present_ as empty locator on 1950-1967 wingless cars; active articulated flap in 2026 X/Z mode",
+      "wing_front": "present as empty locator on 1950-1967 wingless cars; active articulated flap in 2026 X/Z mode",
       "wing_rear": "present as empty locator on 1950-1967 wingless cars; articulated flap on 2011-2025 DRS and 2026 X/Z mode",
       "halo": "visible titanium mesh from 2018-2026; empty locator on 1950-2017 chassis"
     },

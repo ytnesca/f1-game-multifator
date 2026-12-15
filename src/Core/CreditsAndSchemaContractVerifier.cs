@@ -55,5 +55,21 @@ public static class CreditsAndSchemaContractVerifier
         int screenCount = uiDoc.RootElement.GetProperty("mandatory_16_screens").GetArrayLength();
         if (screenCount != 16)
             throw new InvalidDataException($"Esperadas 16 telas obrigatórias em ui_screens.json, encontradas {screenCount}.");
+
+        string premiumLabel = uiDoc.RootElement.GetProperty("global_ui_rules")
+            .GetProperty("wallet_visual_separation")
+            .GetProperty("PremiumCurrency")
+            .GetProperty("label_pt_br")
+            .GetString() ?? string.Empty;
+        if (premiumLabel != "Créditos Premium")
+            throw new InvalidDataException($"Rótulo inválido para PremiumCurrency em ui_screens.json: '{premiumLabel}'.");
+
+        using var artDoc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(schemasDir, "art_manifest.json")));
+        string wingFrontRule = artDoc.RootElement.GetProperty("glb_hierarchy_standard")
+            .GetProperty("conditional_node_rules")
+            .GetProperty("wing_front")
+            .GetString() ?? string.Empty;
+        if (!wingFrontRule.StartsWith("present as empty locator", StringComparison.Ordinal))
+            throw new InvalidDataException($"Regra 'wing_front' com erro de digitação em art_manifest.json: '{wingFrontRule}'.");
     }
 }
