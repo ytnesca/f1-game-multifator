@@ -87,3 +87,21 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Criado — `schemas/mods_manifest_schema.json`
   - Alterado — `ARCHITECTURE_CONTRACT.md`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 12:00 UTC — FASE 1: Banco histórico real das 77 temporadas (1950–2026), calendários exatos e clima geográfico
+- Testes — 43/43 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`, mantendo 100% dos 39 testes do Codex verdes + 4 testes de integridade histórica, rankings proporcionais, eliminação de anacronismos e meteorologia geográfica).
+- Dependências para Claude — Disponibilizados `data/seasons/1950.json`..`2026.json` (77 temporadas com construtoras reais, distinção construtora vs. fornecedora de motor, cores hex, arquétipos 3D anuais e grid oficial de 11 equipes em 2026 incluindo Cadillac e Audi) e `data/calendars/1950.json`..`2026.json` (1.172 GPs reais, sem Interlagos em 1950 e sem Madrid em 2025) para alimentar as telas 05–08 e o pipeline de ativos 3D.
+- Dependências para Codex — `HistoricalSeasonRepository` em `src/Core/HistoricalDatabaseService.cs` conectado diretamente a `PagedAssetReader`, `SeasonProfiles.Formula` e `WeatherTrackLutState` com `data/climates.json` cobrindo 78 circuitos históricos (+ aliases 1:1, bloqueio de chuva em Catar/Abu Dhabi e alta probabilidade em Interlagos).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `build/generate_f1_historical_db.py`
+  - Criado — `data/seasons/1950.json` .. `data/seasons/2026.json` (77 arquivos)
+  - Criado — `data/calendars/1950.json` .. `data/calendars/2026.json` (77 arquivos)
+  - Criado — `data/climates.json`
+  - Criado — `src/Core/F1Sim.Core.csproj`
+  - Criado — `src/Core/HistoricalDatabaseService.cs`
+  - Criado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `F1Simulator1950To2026.sln`
+  - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
+  - Atualizado — `SYNC_LOG.md`

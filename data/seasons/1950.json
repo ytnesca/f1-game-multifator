@@ -1,0 +1,353 @@
+{
+  "seasonYear": 1950,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1950.json",
+  "totalRounds": 7,
+  "totalConstructors": 10,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 710.0,
+    "wheelbaseM": 2.5,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 8500,
+    "combinedPeakPowerKw": 295.0,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1950 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 295.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "farina",
+    "fullName": "Nino Farina",
+    "constructorId": "alfa",
+    "constructorName": "Alfa Romeo",
+    "permanentNumber": 3,
+    "points": 30.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "alfa",
+    "constructorName": "Alfa Romeo",
+    "points": 85.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "alfa",
+      "constructorName": "Alfa Romeo",
+      "engineSupplier": "Alfa Romeo",
+      "chassisCode": "ALFA-50",
+      "constructorPoints": 85.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 10158080,
+      "secondaryLiveryHex": 16119280,
+      "accentLiveryHex": 1985835,
+      "drivers": [
+        {
+          "driverId": "farina",
+          "fullName": "Nino Farina",
+          "carNumber": 3,
+          "driverPoints": 30.0
+        },
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 5,
+          "driverPoints": 27.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_alfa_158_1950",
+        "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
+        "modelOriginYear": 1950,
+        "eligibleConstructorId": "alfa"
+      },
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-50",
+      "constructorPoints": 21.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92703,
+      "rookieOfferProbabilityWeight": 0.8156,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "ascari",
+          "fullName": "Alberto Ascari",
+          "carNumber": 11,
+          "driverPoints": 11.0
+        },
+        {
+          "driverId": "whitehead",
+          "fullName": "Peter Whitehead",
+          "carNumber": 19,
+          "driverPoints": 4.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.297
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "lago",
+      "constructorName": "Talbot-Lago",
+      "engineSupplier": "Lago",
+      "chassisCode": "TALB-50",
+      "constructorPoints": 20.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92557,
+      "rookieOfferProbabilityWeight": 0.8385,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "rosier",
+          "fullName": "Louis Rosier",
+          "carNumber": 9,
+          "driverPoints": 13.0
+        },
+        {
+          "driverId": "cabantous",
+          "fullName": "Yves Cabantous",
+          "carNumber": 29,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.443
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-50",
+      "constructorPoints": 11.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91138,
+      "rookieOfferProbabilityWeight": 1.0795,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "bira",
+          "fullName": "Prince Bira",
+          "carNumber": 17,
+          "driverPoints": 5.0
+        },
+        {
+          "driverId": "chiron",
+          "fullName": "Louis Chiron",
+          "carNumber": 21,
+          "driverPoints": 4.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.862
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "simca",
+      "constructorName": "Simca",
+      "engineSupplier": "Simca",
+      "chassisCode": "SIMC-50",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89535,
+      "rookieOfferProbabilityWeight": 1.3929,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "manzon",
+          "fullName": "Robert Manzon",
+          "carNumber": 33,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 29,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.465
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "era",
+      "constructorName": "ERA",
+      "engineSupplier": "ERA",
+      "chassisCode": "ERA-50",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "gerard",
+          "fullName": "Bob Gerard",
+          "carNumber": 49,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "harrison",
+          "fullName": "Cuth Harrison",
+          "carNumber": 61,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "cooper",
+      "constructorName": "Cooper",
+      "engineSupplier": "Cooper",
+      "chassisCode": "COOP-50",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "schell",
+          "fullName": "Harry Schell",
+          "carNumber": 67,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "cooper_reserve_2_1950",
+          "fullName": "Cooper Driver #2",
+          "carNumber": 15,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "alta",
+      "constructorName": "Alta",
+      "engineSupplier": "Alta",
+      "chassisCode": "ALTA-50",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "crossley",
+          "fullName": "Geoff Crossley",
+          "carNumber": 73,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "kelly",
+          "fullName": "Joe Kelly",
+          "carNumber": 23,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "nichels",
+      "constructorName": "Nichels",
+      "engineSupplier": "Nichels",
+      "chassisCode": "NICH-50",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "paul_russo",
+          "fullName": "Paul Russo",
+          "carNumber": 75,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "nichels_reserve_2_1950",
+          "fullName": "Nichels Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "wetteroth",
+      "constructorName": "Wetteroth",
+      "engineSupplier": "Wetteroth",
+      "chassisCode": "WETT-50",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "rathmann",
+          "fullName": "Jim Rathmann",
+          "carNumber": 13,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "wetteroth_reserve_2_1950",
+          "fullName": "Wetteroth Driver #2",
+          "carNumber": 21,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

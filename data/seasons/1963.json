@@ -1,0 +1,653 @@
+{
+  "seasonYear": 1963,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1963.json",
+  "totalRounds": 10,
+  "totalConstructors": 20,
+  "annualRegulationSpec": {
+    "baseEraIndex": 1,
+    "baseEraId": "era_02_1958_1967",
+    "chassis3DArchetype": "RearEngineMonocoque_1960s",
+    "minWeightKg": 450.0,
+    "wheelbaseM": 2.34,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 10200,
+    "combinedPeakPowerKw": 155,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.96,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1963 (RearEngineMonocoque_1960s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 155.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "clark",
+    "fullName": "Jim Clark",
+    "constructorId": "lotus-climax",
+    "constructorName": "Lotus-Climax",
+    "permanentNumber": 3,
+    "points": 54.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "lotus-climax",
+    "constructorName": "Lotus-Climax",
+    "points": 54.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "lotus-climax",
+      "constructorName": "Lotus-Climax",
+      "engineSupplier": "Climax",
+      "chassisCode": "LOTU-63",
+      "constructorPoints": 54.0,
+      "seasonWins": 7,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "clark",
+          "fullName": "Jim Clark",
+          "carNumber": 3,
+          "driverPoints": 54.0
+        },
+        {
+          "driverId": "jack_brabham",
+          "fullName": "Jack Brabham",
+          "carNumber": 15,
+          "driverPoints": 14.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "brm",
+      "constructorName": "BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRM-63",
+      "constructorPoints": 36.0,
+      "seasonWins": 2,
+      "proportionalPerformanceIndex": 0.97088,
+      "rookieOfferProbabilityWeight": 0.2867,
+      "primaryLiveryHex": 736036,
+      "secondaryLiveryHex": 16737792,
+      "accentLiveryHex": 14737632,
+      "drivers": [
+        {
+          "driverId": "hill",
+          "fullName": "Graham Hill",
+          "carNumber": 5,
+          "driverPoints": 29.0
+        },
+        {
+          "driverId": "ginther",
+          "fullName": "Richie Ginther",
+          "carNumber": 7,
+          "driverPoints": 29.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 2.912
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "brabham",
+      "constructorName": "Brabham",
+      "engineSupplier": "Brabham",
+      "chassisCode": "BRAB-63",
+      "constructorPoints": 28.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.95667,
+      "rookieOfferProbabilityWeight": 0.4253,
+      "primaryLiveryHex": 11100,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 12951641,
+      "drivers": [
+        {
+          "driverId": "gurney",
+          "fullName": "Dan Gurney",
+          "carNumber": 11,
+          "driverPoints": 19.0
+        },
+        {
+          "driverId": "prophet",
+          "fullName": "David Prophet",
+          "carNumber": 87,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.333
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-63",
+      "constructorPoints": 26.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.95294,
+      "rookieOfferProbabilityWeight": 0.4668,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "surtees",
+          "fullName": "John Surtees",
+          "carNumber": 9,
+          "driverPoints": 22.0
+        },
+        {
+          "driverId": "scarfiotti",
+          "fullName": "Ludovico Scarfiotti",
+          "carNumber": 35,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.706
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "cooper-climax",
+      "constructorName": "Cooper-Climax",
+      "engineSupplier": "Climax",
+      "chassisCode": "COOP-63",
+      "constructorPoints": 25.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.95105,
+      "rookieOfferProbabilityWeight": 0.4887,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "mclaren",
+          "fullName": "Bruce McLaren",
+          "carNumber": 13,
+          "driverPoints": 17.0
+        },
+        {
+          "driverId": "maggs",
+          "fullName": "Tony Maggs",
+          "carNumber": 17,
+          "driverPoints": 9.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.895
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "brp",
+      "constructorName": "BRP",
+      "engineSupplier": "BRP",
+      "chassisCode": "BRP-63",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90864,
+      "rookieOfferProbabilityWeight": 1.1299,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "brp_reserve_1_1963",
+          "fullName": "BRP Driver #1",
+          "carNumber": 12,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "brp_reserve_2_1963",
+          "fullName": "BRP Driver #2",
+          "carNumber": 13,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.136
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "porsche",
+      "constructorName": "Porsche",
+      "engineSupplier": "Porsche",
+      "chassisCode": "PORS-63",
+      "constructorPoints": 5.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90573,
+      "rookieOfferProbabilityWeight": 1.1849,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "mitter",
+          "fullName": "Gerhard Mitter",
+          "carNumber": 25,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "beaufort",
+          "fullName": "Carel Godin de Beaufort",
+          "carNumber": 29,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.427
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "lotus-brm",
+      "constructorName": "Lotus-BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "LOTU-63",
+      "constructorPoints": 4.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90265,
+      "rookieOfferProbabilityWeight": 1.2447,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "ireland",
+          "fullName": "Innes Ireland",
+          "carNumber": 19,
+          "driverPoints": 6.0
+        },
+        {
+          "driverId": "hall",
+          "fullName": "Jim Hall",
+          "carNumber": 27,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.735
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "lola",
+      "constructorName": "Lola",
+      "engineSupplier": "Lola",
+      "chassisCode": "LOLA-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "amon",
+          "fullName": "Chris Amon",
+          "carNumber": 37,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 43,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "stebro",
+      "constructorName": "Stebro",
+      "engineSupplier": "Stebro",
+      "chassisCode": "STEB-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "broeker",
+          "fullName": "Peter Broeker",
+          "carNumber": 41,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "vos",
+          "fullName": "Ernie de Vos",
+          "carNumber": 9,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "scirocco",
+      "constructorName": "Scirocco",
+      "engineSupplier": "Scirocco",
+      "chassisCode": "SCIR-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "settember",
+          "fullName": "Tony Settember",
+          "carNumber": 47,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "burgess",
+          "fullName": "Ian Burgess",
+          "carNumber": 83,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "ats",
+      "constructorName": "ATS",
+      "engineSupplier": "ATS",
+      "chassisCode": "ATS-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "phil_hill",
+          "fullName": "Phil Hill",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "baghetti",
+          "fullName": "Giancarlo Baghetti",
+          "carNumber": 71,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 13,
+      "constructorId": "lds",
+      "constructorName": "LDS",
+      "engineSupplier": "LDS",
+      "chassisCode": "LDS-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "serrurier",
+          "fullName": "Doug Serrurier",
+          "carNumber": 59,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "tingle",
+          "fullName": "Sam Tingle",
+          "carNumber": 93,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 14,
+      "constructorId": "cooper-maserati",
+      "constructorName": "Cooper-Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "COOP-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "blokdyk",
+          "fullName": "Trevor Blokdyk",
+          "carNumber": 63,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "cooper-maserati_reserve_2_1963",
+          "fullName": "Cooper-Maserati Driver #2",
+          "carNumber": 29,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 15,
+      "constructorId": "lotus-ford",
+      "constructorName": "Lotus-Ford",
+      "engineSupplier": "Ford",
+      "chassisCode": "LOTU-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "niemann",
+          "fullName": "Brausch Niemann",
+          "carNumber": 69,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "lotus-ford_reserve_2_1963",
+          "fullName": "Lotus-Ford Driver #2",
+          "carNumber": 31,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 16,
+      "constructorId": "alfa",
+      "constructorName": "Alfa Romeo",
+      "engineSupplier": "Alfa Romeo",
+      "chassisCode": "ALFA-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 10158080,
+      "secondaryLiveryHex": 16119280,
+      "accentLiveryHex": 1985835,
+      "drivers": [
+        {
+          "driverId": "klerk",
+          "fullName": "Peter de Klerk",
+          "carNumber": 85,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "alfa_reserve_2_1963",
+          "fullName": "Alfa Romeo Driver #2",
+          "carNumber": 33,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_alfa_158_1950",
+        "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
+        "modelOriginYear": 1950,
+        "eligibleConstructorId": "alfa"
+      },
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 17,
+      "constructorId": "gilby",
+      "constructorName": "Gilby",
+      "engineSupplier": "Gilby",
+      "chassisCode": "GILB-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "raby",
+          "fullName": "Ian Raby",
+          "carNumber": 89,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "gilby_reserve_2_1963",
+          "fullName": "Gilby Driver #2",
+          "carNumber": 35,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 18,
+      "constructorId": "tomaso",
+      "constructorName": "De Tomaso",
+      "engineSupplier": "De Tomaso",
+      "chassisCode": "DE-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "estefano",
+          "fullName": "Nasif Estéfano",
+          "carNumber": 7,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "tomaso_reserve_2_1963",
+          "fullName": "De Tomaso Driver #2",
+          "carNumber": 37,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 19,
+      "constructorId": "team_lotus",
+      "constructorName": "Team Lotus",
+      "engineSupplier": "Team Lotus",
+      "chassisCode": "TEAM-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 1118481,
+      "secondaryLiveryHex": 13938487,
+      "accentLiveryHex": 1394484,
+      "drivers": [
+        {
+          "driverId": "team_lotus_reserve_1_1963",
+          "fullName": "Team Lotus Driver #1",
+          "carNumber": 38,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "team_lotus_reserve_2_1963",
+          "fullName": "Team Lotus Driver #2",
+          "carNumber": 39,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 20,
+      "constructorId": "lotus-maserati",
+      "constructorName": "Lotus-Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "LOTU-63",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "starrabba",
+          "fullName": "Gaetano Starrabba",
+          "carNumber": 17,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "lotus-maserati_reserve_2_1963",
+          "fullName": "Lotus-Maserati Driver #2",
+          "carNumber": 41,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

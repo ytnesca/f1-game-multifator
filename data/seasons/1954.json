@@ -1,0 +1,348 @@
+{
+  "seasonYear": 1954,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1954.json",
+  "totalRounds": 9,
+  "totalConstructors": 10,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 678.0,
+    "wheelbaseM": 2.44,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 8940,
+    "combinedPeakPowerKw": 309.0,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.976,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1954 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 309.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "fangio",
+    "fullName": "Juan Fangio",
+    "constructorId": "maserati",
+    "constructorName": "Maserati",
+    "permanentNumber": 3,
+    "points": 42.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "points": 78.78
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-54",
+      "constructorPoints": 78.78,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "gonzalez",
+          "fullName": "José Froilán González",
+          "carNumber": 5,
+          "driverPoints": 25.14
+        },
+        {
+          "driverId": "hawthorn",
+          "fullName": "Mike Hawthorn",
+          "carNumber": 7,
+          "driverPoints": 24.64
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-54",
+      "constructorPoints": 72.42,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.99324,
+      "rookieOfferProbabilityWeight": 0.1278,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 3,
+          "driverPoints": 42.0
+        },
+        {
+          "driverId": "musso",
+          "fullName": "Luigi Musso",
+          "carNumber": 19,
+          "driverPoints": 6.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.676
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "mercedes",
+      "constructorName": "Mercedes",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MERC-54",
+      "constructorPoints": 20.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92786,
+      "rookieOfferProbabilityWeight": 0.8028,
+      "primaryLiveryHex": 53950,
+      "secondaryLiveryHex": 1316377,
+      "accentLiveryHex": 13159890,
+      "drivers": [
+        {
+          "driverId": "kling",
+          "fullName": "Karl Kling",
+          "carNumber": 11,
+          "driverPoints": 12.0
+        },
+        {
+          "driverId": "herrmann",
+          "fullName": "Hans Herrmann",
+          "carNumber": 15,
+          "driverPoints": 8.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.214
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "gordini",
+      "constructorName": "Gordini",
+      "engineSupplier": "Gordini",
+      "chassisCode": "GORD-54",
+      "constructorPoints": 4.14,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89879,
+      "rookieOfferProbabilityWeight": 1.3219,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "andre_pilette",
+          "fullName": "André Pilette",
+          "carNumber": 39,
+          "driverPoints": 2.0
+        },
+        {
+          "driverId": "bayol",
+          "fullName": "Élie Bayol",
+          "carNumber": 43,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.121
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "vanwall",
+      "constructorName": "Vanwall",
+      "engineSupplier": "Vanwall",
+      "chassisCode": "VANW-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 16933,
+      "secondaryLiveryHex": 15066597,
+      "accentLiveryHex": 16766720,
+      "drivers": [
+        {
+          "driverId": "collins",
+          "fullName": "Peter Collins",
+          "carNumber": 69,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "vanwall_reserve_2_1954",
+          "fullName": "Vanwall Driver #2",
+          "carNumber": 11,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "cooper",
+      "constructorName": "Cooper",
+      "engineSupplier": "Cooper",
+      "chassisCode": "COOP-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "gerard",
+          "fullName": "Bob Gerard",
+          "carNumber": 85,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "gould",
+          "fullName": "Horace Gould",
+          "carNumber": 21,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "nichels",
+      "constructorName": "Nichels",
+      "engineSupplier": "Nichels",
+      "chassisCode": "NICH-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "linden",
+          "fullName": "Andy Linden",
+          "carNumber": 95,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "daywalt",
+          "fullName": "Jimmy Daywalt",
+          "carNumber": 75,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "connaught",
+      "constructorName": "Connaught",
+      "engineSupplier": "Connaught",
+      "chassisCode": "CONN-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "beauman",
+          "fullName": "Don Beauman",
+          "carNumber": 1,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "marr",
+          "fullName": "Leslie Marr",
+          "carNumber": 9,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "klenk",
+      "constructorName": "Klenk",
+      "engineSupplier": "Klenk",
+      "chassisCode": "KLEN-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "helfrich",
+          "fullName": "Theo Helfrich",
+          "carNumber": 49,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "klenk_reserve_2_1954",
+          "fullName": "Klenk Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "hwm",
+      "constructorName": "HWM",
+      "engineSupplier": "HWM",
+      "chassisCode": "HWM-54",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "macklin",
+          "fullName": "Lance Macklin",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "hwm_reserve_2_1954",
+          "fullName": "HWM Driver #2",
+          "carNumber": 21,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "seasonYear": 2011,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/2011.json",
+  "totalRounds": 19,
+  "totalConstructors": 12,
+  "annualRegulationSpec": {
+    "baseEraIndex": 8,
+    "baseEraId": "era_09_2009_2013",
+    "chassis3DArchetype": "HighNarrowRearWingKers_2013",
+    "minWeightKg": 642.0,
+    "wheelbaseM": 3.15,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": true,
+    "hasDrs": true,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 18000,
+    "combinedPeakPowerKw": 620,
+    "annualAeroClMultiplier": 1.05,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.06,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 2011 (HighNarrowRearWingKers_2013).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 60.0,
+    "icePeakPowerKw": 560.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "vettel",
+    "fullName": "Sebastian Vettel",
+    "constructorId": "red_bull",
+    "constructorName": "Red Bull",
+    "permanentNumber": 5,
+    "points": 392.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "red_bull",
+    "constructorName": "Red Bull",
+    "points": 650.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "red_bull",
+      "constructorName": "Red Bull",
+      "engineSupplier": "Renault",
+      "chassisCode": "RED-11",
+      "constructorPoints": 650.0,
+      "seasonWins": 12,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 1187653,
+      "secondaryLiveryHex": 16570112,
+      "accentLiveryHex": 13377098,
+      "drivers": [
+        {
+          "driverId": "vettel",
+          "fullName": "Sebastian Vettel",
+          "carNumber": 5,
+          "driverPoints": 392.0
+        },
+        {
+          "driverId": "webber",
+          "fullName": "Mark Webber",
+          "carNumber": 7,
+          "driverPoints": 258.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MCLA-11",
+      "constructorPoints": 497.0,
+      "seasonWins": 6,
+      "proportionalPerformanceIndex": 0.97979,
+      "rookieOfferProbabilityWeight": 0.2149,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "button",
+          "fullName": "Jenson Button",
+          "carNumber": 22,
+          "driverPoints": 270.0
+        },
+        {
+          "driverId": "hamilton",
+          "fullName": "Lewis Hamilton",
+          "carNumber": 44,
+          "driverPoints": 227.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
+        "modelOriginYear": 1988,
+        "eligibleConstructorId": "mclaren"
+      },
+      "performanceDeficitToLeaderPct": 2.021
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-11",
+      "constructorPoints": 375.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.96239,
+      "rookieOfferProbabilityWeight": 0.3659,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "alonso",
+          "fullName": "Fernando Alonso",
+          "carNumber": 14,
+          "driverPoints": 257.0
+        },
+        {
+          "driverId": "massa",
+          "fullName": "Felipe Massa",
+          "carNumber": 19,
+          "driverPoints": 118.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_ferrari_f2004_2004",
+        "displayName": "Scuderia Ferrari F2004 V10 (2004)",
+        "modelOriginYear": 2004,
+        "eligibleConstructorId": "ferrari"
+      },
+      "performanceDeficitToLeaderPct": 3.761
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "mercedes",
+      "constructorName": "Mercedes",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MERC-11",
+      "constructorPoints": 165.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92785,
+      "rookieOfferProbabilityWeight": 0.8029,
+      "primaryLiveryHex": 53950,
+      "secondaryLiveryHex": 1316377,
+      "accentLiveryHex": 13159890,
+      "drivers": [
+        {
+          "driverId": "rosberg",
+          "fullName": "Nico Rosberg",
+          "carNumber": 6,
+          "driverPoints": 89.0
+        },
+        {
+          "driverId": "michael_schumacher",
+          "fullName": "Michael Schumacher",
+          "carNumber": 17,
+          "driverPoints": 76.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.215
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "renault",
+      "constructorName": "Renault",
+      "engineSupplier": "Renault",
+      "chassisCode": "RENA-11",
+      "constructorPoints": 73.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90882,
+      "rookieOfferProbabilityWeight": 1.1266,
+      "primaryLiveryHex": 16774400,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "petrov",
+          "fullName": "Vitaly Petrov",
+          "carNumber": 21,
+          "driverPoints": 37.0
+        },
+        {
+          "driverId": "heidfeld",
+          "fullName": "Nick Heidfeld",
+          "carNumber": 23,
+          "driverPoints": 34.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_renault_r25_2005",
+        "displayName": "Renault F1 R25 V10 (2005)",
+        "modelOriginYear": 2005,
+        "eligibleConstructorId": "renault"
+      },
+      "performanceDeficitToLeaderPct": 9.118
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "force_india",
+      "constructorName": "Force India",
+      "engineSupplier": "Force India",
+      "chassisCode": "FORC-11",
+      "constructorPoints": 69.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90788,
+      "rookieOfferProbabilityWeight": 1.1441,
+      "primaryLiveryHex": 16744647,
+      "secondaryLiveryHex": 16744192,
+      "accentLiveryHex": 32768,
+      "drivers": [
+        {
+          "driverId": "sutil",
+          "fullName": "Adrian Sutil",
+          "carNumber": 99,
+          "driverPoints": 42.0
+        },
+        {
+          "driverId": "resta",
+          "fullName": "Paul di Resta",
+          "carNumber": 40,
+          "driverPoints": 27.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.212
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "sauber",
+      "constructorName": "Sauber",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "SAUB-11",
+      "constructorPoints": 44.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90155,
+      "rookieOfferProbabilityWeight": 1.2664,
+      "primaryLiveryHex": 28415,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 5431890,
+      "drivers": [
+        {
+          "driverId": "kobayashi",
+          "fullName": "Kamui Kobayashi",
+          "carNumber": 10,
+          "driverPoints": 30.0
+        },
+        {
+          "driverId": "perez",
+          "fullName": "Sergio Pérez",
+          "carNumber": 11,
+          "driverPoints": 14.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.845
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "toro_rosso",
+      "constructorName": "Toro Rosso",
+      "engineSupplier": "Ferrari / Renault",
+      "chassisCode": "TORO-11",
+      "constructorPoints": 41.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90073,
+      "rookieOfferProbabilityWeight": 1.2828,
+      "primaryLiveryHex": 13055,
+      "secondaryLiveryHex": 13369344,
+      "accentLiveryHex": 16766720,
+      "drivers": [
+        {
+          "driverId": "alguersuari",
+          "fullName": "Jaime Alguersuari",
+          "carNumber": 29,
+          "driverPoints": 26.0
+        },
+        {
+          "driverId": "buemi",
+          "fullName": "Sébastien Buemi",
+          "carNumber": 31,
+          "driverPoints": 15.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.927
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "williams",
+      "constructorName": "Williams",
+      "engineSupplier": "Ford Cosworth",
+      "chassisCode": "WILL-11",
+      "constructorPoints": 5.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.88846,
+      "rookieOfferProbabilityWeight": 1.5414,
+      "primaryLiveryHex": 23295,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 269890,
+      "drivers": [
+        {
+          "driverId": "barrichello",
+          "fullName": "Rubens Barrichello",
+          "carNumber": 35,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "maldonado",
+          "fullName": "Pastor Maldonado",
+          "carNumber": 13,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_williams_fw14b_1992",
+        "displayName": "Williams-Renault FW14B Active (1992)",
+        "modelOriginYear": 1992,
+        "eligibleConstructorId": "williams"
+      },
+      "performanceDeficitToLeaderPct": 11.154
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "lotus_racing",
+      "constructorName": "Lotus",
+      "engineSupplier": "Lotus",
+      "chassisCode": "LOTU-11",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "trulli",
+          "fullName": "Jarno Trulli",
+          "carNumber": 43,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "kovalainen",
+          "fullName": "Heikki Kovalainen",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "hrt",
+      "constructorName": "HRT",
+      "engineSupplier": "HRT",
+      "chassisCode": "HRT-11",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "liuzzi",
+          "fullName": "Vitantonio Liuzzi",
+          "carNumber": 47,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "karthikeyan",
+          "fullName": "Narain Karthikeyan",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "virgin",
+      "constructorName": "Virgin",
+      "engineSupplier": "Virgin",
+      "chassisCode": "VIRG-11",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "ambrosio",
+          "fullName": "Jérôme d'Ambrosio",
+          "carNumber": 49,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "glock",
+          "fullName": "Timo Glock",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

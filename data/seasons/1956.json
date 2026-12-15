@@ -1,0 +1,288 @@
+{
+  "seasonYear": 1956,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1956.json",
+  "totalRounds": 8,
+  "totalConstructors": 8,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 662.0,
+    "wheelbaseM": 2.41,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 6,
+    "maxRpm": 9160,
+    "combinedPeakPowerKw": 316.0,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.964,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1956 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 316.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "fangio",
+    "fullName": "Juan Fangio",
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "permanentNumber": 3,
+    "points": 30.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "points": 77.5
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-56",
+      "constructorPoints": 77.5,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 3,
+          "driverPoints": 30.0
+        },
+        {
+          "driverId": "collins",
+          "fullName": "Peter Collins",
+          "carNumber": 7,
+          "driverPoints": 25.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-56",
+      "constructorPoints": 71.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.99297,
+      "rookieOfferProbabilityWeight": 0.1293,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 5,
+          "driverPoints": 27.0
+        },
+        {
+          "driverId": "behra",
+          "fullName": "Jean Behra",
+          "carNumber": 9,
+          "driverPoints": 22.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.703
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "connaught",
+      "constructorName": "Connaught",
+      "engineSupplier": "Connaught",
+      "chassisCode": "CONN-56",
+      "constructorPoints": 5.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90098,
+      "rookieOfferProbabilityWeight": 1.2778,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "fairman",
+          "fullName": "Jack Fairman",
+          "carNumber": 21,
+          "driverPoints": 5.0
+        },
+        {
+          "driverId": "scotti",
+          "fullName": "Piero Scotti",
+          "carNumber": 21,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.902
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "brm",
+      "constructorName": "BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRM-56",
+      "constructorPoints": 4.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89861,
+      "rookieOfferProbabilityWeight": 1.3256,
+      "primaryLiveryHex": 736036,
+      "secondaryLiveryHex": 16737792,
+      "accentLiveryHex": 14737632,
+      "drivers": [
+        {
+          "driverId": "flockhart",
+          "fullName": "Ron Flockhart",
+          "carNumber": 27,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "brooks",
+          "fullName": "Tony Brooks",
+          "carNumber": 25,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.139
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "vanwall",
+      "constructorName": "Vanwall",
+      "engineSupplier": "Vanwall",
+      "chassisCode": "VANW-56",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89606,
+      "rookieOfferProbabilityWeight": 1.3781,
+      "primaryLiveryHex": 16933,
+      "secondaryLiveryHex": 15066597,
+      "accentLiveryHex": 16766720,
+      "drivers": [
+        {
+          "driverId": "schell",
+          "fullName": "Harry Schell",
+          "carNumber": 35,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 13,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.394
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "gordini",
+      "constructorName": "Gordini",
+      "engineSupplier": "Gordini",
+      "chassisCode": "GORD-56",
+      "constructorPoints": 2.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89326,
+      "rookieOfferProbabilityWeight": 1.4371,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "ramos",
+          "fullName": "Hernando da Silva Ramos",
+          "carNumber": 45,
+          "driverPoints": 2.0
+        },
+        {
+          "driverId": "andre_pilette",
+          "fullName": "André Pilette",
+          "carNumber": 57,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.674
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "cooper",
+      "constructorName": "Cooper",
+      "engineSupplier": "Cooper",
+      "chassisCode": "COOP-56",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "gerard",
+          "fullName": "Bob Gerard",
+          "carNumber": 87,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "cooper_reserve_2_1956",
+          "fullName": "Cooper Driver #2",
+          "carNumber": 15,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "emeryson",
+      "constructorName": "Emeryson",
+      "engineSupplier": "Emeryson",
+      "chassisCode": "EMER-56",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "emery",
+          "fullName": "Paul Emery",
+          "carNumber": 55,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "emeryson_reserve_2_1956",
+          "fullName": "Emeryson Driver #2",
+          "carNumber": 17,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

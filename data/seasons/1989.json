@@ -1,0 +1,628 @@
+{
+  "seasonYear": 1989,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1989.json",
+  "totalRounds": 16,
+  "totalConstructors": 19,
+  "annualRegulationSpec": {
+    "baseEraIndex": 5,
+    "baseEraId": "era_06_1989_1993",
+    "chassis3DArchetype": "ActiveSuspensionV10V12_1992",
+    "minWeightKg": 505.0,
+    "wheelbaseM": 2.89,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 12,
+    "maxRpm": 13200,
+    "combinedPeakPowerKw": 505.0,
+    "annualAeroClMultiplier": 0.94,
+    "annualAeroCdMultiplier": 0.99,
+    "annualPorpoisingSensitivity": 0.05,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1989 (ActiveSuspensionV10V12_1992).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 505.0,
+    "chassisWidthM": 2.0
+  },
+  "worldDriversChampion": {
+    "driverId": "prost",
+    "fullName": "Alain Prost",
+    "constructorId": "mclaren",
+    "constructorName": "McLaren",
+    "permanentNumber": 3,
+    "points": 76.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "mclaren",
+    "constructorName": "McLaren",
+    "points": 141.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "Honda",
+      "chassisCode": "MCLA-89",
+      "constructorPoints": 141.0,
+      "seasonWins": 10,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "prost",
+          "fullName": "Alain Prost",
+          "carNumber": 3,
+          "driverPoints": 76.0
+        },
+        {
+          "driverId": "senna",
+          "fullName": "Ayrton Senna",
+          "carNumber": 5,
+          "driverPoints": 60.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
+        "modelOriginYear": 1988,
+        "eligibleConstructorId": "mclaren"
+      },
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "williams",
+      "constructorName": "Williams",
+      "engineSupplier": "Renault",
+      "chassisCode": "WILL-89",
+      "constructorPoints": 77.0,
+      "seasonWins": 2,
+      "proportionalPerformanceIndex": 0.95939,
+      "rookieOfferProbabilityWeight": 0.3964,
+      "primaryLiveryHex": 23295,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 269890,
+      "drivers": [
+        {
+          "driverId": "patrese",
+          "fullName": "Riccardo Patrese",
+          "carNumber": 7,
+          "driverPoints": 40.0
+        },
+        {
+          "driverId": "boutsen",
+          "fullName": "Thierry Boutsen",
+          "carNumber": 11,
+          "driverPoints": 37.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.061
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-89",
+      "constructorPoints": 59.0,
+      "seasonWins": 3,
+      "proportionalPerformanceIndex": 0.94641,
+      "rookieOfferProbabilityWeight": 0.5447,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "mansell",
+          "fullName": "Nigel Mansell",
+          "carNumber": 9,
+          "driverPoints": 38.0
+        },
+        {
+          "driverId": "berger",
+          "fullName": "Gerhard Berger",
+          "carNumber": 15,
+          "driverPoints": 21.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 5.359
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "benetton",
+      "constructorName": "Benetton",
+      "engineSupplier": "Benetton",
+      "chassisCode": "BENE-89",
+      "constructorPoints": 39.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.93059,
+      "rookieOfferProbabilityWeight": 0.7613,
+      "primaryLiveryHex": 39244,
+      "secondaryLiveryHex": 26316,
+      "accentLiveryHex": 16763904,
+      "drivers": [
+        {
+          "driverId": "nannini",
+          "fullName": "Alessandro Nannini",
+          "carNumber": 13,
+          "driverPoints": 32.0
+        },
+        {
+          "driverId": "herbert",
+          "fullName": "Johnny Herbert",
+          "carNumber": 29,
+          "driverPoints": 5.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.941
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "tyrrell",
+      "constructorName": "Tyrrell",
+      "engineSupplier": "Tyrrell",
+      "chassisCode": "TYRR-89",
+      "constructorPoints": 16.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.909,
+      "rookieOfferProbabilityWeight": 1.1232,
+      "primaryLiveryHex": 13209,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "alesi",
+          "fullName": "Jean Alesi",
+          "carNumber": 19,
+          "driverPoints": 8.0
+        },
+        {
+          "driverId": "alboreto",
+          "fullName": "Michele Alboreto",
+          "carNumber": 27,
+          "driverPoints": 6.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.1
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "team_lotus",
+      "constructorName": "Team Lotus",
+      "engineSupplier": "Team Lotus",
+      "chassisCode": "TEAM-89",
+      "constructorPoints": 15.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90791,
+      "rookieOfferProbabilityWeight": 1.1436,
+      "primaryLiveryHex": 1118481,
+      "secondaryLiveryHex": 13938487,
+      "accentLiveryHex": 1394484,
+      "drivers": [
+        {
+          "driverId": "piquet",
+          "fullName": "Nelson Piquet",
+          "carNumber": 17,
+          "driverPoints": 12.0
+        },
+        {
+          "driverId": "satoru_nakajima",
+          "fullName": "Satoru Nakajima",
+          "carNumber": 43,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_lotus_79_1978",
+        "displayName": "Team Lotus 79 Venturi Ground Effect (1978)",
+        "modelOriginYear": 1978,
+        "eligibleConstructorId": "team_lotus"
+      },
+      "performanceDeficitToLeaderPct": 9.209
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "arrows",
+      "constructorName": "Arrows",
+      "engineSupplier": "Arrows",
+      "chassisCode": "ARRO-89",
+      "constructorPoints": 13.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90567,
+      "rookieOfferProbabilityWeight": 1.186,
+      "primaryLiveryHex": 16744192,
+      "secondaryLiveryHex": 1315860,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "warwick",
+          "fullName": "Derek Warwick",
+          "carNumber": 21,
+          "driverPoints": 7.0
+        },
+        {
+          "driverId": "cheever",
+          "fullName": "Eddie Cheever",
+          "carNumber": 23,
+          "driverPoints": 6.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.433
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "dallara",
+      "constructorName": "Dallara",
+      "engineSupplier": "Dallara",
+      "chassisCode": "DALL-89",
+      "constructorPoints": 8.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89957,
+      "rookieOfferProbabilityWeight": 1.3061,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "cesaris",
+          "fullName": "Andrea de Cesaris",
+          "carNumber": 35,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "caffi",
+          "fullName": "Alex Caffi",
+          "carNumber": 39,
+          "driverPoints": 4.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.043
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "brabham",
+      "constructorName": "Brabham",
+      "engineSupplier": "Brabham",
+      "chassisCode": "BRAB-89",
+      "constructorPoints": 8.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89957,
+      "rookieOfferProbabilityWeight": 1.3061,
+      "primaryLiveryHex": 11100,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 12951641,
+      "drivers": [
+        {
+          "driverId": "modena",
+          "fullName": "Stefano Modena",
+          "carNumber": 37,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "brundle",
+          "fullName": "Martin Brundle",
+          "carNumber": 41,
+          "driverPoints": 4.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.043
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "onyx",
+      "constructorName": "Onyx",
+      "engineSupplier": "Onyx",
+      "chassisCode": "ONYX-89",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89684,
+      "rookieOfferProbabilityWeight": 1.3619,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "johansson",
+          "fullName": "Stefan Johansson",
+          "carNumber": 25,
+          "driverPoints": 6.0
+        },
+        {
+          "driverId": "gachot",
+          "fullName": "Bertrand Gachot",
+          "carNumber": 65,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.316
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "minardi",
+      "constructorName": "Minardi",
+      "engineSupplier": "Minardi",
+      "chassisCode": "MINA-89",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89684,
+      "rookieOfferProbabilityWeight": 1.3619,
+      "primaryLiveryHex": 1315860,
+      "secondaryLiveryHex": 16766720,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "martini",
+          "fullName": "Pierluigi Martini",
+          "carNumber": 31,
+          "driverPoints": 5.0
+        },
+        {
+          "driverId": "sala",
+          "fullName": "Luis Pérez-Sala",
+          "carNumber": 57,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.316
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "march",
+      "constructorName": "March",
+      "engineSupplier": "March",
+      "chassisCode": "MARC-89",
+      "constructorPoints": 4.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89385,
+      "rookieOfferProbabilityWeight": 1.4245,
+      "primaryLiveryHex": 14232363,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "gugelmin",
+          "fullName": "Maurício Gugelmin",
+          "carNumber": 33,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "capelli",
+          "fullName": "Ivan Capelli",
+          "carNumber": 61,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.615
+    },
+    {
+      "championshipPosition": 13,
+      "constructorId": "rial",
+      "constructorName": "Rial",
+      "engineSupplier": "Rial",
+      "chassisCode": "RIAL-89",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89219,
+      "rookieOfferProbabilityWeight": 1.46,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "danner",
+          "fullName": "Christian Danner",
+          "carNumber": 45,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "weidler",
+          "fullName": "Volker Weidler",
+          "carNumber": 85,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.781
+    },
+    {
+      "championshipPosition": 14,
+      "constructorId": "ligier",
+      "constructorName": "Ligier",
+      "engineSupplier": "Ligier",
+      "chassisCode": "LIGI-89",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89219,
+      "rookieOfferProbabilityWeight": 1.46,
+      "primaryLiveryHex": 21924,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 15679797,
+      "drivers": [
+        {
+          "driverId": "arnoux",
+          "fullName": "René Arnoux",
+          "carNumber": 49,
+          "driverPoints": 2.0
+        },
+        {
+          "driverId": "grouillard",
+          "fullName": "Olivier Grouillard",
+          "carNumber": 53,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.781
+    },
+    {
+      "championshipPosition": 15,
+      "constructorId": "ags",
+      "constructorName": "AGS",
+      "engineSupplier": "AGS",
+      "chassisCode": "AGS-89",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.88826,
+      "rookieOfferProbabilityWeight": 1.5458,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "tarquini",
+          "fullName": "Gabriele Tarquini",
+          "carNumber": 55,
+          "driverPoints": 1.0
+        },
+        {
+          "driverId": "ags_reserve_2_1989",
+          "fullName": "AGS Driver #2",
+          "carNumber": 31,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.174
+    },
+    {
+      "championshipPosition": 16,
+      "constructorId": "larrousse",
+      "constructorName": "Larrousse",
+      "engineSupplier": "Larrousse",
+      "chassisCode": "LARR-89",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.88826,
+      "rookieOfferProbabilityWeight": 1.5458,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "alliot",
+          "fullName": "Philippe Alliot",
+          "carNumber": 59,
+          "driverPoints": 1.0
+        },
+        {
+          "driverId": "bernard",
+          "fullName": "Éric Bernard",
+          "carNumber": 63,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.174
+    },
+    {
+      "championshipPosition": 17,
+      "constructorId": "osella",
+      "constructorName": "Osella",
+      "engineSupplier": "Osella",
+      "chassisCode": "OSEL-89",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "larini",
+          "fullName": "Nicola Larini",
+          "carNumber": 67,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "ghinzani",
+          "fullName": "Piercarlo Ghinzani",
+          "carNumber": 75,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 18,
+      "constructorId": "coloni",
+      "constructorName": "Coloni",
+      "engineSupplier": "Coloni",
+      "chassisCode": "COLO-89",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "moreno",
+          "fullName": "Roberto Moreno",
+          "carNumber": 71,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "raphanel",
+          "fullName": "Pierre-Henri Raphanel",
+          "carNumber": 79,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 19,
+      "constructorId": "zakspeed",
+      "constructorName": "Zakspeed",
+      "engineSupplier": "Zakspeed",
+      "chassisCode": "ZAKS-89",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "schneider",
+          "fullName": "Bernd Schneider",
+          "carNumber": 77,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "zakspeed_reserve_2_1989",
+          "fullName": "Zakspeed Driver #2",
+          "carNumber": 39,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

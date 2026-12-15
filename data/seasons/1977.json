@@ -1,0 +1,618 @@
+{
+  "seasonYear": 1977,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1977.json",
+  "totalRounds": 17,
+  "totalConstructors": 19,
+  "annualRegulationSpec": {
+    "baseEraIndex": 3,
+    "baseEraId": "era_04_1977_1982",
+    "chassis3DArchetype": "VenturiSlidingSkirts_1978",
+    "minWeightKg": 575.0,
+    "wheelbaseM": 2.72,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 11100,
+    "combinedPeakPowerKw": 365.0,
+    "annualAeroClMultiplier": 0.95,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.14,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1977 (VenturiSlidingSkirts_1978).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 365.0,
+    "chassisWidthM": 2.0
+  },
+  "worldDriversChampion": {
+    "driverId": "lauda",
+    "fullName": "Niki Lauda",
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "permanentNumber": 3,
+    "points": 70.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "points": 84.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-77",
+      "constructorPoints": 84.0,
+      "seasonWins": 4,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "lauda",
+          "fullName": "Niki Lauda",
+          "carNumber": 3,
+          "driverPoints": 70.0
+        },
+        {
+          "driverId": "reutemann",
+          "fullName": "Carlos Reutemann",
+          "carNumber": 9,
+          "driverPoints": 41.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "team_lotus",
+      "constructorName": "Team Lotus",
+      "engineSupplier": "Team Lotus",
+      "chassisCode": "TEAM-77",
+      "constructorPoints": 62.0,
+      "seasonWins": 5,
+      "proportionalPerformanceIndex": 0.97741,
+      "rookieOfferProbabilityWeight": 0.2329,
+      "primaryLiveryHex": 1118481,
+      "secondaryLiveryHex": 13938487,
+      "accentLiveryHex": 1394484,
+      "drivers": [
+        {
+          "driverId": "mario_andretti",
+          "fullName": "Mario Andretti",
+          "carNumber": 7,
+          "driverPoints": 47.0
+        },
+        {
+          "driverId": "nilsson",
+          "fullName": "Gunnar Nilsson",
+          "carNumber": 17,
+          "driverPoints": 20.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 2.259
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "Ford Cosworth",
+      "chassisCode": "MCLA-77",
+      "constructorPoints": 56.0,
+      "seasonWins": 3,
+      "proportionalPerformanceIndex": 0.97088,
+      "rookieOfferProbabilityWeight": 0.2867,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "hunt",
+          "fullName": "James Hunt",
+          "carNumber": 11,
+          "driverPoints": 40.0
+        },
+        {
+          "driverId": "mass",
+          "fullName": "Jochen Mass",
+          "carNumber": 13,
+          "driverPoints": 25.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 2.912
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "wolf",
+      "constructorName": "Wolf",
+      "engineSupplier": "Wolf",
+      "chassisCode": "WOLF-77",
+      "constructorPoints": 55.0,
+      "seasonWins": 3,
+      "proportionalPerformanceIndex": 0.96978,
+      "rookieOfferProbabilityWeight": 0.2963,
+      "primaryLiveryHex": 724500,
+      "secondaryLiveryHex": 13938487,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "scheckter",
+          "fullName": "Jody Scheckter",
+          "carNumber": 5,
+          "driverPoints": 55.0
+        },
+        {
+          "driverId": "wolf_reserve_2_1977",
+          "fullName": "Wolf Driver #2",
+          "carNumber": 9,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 3.022
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "brabham",
+      "constructorName": "Brabham",
+      "engineSupplier": "Brabham",
+      "chassisCode": "BRAB-77",
+      "constructorPoints": 27.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.93579,
+      "rookieOfferProbabilityWeight": 0.6856,
+      "primaryLiveryHex": 11100,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 12951641,
+      "drivers": [
+        {
+          "driverId": "watson",
+          "fullName": "John Watson",
+          "carNumber": 27,
+          "driverPoints": 9.0
+        },
+        {
+          "driverId": "pace",
+          "fullName": "Carlos Pace",
+          "carNumber": 31,
+          "driverPoints": 6.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.421
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "tyrrell",
+      "constructorName": "Tyrrell",
+      "engineSupplier": "Tyrrell",
+      "chassisCode": "TYRR-77",
+      "constructorPoints": 27.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.93579,
+      "rookieOfferProbabilityWeight": 0.6856,
+      "primaryLiveryHex": 13209,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "depailler",
+          "fullName": "Patrick Depailler",
+          "carNumber": 19,
+          "driverPoints": 20.0
+        },
+        {
+          "driverId": "peterson",
+          "fullName": "Ronnie Peterson",
+          "carNumber": 29,
+          "driverPoints": 7.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.421
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "shadow",
+      "constructorName": "Shadow",
+      "engineSupplier": "Shadow",
+      "chassisCode": "SHAD-77",
+      "constructorPoints": 23.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.93025,
+      "rookieOfferProbabilityWeight": 0.7664,
+      "primaryLiveryHex": 1118481,
+      "secondaryLiveryHex": 15066597,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "jones",
+          "fullName": "Alan Jones",
+          "carNumber": 15,
+          "driverPoints": 22.0
+        },
+        {
+          "driverId": "patrese",
+          "fullName": "Riccardo Patrese",
+          "carNumber": 41,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.975
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "ligier",
+      "constructorName": "Ligier",
+      "engineSupplier": "Ligier",
+      "chassisCode": "LIGI-77",
+      "constructorPoints": 18.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.92293,
+      "rookieOfferProbabilityWeight": 0.8808,
+      "primaryLiveryHex": 21924,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 15679797,
+      "drivers": [
+        {
+          "driverId": "laffite",
+          "fullName": "Jacques Laffite",
+          "carNumber": 21,
+          "driverPoints": 18.0
+        },
+        {
+          "driverId": "ligier_reserve_2_1977",
+          "fullName": "Ligier Driver #2",
+          "carNumber": 17,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.707
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "fittipaldi",
+      "constructorName": "Fittipaldi",
+      "engineSupplier": "Fittipaldi",
+      "chassisCode": "FITT-77",
+      "constructorPoints": 11.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91161,
+      "rookieOfferProbabilityWeight": 1.0753,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "emerson_fittipaldi",
+          "fullName": "Emerson Fittipaldi",
+          "carNumber": 25,
+          "driverPoints": 11.0
+        },
+        {
+          "driverId": "hoffmann",
+          "fullName": "Ingo Hoffmann",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.839
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "ensign",
+      "constructorName": "Ensign",
+      "engineSupplier": "Ensign",
+      "chassisCode": "ENSI-77",
+      "constructorPoints": 10.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90984,
+      "rookieOfferProbabilityWeight": 1.1077,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "regazzoni",
+          "fullName": "Clay Regazzoni",
+          "carNumber": 35,
+          "driverPoints": 5.0
+        },
+        {
+          "driverId": "ickx",
+          "fullName": "Jacky Ickx",
+          "carNumber": 71,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.016
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "surtees",
+      "constructorName": "Surtees",
+      "engineSupplier": "Surtees",
+      "chassisCode": "SURT-77",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9022,
+      "rookieOfferProbabilityWeight": 1.2535,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "brambilla",
+          "fullName": "Vittorio Brambilla",
+          "carNumber": 33,
+          "driverPoints": 6.0
+        },
+        {
+          "driverId": "tambay",
+          "fullName": "Patrick Tambay",
+          "carNumber": 37,
+          "driverPoints": 5.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.78
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "penske",
+      "constructorName": "Penske",
+      "engineSupplier": "Penske",
+      "chassisCode": "PENS-77",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.88973,
+      "rookieOfferProbabilityWeight": 1.5134,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "jarier",
+          "fullName": "Jean-Pierre Jarier",
+          "carNumber": 39,
+          "driverPoints": 1.0
+        },
+        {
+          "driverId": "ongais",
+          "fullName": "Danny Ongais",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.027
+    },
+    {
+      "championshipPosition": 13,
+      "constructorId": "march",
+      "constructorName": "March",
+      "engineSupplier": "March",
+      "chassisCode": "MARC-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 14232363,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "stuck",
+          "fullName": "Hans-Joachim Stuck",
+          "carNumber": 23,
+          "driverPoints": 12.0
+        },
+        {
+          "driverId": "neve",
+          "fullName": "Patrick Nève",
+          "carNumber": 47,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 14,
+      "constructorId": "hesketh",
+      "constructorName": "Hesketh",
+      "engineSupplier": "Hesketh",
+      "chassisCode": "HESK-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 16777215,
+      "secondaryLiveryHex": 13209,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "keegan",
+          "fullName": "Rupert Keegan",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "ertl",
+          "fullName": "Harald Ertl",
+          "carNumber": 61,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 15,
+      "constructorId": "kojima",
+      "constructorName": "Kojima",
+      "engineSupplier": "Kojima",
+      "chassisCode": "KOJI-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "hoshino",
+          "fullName": "Kazuyoshi Hoshino",
+          "carNumber": 75,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "takahara",
+          "fullName": "Noritake Takahara",
+          "carNumber": 97,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 16,
+      "constructorId": "lec",
+      "constructorName": "LEC",
+      "engineSupplier": "LEC",
+      "chassisCode": "LEC-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "purley",
+          "fullName": "David Purley",
+          "carNumber": 79,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "lec_reserve_2_1977",
+          "fullName": "LEC Driver #2",
+          "carNumber": 33,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 17,
+      "constructorId": "brm",
+      "constructorName": "BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRM-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 736036,
+      "secondaryLiveryHex": 16737792,
+      "accentLiveryHex": 14737632,
+      "drivers": [
+        {
+          "driverId": "perkins",
+          "fullName": "Larry Perkins",
+          "carNumber": 77,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "brm_reserve_2_1977",
+          "fullName": "BRM Driver #2",
+          "carNumber": 35,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 18,
+      "constructorId": "boro",
+      "constructorName": "Boro",
+      "engineSupplier": "Boro",
+      "chassisCode": "BORO-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "boro_reserve_1_1977",
+          "fullName": "Boro Driver #1",
+          "carNumber": 36,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "boro_reserve_2_1977",
+          "fullName": "Boro Driver #2",
+          "carNumber": 37,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 19,
+      "constructorId": "renault",
+      "constructorName": "Renault",
+      "engineSupplier": "Renault",
+      "chassisCode": "RENA-77",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 16774400,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "jabouille",
+          "fullName": "Jean-Pierre Jabouille",
+          "carNumber": 91,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "renault_reserve_2_1977",
+          "fullName": "Renault Driver #2",
+          "carNumber": 39,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

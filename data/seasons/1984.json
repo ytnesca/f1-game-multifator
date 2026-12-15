@@ -1,0 +1,508 @@
+{
+  "seasonYear": 1984,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1984.json",
+  "totalRounds": 16,
+  "totalConstructors": 15,
+  "annualRegulationSpec": {
+    "baseEraIndex": 4,
+    "baseEraId": "era_05_1983_1988",
+    "chassis3DArchetype": "FlatBottomTwinTurbo_1986",
+    "minWeightKg": 540.0,
+    "wheelbaseM": 2.832,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 6,
+    "maxRpm": 11980,
+    "combinedPeakPowerKw": 680,
+    "annualAeroClMultiplier": 0.945,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.08,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1984 (FlatBottomTwinTurbo_1986).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 680.0,
+    "chassisWidthM": 2.0
+  },
+  "worldDriversChampion": {
+    "driverId": "lauda",
+    "fullName": "Niki Lauda",
+    "constructorId": "mclaren",
+    "constructorName": "McLaren",
+    "permanentNumber": 3,
+    "points": 72.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "mclaren",
+    "constructorName": "McLaren",
+    "points": 143.5
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "TAG Porsche Turbo",
+      "chassisCode": "MCLA-84",
+      "constructorPoints": 143.5,
+      "seasonWins": 12,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "lauda",
+          "fullName": "Niki Lauda",
+          "carNumber": 3,
+          "driverPoints": 72.0
+        },
+        {
+          "driverId": "prost",
+          "fullName": "Alain Prost",
+          "carNumber": 5,
+          "driverPoints": 71.5
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-84",
+      "constructorPoints": 57.5,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.94453,
+      "rookieOfferProbabilityWeight": 0.5683,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "alboreto",
+          "fullName": "Michele Alboreto",
+          "carNumber": 9,
+          "driverPoints": 30.5
+        },
+        {
+          "driverId": "arnoux",
+          "fullName": "René Arnoux",
+          "carNumber": 13,
+          "driverPoints": 27.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 5.547
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "team_lotus",
+      "constructorName": "Team Lotus",
+      "engineSupplier": "Team Lotus",
+      "chassisCode": "TEAM-84",
+      "constructorPoints": 47.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.93648,
+      "rookieOfferProbabilityWeight": 0.6759,
+      "primaryLiveryHex": 1118481,
+      "secondaryLiveryHex": 13938487,
+      "accentLiveryHex": 1394484,
+      "drivers": [
+        {
+          "driverId": "angelis",
+          "fullName": "Elio de Angelis",
+          "carNumber": 7,
+          "driverPoints": 34.0
+        },
+        {
+          "driverId": "mansell",
+          "fullName": "Nigel Mansell",
+          "carNumber": 21,
+          "driverPoints": 13.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_lotus_79_1978",
+        "displayName": "Team Lotus 79 Venturi Ground Effect (1978)",
+        "modelOriginYear": 1978,
+        "eligibleConstructorId": "team_lotus"
+      },
+      "performanceDeficitToLeaderPct": 6.352
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "brabham",
+      "constructorName": "Brabham",
+      "engineSupplier": "Brabham",
+      "chassisCode": "BRAB-84",
+      "constructorPoints": 38.0,
+      "seasonWins": 2,
+      "proportionalPerformanceIndex": 0.92918,
+      "rookieOfferProbabilityWeight": 0.7826,
+      "primaryLiveryHex": 11100,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 12951641,
+      "drivers": [
+        {
+          "driverId": "piquet",
+          "fullName": "Nelson Piquet",
+          "carNumber": 11,
+          "driverPoints": 29.0
+        },
+        {
+          "driverId": "fabi",
+          "fullName": "Teo Fabi",
+          "carNumber": 25,
+          "driverPoints": 9.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.082
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "renault",
+      "constructorName": "Renault",
+      "engineSupplier": "Renault",
+      "chassisCode": "RENA-84",
+      "constructorPoints": 34.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92578,
+      "rookieOfferProbabilityWeight": 0.8352,
+      "primaryLiveryHex": 16774400,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "warwick",
+          "fullName": "Derek Warwick",
+          "carNumber": 15,
+          "driverPoints": 23.0
+        },
+        {
+          "driverId": "tambay",
+          "fullName": "Patrick Tambay",
+          "carNumber": 23,
+          "driverPoints": 11.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.422
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "williams",
+      "constructorName": "Williams",
+      "engineSupplier": "Honda Turbo",
+      "chassisCode": "WILL-84",
+      "constructorPoints": 25.5,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.91815,
+      "rookieOfferProbabilityWeight": 0.9603,
+      "primaryLiveryHex": 23295,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 269890,
+      "drivers": [
+        {
+          "driverId": "keke_rosberg",
+          "fullName": "Keke Rosberg",
+          "carNumber": 17,
+          "driverPoints": 20.5
+        },
+        {
+          "driverId": "laffite",
+          "fullName": "Jacques Laffite",
+          "carNumber": 29,
+          "driverPoints": 5.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.185
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "toleman",
+      "constructorName": "Toleman",
+      "engineSupplier": "Toleman",
+      "chassisCode": "TOLE-84",
+      "constructorPoints": 16.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9087,
+      "rookieOfferProbabilityWeight": 1.1288,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "senna",
+          "fullName": "Ayrton Senna",
+          "carNumber": 19,
+          "driverPoints": 13.0
+        },
+        {
+          "driverId": "cecotto",
+          "fullName": "Johnny Cecotto",
+          "carNumber": 59,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.13
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "alfa",
+      "constructorName": "Alfa Romeo",
+      "engineSupplier": "Alfa Romeo",
+      "chassisCode": "ALFA-84",
+      "constructorPoints": 11.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9031,
+      "rookieOfferProbabilityWeight": 1.2358,
+      "primaryLiveryHex": 10158080,
+      "secondaryLiveryHex": 16119280,
+      "accentLiveryHex": 1985835,
+      "drivers": [
+        {
+          "driverId": "patrese",
+          "fullName": "Riccardo Patrese",
+          "carNumber": 27,
+          "driverPoints": 8.0
+        },
+        {
+          "driverId": "cheever",
+          "fullName": "Eddie Cheever",
+          "carNumber": 33,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_alfa_158_1950",
+        "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
+        "modelOriginYear": 1950,
+        "eligibleConstructorId": "alfa"
+      },
+      "performanceDeficitToLeaderPct": 9.69
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "arrows",
+      "constructorName": "Arrows",
+      "engineSupplier": "Arrows",
+      "chassisCode": "ARRO-84",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8967,
+      "rookieOfferProbabilityWeight": 1.3648,
+      "primaryLiveryHex": 16744192,
+      "secondaryLiveryHex": 1315860,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "boutsen",
+          "fullName": "Thierry Boutsen",
+          "carNumber": 31,
+          "driverPoints": 5.0
+        },
+        {
+          "driverId": "surer",
+          "fullName": "Marc Surer",
+          "carNumber": 41,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.33
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "ligier",
+      "constructorName": "Ligier",
+      "engineSupplier": "Ligier",
+      "chassisCode": "LIGI-84",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8921,
+      "rookieOfferProbabilityWeight": 1.4619,
+      "primaryLiveryHex": 21924,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 15679797,
+      "drivers": [
+        {
+          "driverId": "cesaris",
+          "fullName": "Andrea de Cesaris",
+          "carNumber": 37,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "hesnault",
+          "fullName": "François Hesnault",
+          "carNumber": 47,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.79
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "osella",
+      "constructorName": "Osella",
+      "engineSupplier": "Osella",
+      "chassisCode": "OSEL-84",
+      "constructorPoints": 2.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8903,
+      "rookieOfferProbabilityWeight": 1.5009,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "ghinzani",
+          "fullName": "Piercarlo Ghinzani",
+          "carNumber": 39,
+          "driverPoints": 2.0
+        },
+        {
+          "driverId": "gartner",
+          "fullName": "Jo Gartner",
+          "carNumber": 43,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.97
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "ats",
+      "constructorName": "ATS",
+      "engineSupplier": "ATS",
+      "chassisCode": "ATS-84",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "berger",
+          "fullName": "Gerhard Berger",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "manfred_winkelhock",
+          "fullName": "Manfred Winkelhock",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 13,
+      "constructorId": "spirit",
+      "constructorName": "Spirit",
+      "engineSupplier": "Spirit",
+      "chassisCode": "SPIR-84",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "baldi",
+          "fullName": "Mauro Baldi",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "rothengatter",
+          "fullName": "Huub Rothengatter",
+          "carNumber": 57,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 14,
+      "constructorId": "ram",
+      "constructorName": "RAM",
+      "engineSupplier": "RAM",
+      "chassisCode": "RAM-84",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "palmer",
+          "fullName": "Jonathan Palmer",
+          "carNumber": 55,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "alliot",
+          "fullName": "Philippe Alliot",
+          "carNumber": 61,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 15,
+      "constructorId": "tyrrell",
+      "constructorName": "Tyrrell",
+      "engineSupplier": "Tyrrell",
+      "chassisCode": "TYRR-84",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 13209,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "johansson",
+          "fullName": "Stefan Johansson",
+          "carNumber": 35,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "brundle",
+          "fullName": "Martin Brundle",
+          "carNumber": 63,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

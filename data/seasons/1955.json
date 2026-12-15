@@ -1,0 +1,318 @@
+{
+  "seasonYear": 1955,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1955.json",
+  "totalRounds": 7,
+  "totalConstructors": 9,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 670.0,
+    "wheelbaseM": 2.425,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 9050,
+    "combinedPeakPowerKw": 312.5,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.97,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1955 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 312.5,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "fangio",
+    "fullName": "Juan Fangio",
+    "constructorId": "mercedes",
+    "constructorName": "Mercedes",
+    "permanentNumber": 3,
+    "points": 40.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "mercedes",
+    "constructorName": "Mercedes",
+    "points": 69.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "mercedes",
+      "constructorName": "Mercedes",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MERC-55",
+      "constructorPoints": 69.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 53950,
+      "secondaryLiveryHex": 1316377,
+      "accentLiveryHex": 13159890,
+      "drivers": [
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 3,
+          "driverPoints": 40.0
+        },
+        {
+          "driverId": "moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 5,
+          "driverPoints": 23.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-55",
+      "constructorPoints": 34.33,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.95457,
+      "rookieOfferProbabilityWeight": 0.4484,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 9,
+          "driverPoints": 10.0
+        },
+        {
+          "driverId": "farina",
+          "fullName": "Nino Farina",
+          "carNumber": 11,
+          "driverPoints": 9.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.543
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-55",
+      "constructorPoints": 23.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.93714,
+      "rookieOfferProbabilityWeight": 0.6667,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "mieres",
+          "fullName": "Roberto Mieres",
+          "carNumber": 17,
+          "driverPoints": 7.0
+        },
+        {
+          "driverId": "behra",
+          "fullName": "Jean Behra",
+          "carNumber": 19,
+          "driverPoints": 6.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.286
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "lancia",
+      "constructorName": "Lancia",
+      "engineSupplier": "Lancia",
+      "chassisCode": "LANC-55",
+      "constructorPoints": 14.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.92147,
+      "rookieOfferProbabilityWeight": 0.9047,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "castellotti",
+          "fullName": "Eugenio Castellotti",
+          "carNumber": 7,
+          "driverPoints": 12.0
+        },
+        {
+          "driverId": "villoresi",
+          "fullName": "Luigi Villoresi",
+          "carNumber": 41,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.853
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "vanwall",
+      "constructorName": "Vanwall",
+      "engineSupplier": "Vanwall",
+      "chassisCode": "VANW-55",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 16933,
+      "secondaryLiveryHex": 15066597,
+      "accentLiveryHex": 16766720,
+      "drivers": [
+        {
+          "driverId": "hawthorn",
+          "fullName": "Mike Hawthorn",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "wharton",
+          "fullName": "Ken Wharton",
+          "carNumber": 77,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "gordini",
+      "constructorName": "Gordini",
+      "engineSupplier": "Gordini",
+      "chassisCode": "GORD-55",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "pollet",
+          "fullName": "Jacques Pollet",
+          "carNumber": 61,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "sparken",
+          "fullName": "Mike Sparken",
+          "carNumber": 67,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "cooper",
+      "constructorName": "Cooper",
+      "engineSupplier": "Cooper",
+      "chassisCode": "COOP-55",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "jack_brabham",
+          "fullName": "Jack Brabham",
+          "carNumber": 3,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "cooper_reserve_2_1955",
+          "fullName": "Cooper Driver #2",
+          "carNumber": 15,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "connaught",
+      "constructorName": "Connaught",
+      "engineSupplier": "Connaught",
+      "chassisCode": "CONN-55",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "mcalpine",
+          "fullName": "Kenneth McAlpine",
+          "carNumber": 9,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "rolt",
+          "fullName": "Tony Rolt",
+          "carNumber": 33,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "arzani-volpini",
+      "constructorName": "Arzani-Volpini",
+      "engineSupplier": "Volpini",
+      "chassisCode": "ARZA-55",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "piotti",
+          "fullName": "Luigi Piotti",
+          "carNumber": 49,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "arzani-volpini_reserve_2_1955",
+          "fullName": "Arzani-Volpini Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

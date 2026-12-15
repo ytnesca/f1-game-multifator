@@ -1,0 +1,363 @@
+{
+  "seasonYear": 2004,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/2004.json",
+  "totalRounds": 18,
+  "totalConstructors": 10,
+  "annualRegulationSpec": {
+    "baseEraIndex": 7,
+    "baseEraId": "era_08_1998_2008",
+    "chassis3DArchetype": "GroovedV10NeedleNose_2004",
+    "minWeightKg": 600.0,
+    "wheelbaseM": 3.098,
+    "wheelRimInches": 13,
+    "tireGrooves": 4,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": true,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 10,
+    "maxRpm": 19200,
+    "combinedPeakPowerKw": 686.0,
+    "annualAeroClMultiplier": 1.075,
+    "annualAeroCdMultiplier": 0.98,
+    "annualPorpoisingSensitivity": 0.05,
+    "regulationHighlightPtBr": "Auge V10 3.0L (~19.000 RPM), pneus sulcados com troca permitida e aerodinâmica irrestrita.",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 686.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "michael_schumacher",
+    "fullName": "Michael Schumacher",
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "permanentNumber": 3,
+    "points": 148.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "points": 262.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-04",
+      "constructorPoints": 262.0,
+      "seasonWins": 15,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "michael_schumacher",
+          "fullName": "Michael Schumacher",
+          "carNumber": 3,
+          "driverPoints": 148.0
+        },
+        {
+          "driverId": "barrichello",
+          "fullName": "Rubens Barrichello",
+          "carNumber": 5,
+          "driverPoints": 114.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_ferrari_f2004_2004",
+        "displayName": "Scuderia Ferrari F2004 V10 (2004)",
+        "modelOriginYear": 2004,
+        "eligibleConstructorId": "ferrari"
+      },
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "bar",
+      "constructorName": "BAR",
+      "engineSupplier": "Honda",
+      "chassisCode": "BAR-04",
+      "constructorPoints": 119.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.95015,
+      "rookieOfferProbabilityWeight": 0.4993,
+      "primaryLiveryHex": 16119285,
+      "secondaryLiveryHex": 13369344,
+      "accentLiveryHex": 9205843,
+      "drivers": [
+        {
+          "driverId": "button",
+          "fullName": "Jenson Button",
+          "carNumber": 22,
+          "driverPoints": 85.0
+        },
+        {
+          "driverId": "sato",
+          "fullName": "Takuma Sato",
+          "carNumber": 17,
+          "driverPoints": 34.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.985
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "renault",
+      "constructorName": "Renault",
+      "engineSupplier": "Renault",
+      "chassisCode": "RENA-04",
+      "constructorPoints": 105.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.94454,
+      "rookieOfferProbabilityWeight": 0.5682,
+      "primaryLiveryHex": 16774400,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "alonso",
+          "fullName": "Fernando Alonso",
+          "carNumber": 14,
+          "driverPoints": 59.0
+        },
+        {
+          "driverId": "trulli",
+          "fullName": "Jarno Trulli",
+          "carNumber": 13,
+          "driverPoints": 46.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 5.546
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "williams",
+      "constructorName": "Williams",
+      "engineSupplier": "BMW",
+      "chassisCode": "WILL-04",
+      "constructorPoints": 88.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.93743,
+      "rookieOfferProbabilityWeight": 0.6627,
+      "primaryLiveryHex": 23295,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 269890,
+      "drivers": [
+        {
+          "driverId": "montoya",
+          "fullName": "Juan Pablo Montoya",
+          "carNumber": 11,
+          "driverPoints": 58.0
+        },
+        {
+          "driverId": "ralf_schumacher",
+          "fullName": "Ralf Schumacher",
+          "carNumber": 19,
+          "driverPoints": 24.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_williams_fw14b_1992",
+        "displayName": "Williams-Renault FW14B Active (1992)",
+        "modelOriginYear": 1992,
+        "eligibleConstructorId": "williams"
+      },
+      "performanceDeficitToLeaderPct": 6.257
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MCLA-04",
+      "constructorPoints": 69.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.929,
+      "rookieOfferProbabilityWeight": 0.7853,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "raikkonen",
+          "fullName": "Kimi Räikkönen",
+          "carNumber": 7,
+          "driverPoints": 45.0
+        },
+        {
+          "driverId": "coulthard",
+          "fullName": "David Coulthard",
+          "carNumber": 21,
+          "driverPoints": 24.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
+        "modelOriginYear": 1988,
+        "eligibleConstructorId": "mclaren"
+      },
+      "performanceDeficitToLeaderPct": 7.1
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "sauber",
+      "constructorName": "Sauber",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "SAUB-04",
+      "constructorPoints": 34.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91144,
+      "rookieOfferProbabilityWeight": 1.0784,
+      "primaryLiveryHex": 28415,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 5431890,
+      "drivers": [
+        {
+          "driverId": "fisichella",
+          "fullName": "Giancarlo Fisichella",
+          "carNumber": 23,
+          "driverPoints": 22.0
+        },
+        {
+          "driverId": "massa",
+          "fullName": "Felipe Massa",
+          "carNumber": 19,
+          "driverPoints": 12.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.856
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "jaguar",
+      "constructorName": "Jaguar",
+      "engineSupplier": "Jaguar",
+      "chassisCode": "JAGU-04",
+      "constructorPoints": 10.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89595,
+      "rookieOfferProbabilityWeight": 1.3804,
+      "primaryLiveryHex": 16933,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 12632256,
+      "drivers": [
+        {
+          "driverId": "webber",
+          "fullName": "Mark Webber",
+          "carNumber": 27,
+          "driverPoints": 7.0
+        },
+        {
+          "driverId": "klien",
+          "fullName": "Christian Klien",
+          "carNumber": 33,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.405
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "toyota",
+      "constructorName": "Toyota",
+      "engineSupplier": "Toyota",
+      "chassisCode": "TOYO-04",
+      "constructorPoints": 9.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89515,
+      "rookieOfferProbabilityWeight": 1.3971,
+      "primaryLiveryHex": 14747136,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 13421772,
+      "drivers": [
+        {
+          "driverId": "panis",
+          "fullName": "Olivier Panis",
+          "carNumber": 29,
+          "driverPoints": 6.0
+        },
+        {
+          "driverId": "matta",
+          "fullName": "Cristiano da Matta",
+          "carNumber": 35,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.485
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "jordan",
+      "constructorName": "Jordan",
+      "engineSupplier": "Ford Cosworth",
+      "chassisCode": "JORD-04",
+      "constructorPoints": 5.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89165,
+      "rookieOfferProbabilityWeight": 1.4716,
+      "primaryLiveryHex": 15381256,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "heidfeld",
+          "fullName": "Nick Heidfeld",
+          "carNumber": 37,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "glock",
+          "fullName": "Timo Glock",
+          "carNumber": 39,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.835
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "minardi",
+      "constructorName": "Minardi",
+      "engineSupplier": "Minardi",
+      "chassisCode": "MINA-04",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.88709,
+      "rookieOfferProbabilityWeight": 1.5719,
+      "primaryLiveryHex": 1315860,
+      "secondaryLiveryHex": 16766720,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "baumgartner",
+          "fullName": "Zsolt Baumgartner",
+          "carNumber": 41,
+          "driverPoints": 1.0
+        },
+        {
+          "driverId": "bruni",
+          "fullName": "Gianmaria Bruni",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.291
+    }
+  ]
+}

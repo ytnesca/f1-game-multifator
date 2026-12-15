@@ -1,0 +1,383 @@
+{
+  "seasonYear": 1951,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1951.json",
+  "totalRounds": 8,
+  "totalConstructors": 11,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 702.0,
+    "wheelbaseM": 2.485,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 8610,
+    "combinedPeakPowerKw": 298.5,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.994,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1951 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 298.5,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "fangio",
+    "fullName": "Juan Fangio",
+    "constructorId": "alfa",
+    "constructorName": "Alfa Romeo",
+    "permanentNumber": 3,
+    "points": 31.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "alfa",
+    "constructorName": "Alfa Romeo",
+    "points": 66.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "alfa",
+      "constructorName": "Alfa Romeo",
+      "engineSupplier": "Alfa Romeo",
+      "chassisCode": "ALFA-51",
+      "constructorPoints": 66.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 10158080,
+      "secondaryLiveryHex": 16119280,
+      "accentLiveryHex": 1985835,
+      "drivers": [
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 3,
+          "driverPoints": 31.0
+        },
+        {
+          "driverId": "farina",
+          "fullName": "Nino Farina",
+          "carNumber": 9,
+          "driverPoints": 19.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_alfa_158_1950",
+        "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
+        "modelOriginYear": 1950,
+        "eligibleConstructorId": "alfa"
+      },
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-51",
+      "constructorPoints": 55.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.98585,
+      "rookieOfferProbabilityWeight": 0.1725,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "ascari",
+          "fullName": "Alberto Ascari",
+          "carNumber": 5,
+          "driverPoints": 25.0
+        },
+        {
+          "driverId": "villoresi",
+          "fullName": "Luigi Villoresi",
+          "carNumber": 11,
+          "driverPoints": 15.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 1.415
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "lago",
+      "constructorName": "Talbot-Lago",
+      "engineSupplier": "Lago",
+      "chassisCode": "TALB-51",
+      "constructorPoints": 29.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.94861,
+      "rookieOfferProbabilityWeight": 0.5177,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "gonzalez",
+          "fullName": "José Froilán González",
+          "carNumber": 7,
+          "driverPoints": 24.0
+        },
+        {
+          "driverId": "rosier",
+          "fullName": "Louis Rosier",
+          "carNumber": 27,
+          "driverPoints": 3.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 5.139
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "chiron",
+          "fullName": "Louis Chiron",
+          "carNumber": 41,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "godia",
+          "fullName": "Paco Godia",
+          "carNumber": 79,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "simca",
+      "constructorName": "Simca",
+      "engineSupplier": "Simca",
+      "chassisCode": "SIMC-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "simon",
+          "fullName": "André Simon",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "manzon",
+          "fullName": "Robert Manzon",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "brm",
+      "constructorName": "BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRM-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 736036,
+      "secondaryLiveryHex": 16737792,
+      "accentLiveryHex": 14737632,
+      "drivers": [
+        {
+          "driverId": "peter_walker",
+          "fullName": "Peter Walker",
+          "carNumber": 57,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "richardson",
+          "fullName": "Ken Richardson",
+          "carNumber": 49,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "hwm",
+      "constructorName": "HWM",
+      "engineSupplier": "HWM",
+      "chassisCode": "HWM-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 63,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "abecassis",
+          "fullName": "George Abecassis",
+          "carNumber": 17,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "era",
+      "constructorName": "ERA",
+      "engineSupplier": "ERA",
+      "chassisCode": "ERA-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "shawe_taylor",
+          "fullName": "Brian Shawe Taylor",
+          "carNumber": 69,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "gerard",
+          "fullName": "Bob Gerard",
+          "carNumber": 81,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "osca",
+      "constructorName": "OSCA",
+      "engineSupplier": "OSCA",
+      "chassisCode": "OSCA-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "rol",
+          "fullName": "Franco Rol",
+          "carNumber": 75,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "osca_reserve_2_1951",
+          "fullName": "OSCA Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "alta",
+      "constructorName": "Alta",
+      "engineSupplier": "Alta",
+      "chassisCode": "ALTA-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "kelly",
+          "fullName": "Joe Kelly",
+          "carNumber": 7,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "alta_reserve_2_1951",
+          "fullName": "Alta Driver #2",
+          "carNumber": 21,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "veritas",
+      "constructorName": "Veritas",
+      "engineSupplier": "Veritas",
+      "chassisCode": "VERI-51",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "hirt",
+          "fullName": "Peter Hirt",
+          "carNumber": 39,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "veritas_reserve_2_1951",
+          "fullName": "Veritas Driver #2",
+          "carNumber": 23,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

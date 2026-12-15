@@ -1,0 +1,408 @@
+{
+  "seasonYear": 1953,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1953.json",
+  "totalRounds": 9,
+  "totalConstructors": 12,
+  "annualRegulationSpec": {
+    "baseEraIndex": 0,
+    "baseEraId": "era_01_1950_1957",
+    "chassis3DArchetype": "FrontEngineCigar_1950s",
+    "minWeightKg": 686.0,
+    "wheelbaseM": 2.455,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 8830,
+    "combinedPeakPowerKw": 305.5,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 0.982,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1953 (FrontEngineCigar_1950s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 305.5,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "ascari",
+    "fullName": "Alberto Ascari",
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "permanentNumber": 3,
+    "points": 34.5
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "ferrari",
+    "constructorName": "Ferrari",
+    "points": 96.5
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-53",
+      "constructorPoints": 96.5,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "ascari",
+          "fullName": "Alberto Ascari",
+          "carNumber": 3,
+          "driverPoints": 34.5
+        },
+        {
+          "driverId": "farina",
+          "fullName": "Nino Farina",
+          "carNumber": 7,
+          "driverPoints": 26.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "maserati",
+      "constructorName": "Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "MASE-53",
+      "constructorPoints": 63.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9696,
+      "rookieOfferProbabilityWeight": 0.2979,
+      "primaryLiveryHex": 12062474,
+      "secondaryLiveryHex": 15263976,
+      "accentLiveryHex": 13158,
+      "drivers": [
+        {
+          "driverId": "fangio",
+          "fullName": "Juan Fangio",
+          "carNumber": 5,
+          "driverPoints": 28.0
+        },
+        {
+          "driverId": "gonzalez",
+          "fullName": "José Froilán González",
+          "carNumber": 13,
+          "driverPoints": 13.5
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 3.04
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "gordini",
+      "constructorName": "Gordini",
+      "engineSupplier": "Gordini",
+      "chassisCode": "GORD-53",
+      "constructorPoints": 4.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89662,
+      "rookieOfferProbabilityWeight": 1.3665,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 25,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "behra",
+          "fullName": "Jean Behra",
+          "carNumber": 43,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.338
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "connaught",
+      "constructorName": "Connaught",
+      "engineSupplier": "Connaught",
+      "chassisCode": "CONN-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 41,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "bira",
+          "fullName": "Prince Bira",
+          "carNumber": 55,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "cooper",
+      "constructorName": "Cooper",
+      "engineSupplier": "Cooper",
+      "chassisCode": "COOP-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 15147,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 1710618,
+      "drivers": [
+        {
+          "driverId": "wharton",
+          "fullName": "Ken Wharton",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "john_barber",
+          "fullName": "John Barber",
+          "carNumber": 69,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "hwm",
+      "constructorName": "HWM",
+      "engineSupplier": "HWM",
+      "chassisCode": "HWM-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "collins",
+          "fullName": "Peter Collins",
+          "carNumber": 67,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "scherrer",
+          "fullName": "Albert Scherrer",
+          "carNumber": 91,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "veritas",
+      "constructorName": "Veritas",
+      "engineSupplier": "Veritas",
+      "chassisCode": "VERI-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "herrmann",
+          "fullName": "Hans Herrmann",
+          "carNumber": 89,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "helfrich",
+          "fullName": "Theo Helfrich",
+          "carNumber": 15,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "osca",
+      "constructorName": "OSCA",
+      "engineSupplier": "OSCA",
+      "chassisCode": "OSCA-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "chiron",
+          "fullName": "Louis Chiron",
+          "carNumber": 93,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "bayol",
+          "fullName": "Élie Bayol",
+          "carNumber": 69,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "afm",
+      "constructorName": "AFM",
+      "engineSupplier": "AFM",
+      "chassisCode": "AFM-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "hans_stuck",
+          "fullName": "Hans von Stuck",
+          "carNumber": 23,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "afm_reserve_2_1953",
+          "fullName": "AFM Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "bmw",
+      "constructorName": "BMW",
+      "engineSupplier": "BMW",
+      "chassisCode": "BMW-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "krause",
+          "fullName": "Rudolf Krause",
+          "carNumber": 27,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "klodwig",
+          "fullName": "Ernst Klodwig",
+          "carNumber": 31,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "simca",
+      "constructorName": "Simca",
+      "engineSupplier": "Simca",
+      "chassisCode": "SIMC-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "birger",
+          "fullName": "Pablo Birger",
+          "carNumber": 57,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "georges_berger",
+          "fullName": "Georges Berger",
+          "carNumber": 77,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "emw",
+      "constructorName": "EMW",
+      "engineSupplier": "EMW",
+      "chassisCode": "EMW-53",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "barth",
+          "fullName": "Edgar Barth",
+          "carNumber": 83,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "emw_reserve_2_1953",
+          "fullName": "EMW Driver #2",
+          "carNumber": 25,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

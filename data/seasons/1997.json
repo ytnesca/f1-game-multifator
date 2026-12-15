@@ -1,0 +1,393 @@
+{
+  "seasonYear": 1997,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1997.json",
+  "totalRounds": 17,
+  "totalConstructors": 11,
+  "annualRegulationSpec": {
+    "baseEraIndex": 6,
+    "baseEraId": "era_07_1994_1997",
+    "chassis3DArchetype": "SteppedFloorHighNose_1996",
+    "minWeightKg": 595.0,
+    "wheelbaseM": 2.985,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": true,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 10,
+    "maxRpm": 16150,
+    "combinedPeakPowerKw": 584,
+    "annualAeroClMultiplier": 1.01,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.06,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1997 (SteppedFloorHighNose_1996).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 584.0,
+    "chassisWidthM": 2.0
+  },
+  "worldDriversChampion": {
+    "driverId": "villeneuve",
+    "fullName": "Jacques Villeneuve",
+    "constructorId": "williams",
+    "constructorName": "Williams",
+    "permanentNumber": 3,
+    "points": 81.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "williams",
+    "constructorName": "Williams",
+    "points": 123.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "williams",
+      "constructorName": "Williams",
+      "engineSupplier": "Renault",
+      "chassisCode": "WILL-97",
+      "constructorPoints": 123.0,
+      "seasonWins": 8,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 23295,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 269890,
+      "drivers": [
+        {
+          "driverId": "villeneuve",
+          "fullName": "Jacques Villeneuve",
+          "carNumber": 3,
+          "driverPoints": 81.0
+        },
+        {
+          "driverId": "frentzen",
+          "fullName": "Heinz-Harald Frentzen",
+          "carNumber": 5,
+          "driverPoints": 42.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_williams_fw14b_1992",
+        "displayName": "Williams-Renault FW14B Active (1992)",
+        "modelOriginYear": 1992,
+        "eligibleConstructorId": "williams"
+      },
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-97",
+      "constructorPoints": 102.0,
+      "seasonWins": 5,
+      "proportionalPerformanceIndex": 0.9855,
+      "rookieOfferProbabilityWeight": 0.1748,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "irvine",
+          "fullName": "Eddie Irvine",
+          "carNumber": 15,
+          "driverPoints": 24.0
+        },
+        {
+          "driverId": "michael_schumacher",
+          "fullName": "Michael Schumacher",
+          "carNumber": 41,
+          "driverPoints": 78.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 1.45
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "benetton",
+      "constructorName": "Benetton",
+      "engineSupplier": "Benetton",
+      "chassisCode": "BENE-97",
+      "constructorPoints": 67.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.95926,
+      "rookieOfferProbabilityWeight": 0.3978,
+      "primaryLiveryHex": 39244,
+      "secondaryLiveryHex": 26316,
+      "accentLiveryHex": 16763904,
+      "drivers": [
+        {
+          "driverId": "alesi",
+          "fullName": "Jean Alesi",
+          "carNumber": 9,
+          "driverPoints": 36.0
+        },
+        {
+          "driverId": "berger",
+          "fullName": "Gerhard Berger",
+          "carNumber": 11,
+          "driverPoints": 27.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_benetton_b195_1995",
+        "displayName": "Benetton-Renault B195 V10 (1995)",
+        "modelOriginYear": 1995,
+        "eligibleConstructorId": "benetton"
+      },
+      "performanceDeficitToLeaderPct": 4.074
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "mclaren",
+      "constructorName": "McLaren",
+      "engineSupplier": "Mercedes",
+      "chassisCode": "MCLA-97",
+      "constructorPoints": 63.0,
+      "seasonWins": 3,
+      "proportionalPerformanceIndex": 0.95604,
+      "rookieOfferProbabilityWeight": 0.4322,
+      "primaryLiveryHex": 16744448,
+      "secondaryLiveryHex": 1580068,
+      "accentLiveryHex": 4704252,
+      "drivers": [
+        {
+          "driverId": "coulthard",
+          "fullName": "David Coulthard",
+          "carNumber": 7,
+          "driverPoints": 36.0
+        },
+        {
+          "driverId": "hakkinen",
+          "fullName": "Mika Häkkinen",
+          "carNumber": 13,
+          "driverPoints": 27.0
+        }
+      ],
+      "meritGiftCar": {
+        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
+        "modelOriginYear": 1988,
+        "eligibleConstructorId": "mclaren"
+      },
+      "performanceDeficitToLeaderPct": 4.396
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "jordan",
+      "constructorName": "Jordan",
+      "engineSupplier": "Jordan",
+      "chassisCode": "JORD-97",
+      "constructorPoints": 33.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9296,
+      "rookieOfferProbabilityWeight": 0.7762,
+      "primaryLiveryHex": 15381256,
+      "secondaryLiveryHex": 1118481,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "fisichella",
+          "fullName": "Giancarlo Fisichella",
+          "carNumber": 17,
+          "driverPoints": 20.0
+        },
+        {
+          "driverId": "ralf_schumacher",
+          "fullName": "Ralf Schumacher",
+          "carNumber": 23,
+          "driverPoints": 13.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 7.04
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "prost",
+      "constructorName": "Prost",
+      "engineSupplier": "Prost",
+      "chassisCode": "PROS-97",
+      "constructorPoints": 21.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91721,
+      "rookieOfferProbabilityWeight": 0.9764,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "panis",
+          "fullName": "Olivier Panis",
+          "carNumber": 19,
+          "driverPoints": 16.0
+        },
+        {
+          "driverId": "nakano",
+          "fullName": "Shinji Nakano",
+          "carNumber": 37,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.279
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "sauber",
+      "constructorName": "Sauber",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "SAUB-97",
+      "constructorPoints": 16.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91148,
+      "rookieOfferProbabilityWeight": 1.0777,
+      "primaryLiveryHex": 28415,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 5431890,
+      "drivers": [
+        {
+          "driverId": "herbert",
+          "fullName": "Johnny Herbert",
+          "carNumber": 21,
+          "driverPoints": 15.0
+        },
+        {
+          "driverId": "larini",
+          "fullName": "Nicola Larini",
+          "carNumber": 39,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.852
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "arrows",
+      "constructorName": "Arrows",
+      "engineSupplier": "Arrows",
+      "chassisCode": "ARRO-97",
+      "constructorPoints": 9.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9025,
+      "rookieOfferProbabilityWeight": 1.2476,
+      "primaryLiveryHex": 16744192,
+      "secondaryLiveryHex": 1315860,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "damon_hill",
+          "fullName": "Damon Hill",
+          "carNumber": 25,
+          "driverPoints": 7.0
+        },
+        {
+          "driverId": "diniz",
+          "fullName": "Pedro Diniz",
+          "carNumber": 33,
+          "driverPoints": 2.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.75
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "stewart",
+      "constructorName": "Stewart",
+      "engineSupplier": "Stewart",
+      "chassisCode": "STEW-97",
+      "constructorPoints": 6.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89807,
+      "rookieOfferProbabilityWeight": 1.3366,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "barrichello",
+          "fullName": "Rubens Barrichello",
+          "carNumber": 27,
+          "driverPoints": 6.0
+        },
+        {
+          "driverId": "magnussen",
+          "fullName": "Jan Magnussen",
+          "carNumber": 43,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.193
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "tyrrell",
+      "constructorName": "Tyrrell",
+      "engineSupplier": "Tyrrell",
+      "chassisCode": "TYRR-97",
+      "constructorPoints": 2.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89093,
+      "rookieOfferProbabilityWeight": 1.4872,
+      "primaryLiveryHex": 13209,
+      "secondaryLiveryHex": 16777215,
+      "accentLiveryHex": 13369344,
+      "drivers": [
+        {
+          "driverId": "salo",
+          "fullName": "Mika Salo",
+          "carNumber": 35,
+          "driverPoints": 2.0
+        },
+        {
+          "driverId": "verstappen",
+          "fullName": "Jos Verstappen",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.907
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "minardi",
+      "constructorName": "Minardi",
+      "engineSupplier": "Minardi",
+      "chassisCode": "MINA-97",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 1315860,
+      "secondaryLiveryHex": 16766720,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "trulli",
+          "fullName": "Jarno Trulli",
+          "carNumber": 31,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "katayama",
+          "fullName": "Ukyo Katayama",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}

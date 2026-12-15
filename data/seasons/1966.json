@@ -1,0 +1,498 @@
+{
+  "seasonYear": 1966,
+  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "calendarRef": "data/calendars/1966.json",
+  "totalRounds": 9,
+  "totalConstructors": 15,
+  "annualRegulationSpec": {
+    "baseEraIndex": 1,
+    "baseEraId": "era_02_1958_1967",
+    "chassis3DArchetype": "RearEngineMonocoque_1960s",
+    "minWeightKg": 500.0,
+    "wheelbaseM": 2.43,
+    "wheelRimInches": 13,
+    "tireGrooves": 0,
+    "hasHalo": false,
+    "hasActiveSuspension": false,
+    "hasRefueling": false,
+    "hasKers": false,
+    "hasDrs": false,
+    "has2026ActiveAeroXZ": false,
+    "engineCylinders": 8,
+    "maxRpm": 10600,
+    "combinedPeakPowerKw": 305,
+    "annualAeroClMultiplier": 1.0,
+    "annualAeroCdMultiplier": 1.0,
+    "annualPorpoisingSensitivity": 0.0,
+    "regulationHighlightPtBr": "Especificação técnica histórica FIA temporada 1966 (RearEngineMonocoque_1960s).",
+    "tireChangeAllowedInRace": true,
+    "ersPowerKw": 0.0,
+    "icePeakPowerKw": 305.0,
+    "chassisWidthM": 1.8
+  },
+  "worldDriversChampion": {
+    "driverId": "jack_brabham",
+    "fullName": "Jack Brabham",
+    "constructorId": "brabham-repco",
+    "constructorName": "Brabham-Repco",
+    "permanentNumber": 3,
+    "points": 42.0
+  },
+  "worldConstructorsChampion": {
+    "constructorId": "brabham-repco",
+    "constructorName": "Brabham-Repco",
+    "points": 42.0
+  },
+  "constructors": [
+    {
+      "championshipPosition": 1,
+      "constructorId": "brabham-repco",
+      "constructorName": "Brabham-Repco",
+      "engineSupplier": "Repco",
+      "chassisCode": "BRAB-66",
+      "constructorPoints": 42.0,
+      "seasonWins": 4,
+      "proportionalPerformanceIndex": 1.0,
+      "rookieOfferProbabilityWeight": 0.0933,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "jack_brabham",
+          "fullName": "Jack Brabham",
+          "carNumber": 3,
+          "driverPoints": 42.0
+        },
+        {
+          "driverId": "brabham-repco_reserve_2_1966",
+          "fullName": "Brabham-Repco Driver #2",
+          "carNumber": 3,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 0.0
+    },
+    {
+      "championshipPosition": 2,
+      "constructorId": "ferrari",
+      "constructorName": "Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "FERR-66",
+      "constructorPoints": 31.0,
+      "seasonWins": 2,
+      "proportionalPerformanceIndex": 0.97741,
+      "rookieOfferProbabilityWeight": 0.2329,
+      "primaryLiveryHex": 14417920,
+      "secondaryLiveryHex": 16773632,
+      "accentLiveryHex": 16777215,
+      "drivers": [
+        {
+          "driverId": "surtees",
+          "fullName": "John Surtees",
+          "carNumber": 5,
+          "driverPoints": 28.0
+        },
+        {
+          "driverId": "parkes",
+          "fullName": "Mike Parkes",
+          "carNumber": 17,
+          "driverPoints": 12.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 2.259
+    },
+    {
+      "championshipPosition": 3,
+      "constructorId": "cooper-maserati",
+      "constructorName": "Cooper-Maserati",
+      "engineSupplier": "Maserati",
+      "chassisCode": "COOP-66",
+      "constructorPoints": 30.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.97526,
+      "rookieOfferProbabilityWeight": 0.2499,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "rindt",
+          "fullName": "Jochen Rindt",
+          "carNumber": 7,
+          "driverPoints": 22.0
+        },
+        {
+          "driverId": "ginther",
+          "fullName": "Richie Ginther",
+          "carNumber": 23,
+          "driverPoints": 5.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 2.474
+    },
+    {
+      "championshipPosition": 4,
+      "constructorId": "brm",
+      "constructorName": "BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRM-66",
+      "constructorPoints": 22.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.95719,
+      "rookieOfferProbabilityWeight": 0.4197,
+      "primaryLiveryHex": 736036,
+      "secondaryLiveryHex": 16737792,
+      "accentLiveryHex": 14737632,
+      "drivers": [
+        {
+          "driverId": "hill",
+          "fullName": "Graham Hill",
+          "carNumber": 11,
+          "driverPoints": 17.0
+        },
+        {
+          "driverId": "stewart",
+          "fullName": "Jackie Stewart",
+          "carNumber": 15,
+          "driverPoints": 14.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 4.281
+    },
+    {
+      "championshipPosition": 5,
+      "constructorId": "lotus-brm",
+      "constructorName": "Lotus-BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "LOTU-66",
+      "constructorPoints": 13.0,
+      "seasonWins": 1,
+      "proportionalPerformanceIndex": 0.93443,
+      "rookieOfferProbabilityWeight": 0.705,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "spence",
+          "fullName": "Mike Spence",
+          "carNumber": 27,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "arundell",
+          "fullName": "Peter Arundell",
+          "carNumber": 35,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 6.557
+    },
+    {
+      "championshipPosition": 6,
+      "constructorId": "lotus-climax",
+      "constructorName": "Lotus-Climax",
+      "engineSupplier": "Climax",
+      "chassisCode": "LOTU-66",
+      "constructorPoints": 8.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.91985,
+      "rookieOfferProbabilityWeight": 0.9316,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "clark",
+          "fullName": "Jim Clark",
+          "carNumber": 13,
+          "driverPoints": 16.0
+        },
+        {
+          "driverId": "geki",
+          "fullName": "Giacomo Russo",
+          "carNumber": 51,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 8.015
+    },
+    {
+      "championshipPosition": 7,
+      "constructorId": "eagle-climax",
+      "constructorName": "Eagle-Climax",
+      "engineSupplier": "Climax",
+      "chassisCode": "EAGL-66",
+      "constructorPoints": 4.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.90616,
+      "rookieOfferProbabilityWeight": 1.1767,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "gurney",
+          "fullName": "Dan Gurney",
+          "carNumber": 25,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "eagle-climax_reserve_2_1966",
+          "fullName": "Eagle-Climax Driver #2",
+          "carNumber": 15,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.384
+    },
+    {
+      "championshipPosition": 8,
+      "constructorId": "honda",
+      "constructorName": "Honda",
+      "engineSupplier": "Honda",
+      "chassisCode": "HOND-66",
+      "constructorPoints": 3.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.9022,
+      "rookieOfferProbabilityWeight": 1.2535,
+      "primaryLiveryHex": 16316922,
+      "secondaryLiveryHex": 13369344,
+      "accentLiveryHex": 1118481,
+      "drivers": [
+        {
+          "driverId": "bucknum",
+          "fullName": "Ronnie Bucknum",
+          "carNumber": 45,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "honda_reserve_2_1966",
+          "fullName": "Honda Driver #2",
+          "carNumber": 17,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 9.78
+    },
+    {
+      "championshipPosition": 9,
+      "constructorId": "mclaren-ford",
+      "constructorName": "McLaren-Ford",
+      "engineSupplier": "Ford",
+      "chassisCode": "MCLA-66",
+      "constructorPoints": 2.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.89784,
+      "rookieOfferProbabilityWeight": 1.3413,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "mclaren",
+          "fullName": "Bruce McLaren",
+          "carNumber": 33,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "mclaren-ford_reserve_2_1966",
+          "fullName": "McLaren-Ford Driver #2",
+          "carNumber": 19,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.216
+    },
+    {
+      "championshipPosition": 10,
+      "constructorId": "brabham-climax",
+      "constructorName": "Brabham-Climax",
+      "engineSupplier": "Climax",
+      "chassisCode": "BRAB-66",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8928,
+      "rookieOfferProbabilityWeight": 1.4469,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "hulme",
+          "fullName": "Denny Hulme",
+          "carNumber": 9,
+          "driverPoints": 18.0
+        },
+        {
+          "driverId": "anderson",
+          "fullName": "Bob Anderson",
+          "carNumber": 39,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.72
+    },
+    {
+      "championshipPosition": 11,
+      "constructorId": "brabham-brm",
+      "constructorName": "Brabham-BRM",
+      "engineSupplier": "BRM",
+      "chassisCode": "BRAB-66",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8928,
+      "rookieOfferProbabilityWeight": 1.4469,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "siffert",
+          "fullName": "Jo Siffert",
+          "carNumber": 31,
+          "driverPoints": 3.0
+        },
+        {
+          "driverId": "taylor",
+          "fullName": "John Taylor",
+          "carNumber": 41,
+          "driverPoints": 1.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.72
+    },
+    {
+      "championshipPosition": 12,
+      "constructorId": "mclaren-seren",
+      "constructorName": "McLaren-Serenissima",
+      "engineSupplier": "Serenissima",
+      "chassisCode": "MCLA-66",
+      "constructorPoints": 1.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.8928,
+      "rookieOfferProbabilityWeight": 1.4469,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "mclaren-seren_reserve_1_1966",
+          "fullName": "McLaren-Serenissima Driver #1",
+          "carNumber": 24,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "mclaren-seren_reserve_2_1966",
+          "fullName": "McLaren-Serenissima Driver #2",
+          "carNumber": 25,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 10.72
+    },
+    {
+      "championshipPosition": 13,
+      "constructorId": "cooper-ferrari",
+      "constructorName": "Cooper-Ferrari",
+      "engineSupplier": "Ferrari",
+      "chassisCode": "COOP-66",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "lawrence",
+          "fullName": "Chris Lawrence",
+          "carNumber": 53,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "cooper-ferrari_reserve_2_1966",
+          "fullName": "Cooper-Ferrari Driver #2",
+          "carNumber": 27,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 14,
+      "constructorId": "eagle-weslake",
+      "constructorName": "Eagle-Weslake",
+      "engineSupplier": "Weslake",
+      "chassisCode": "EAGL-66",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "eagle-weslake_reserve_1_1966",
+          "fullName": "Eagle-Weslake Driver #1",
+          "carNumber": 28,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "eagle-weslake_reserve_2_1966",
+          "fullName": "Eagle-Weslake Driver #2",
+          "carNumber": 29,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    },
+    {
+      "championshipPosition": 15,
+      "constructorId": "shannon",
+      "constructorName": "Shannon",
+      "engineSupplier": "Shannon",
+      "chassisCode": "SHAN-66",
+      "constructorPoints": 0.0,
+      "seasonWins": 0,
+      "proportionalPerformanceIndex": 0.885,
+      "rookieOfferProbabilityWeight": 1.6191,
+      "primaryLiveryHex": 2771836,
+      "secondaryLiveryHex": 15790837,
+      "accentLiveryHex": 14251782,
+      "drivers": [
+        {
+          "driverId": "trevor_taylor",
+          "fullName": "Trevor Taylor",
+          "carNumber": 65,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "shannon_reserve_2_1966",
+          "fullName": "Shannon Driver #2",
+          "carNumber": 31,
+          "driverPoints": 0.0
+        }
+      ],
+      "meritGiftCar": null,
+      "performanceDeficitToLeaderPct": 11.5
+    }
+  ]
+}
