@@ -1,6 +1,6 @@
 {
   "seasonYear": 1966,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1966.json",
   "totalRounds": 9,
   "totalConstructors": 15,
@@ -35,7 +35,7 @@
     "fullName": "Jack Brabham",
     "constructorId": "brabham-repco",
     "constructorName": "Brabham-Repco",
-    "permanentNumber": 3,
+    "permanentNumber": 5,
     "points": 42.0
   },
   "worldConstructorsChampion": {
@@ -61,14 +61,14 @@
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 3,
+          "carNumber": 5,
           "driverPoints": 42.0
         },
         {
-          "driverId": "brabham-repco_reserve_2_1966",
-          "fullName": "Brabham-Repco Driver #2",
-          "carNumber": 3,
-          "driverPoints": 0.0
+          "driverId": "hulme",
+          "fullName": "Denny Hulme",
+          "carNumber": 6,
+          "driverPoints": 18.0
         }
       ],
       "meritGiftCar": null,
@@ -89,15 +89,15 @@
       "accentLiveryHex": 16777215,
       "drivers": [
         {
-          "driverId": "surtees",
-          "fullName": "John Surtees",
-          "carNumber": 5,
-          "driverPoints": 28.0
+          "driverId": "lorenzo_bandini",
+          "fullName": "Lorenzo Bandini",
+          "carNumber": 2,
+          "driverPoints": 12.0
         },
         {
           "driverId": "parkes",
           "fullName": "Mike Parkes",
-          "carNumber": 17,
+          "carNumber": 4,
           "driverPoints": 12.0
         }
       ],
@@ -121,14 +121,14 @@
         {
           "driverId": "rindt",
           "fullName": "Jochen Rindt",
-          "carNumber": 7,
+          "carNumber": 8,
           "driverPoints": 22.0
         },
         {
-          "driverId": "ginther",
-          "fullName": "Richie Ginther",
-          "carNumber": 23,
-          "driverPoints": 5.0
+          "driverId": "surtees",
+          "fullName": "John Surtees",
+          "carNumber": 7,
+          "driverPoints": 28.0
         }
       ],
       "meritGiftCar": null,
@@ -151,13 +151,13 @@
         {
           "driverId": "hill",
           "fullName": "Graham Hill",
-          "carNumber": 11,
+          "carNumber": 3,
           "driverPoints": 17.0
         },
         {
           "driverId": "stewart",
           "fullName": "Jackie Stewart",
-          "carNumber": 15,
+          "carNumber": 12,
           "driverPoints": 14.0
         }
       ],
@@ -179,16 +179,16 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "spence",
-          "fullName": "Mike Spence",
-          "carNumber": 27,
-          "driverPoints": 4.0
+          "driverId": "clark",
+          "fullName": "Jim Clark",
+          "carNumber": 1,
+          "driverPoints": 16.0
         },
         {
-          "driverId": "arundell",
-          "fullName": "Peter Arundell",
-          "carNumber": 35,
-          "driverPoints": 1.0
+          "driverId": "spence",
+          "fullName": "Mike Spence",
+          "carNumber": 18,
+          "driverPoints": 4.0
         }
       ],
       "meritGiftCar": null,
@@ -209,15 +209,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "clark",
-          "fullName": "Jim Clark",
-          "carNumber": 13,
-          "driverPoints": 16.0
+          "driverId": "arundell",
+          "fullName": "Peter Arundell",
+          "carNumber": 11,
+          "driverPoints": 1.0
         },
         {
-          "driverId": "geki",
-          "fullName": "Giacomo Russo",
-          "carNumber": 51,
+          "driverId": "pedro_rodriguez",
+          "fullName": "Pedro Rodríguez",
+          "carNumber": 31,
           "driverPoints": 0.0
         }
       ],
@@ -241,13 +241,13 @@
         {
           "driverId": "gurney",
           "fullName": "Dan Gurney",
-          "carNumber": 25,
+          "carNumber": 10,
           "driverPoints": 4.0
         },
         {
-          "driverId": "eagle-climax_reserve_2_1966",
-          "fullName": "Eagle-Climax Driver #2",
-          "carNumber": 15,
+          "driverId": "phil_hill",
+          "fullName": "Phil Hill",
+          "carNumber": 34,
           "driverPoints": 0.0
         }
       ],
@@ -269,15 +269,15 @@
       "accentLiveryHex": 1118481,
       "drivers": [
         {
-          "driverId": "bucknum",
-          "fullName": "Ronnie Bucknum",
-          "carNumber": 45,
-          "driverPoints": 0.0
+          "driverId": "ginther",
+          "fullName": "Richie Ginther",
+          "carNumber": 9,
+          "driverPoints": 5.0
         },
         {
-          "driverId": "honda_reserve_2_1966",
-          "fullName": "Honda Driver #2",
-          "carNumber": 17,
+          "driverId": "bucknum",
+          "fullName": "Ronnie Bucknum",
+          "carNumber": 14,
           "driverPoints": 0.0
         }
       ],
@@ -301,14 +301,8 @@
         {
           "driverId": "mclaren",
           "fullName": "Bruce McLaren",
-          "carNumber": 33,
+          "carNumber": 17,
           "driverPoints": 3.0
-        },
-        {
-          "driverId": "mclaren-ford_reserve_2_1966",
-          "fullName": "McLaren-Ford Driver #2",
-          "carNumber": 19,
-          "driverPoints": 0.0
         }
       ],
       "meritGiftCar": null,
@@ -329,15 +323,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "hulme",
-          "fullName": "Denny Hulme",
-          "carNumber": 9,
-          "driverPoints": 18.0
-        },
-        {
           "driverId": "anderson",
           "fullName": "Bob Anderson",
-          "carNumber": 39,
+          "carNumber": 15,
+          "driverPoints": 1.0
+        },
+        {
+          "driverId": "jo_bonnier",
+          "fullName": "Jo Bonnier",
+          "carNumber": 30,
           "driverPoints": 1.0
         }
       ],
@@ -359,16 +353,16 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "siffert",
-          "fullName": "Jo Siffert",
-          "carNumber": 31,
-          "driverPoints": 3.0
-        },
-        {
           "driverId": "taylor",
           "fullName": "John Taylor",
-          "carNumber": 41,
+          "carNumber": 16,
           "driverPoints": 1.0
+        },
+        {
+          "driverId": "siffert",
+          "fullName": "Jo Siffert",
+          "carNumber": 19,
+          "driverPoints": 3.0
         }
       ],
       "meritGiftCar": null,
@@ -389,16 +383,10 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "mclaren-seren_reserve_1_1966",
-          "fullName": "McLaren-Serenissima Driver #1",
-          "carNumber": 24,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "mclaren-seren_reserve_2_1966",
-          "fullName": "McLaren-Serenissima Driver #2",
-          "carNumber": 25,
-          "driverPoints": 0.0
+          "driverId": "mclaren",
+          "fullName": "Bruce McLaren",
+          "carNumber": 20,
+          "driverPoints": 3.0
         }
       ],
       "meritGiftCar": null,
@@ -421,13 +409,7 @@
         {
           "driverId": "lawrence",
           "fullName": "Chris Lawrence",
-          "carNumber": 53,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "cooper-ferrari_reserve_2_1966",
-          "fullName": "Cooper-Ferrari Driver #2",
-          "carNumber": 27,
+          "carNumber": 24,
           "driverPoints": 0.0
         }
       ],
@@ -449,16 +431,10 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "eagle-weslake_reserve_1_1966",
-          "fullName": "Eagle-Weslake Driver #1",
-          "carNumber": 28,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "eagle-weslake_reserve_2_1966",
-          "fullName": "Eagle-Weslake Driver #2",
-          "carNumber": 29,
-          "driverPoints": 0.0
+          "driverId": "bob_bondurant",
+          "fullName": "Bob Bondurant",
+          "carNumber": 25,
+          "driverPoints": 3.0
         }
       ],
       "meritGiftCar": null,
@@ -468,7 +444,7 @@
       "championshipPosition": 15,
       "constructorId": "shannon",
       "constructorName": "Shannon",
-      "engineSupplier": "Shannon",
+      "engineSupplier": "Climax",
       "chassisCode": "SHAN-66",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -481,13 +457,7 @@
         {
           "driverId": "trevor_taylor",
           "fullName": "Trevor Taylor",
-          "carNumber": 65,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "shannon_reserve_2_1966",
-          "fullName": "Shannon Driver #2",
-          "carNumber": 31,
+          "carNumber": 23,
           "driverPoints": 0.0
         }
       ],

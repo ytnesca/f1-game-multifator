@@ -1,6 +1,6 @@
 {
   "seasonYear": 2025,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2025.json",
   "totalRounds": 24,
   "totalConstructors": 10,
@@ -34,7 +34,7 @@
     "fullName": "Lando Norris",
     "constructorId": "mclaren",
     "constructorName": "McLaren",
-    "permanentNumber": 1,
+    "permanentNumber": 4,
     "points": 423.0
   },
   "worldConstructorsChampion": {
@@ -60,7 +60,7 @@
         {
           "driverId": "norris",
           "fullName": "Lando Norris",
-          "carNumber": 1,
+          "carNumber": 4,
           "driverPoints": 423.0
         },
         {
@@ -99,8 +99,8 @@
           "driverPoints": 319.0
         },
         {
-          "driverId": "antonelli",
-          "fullName": "Andrea Kimi Antonelli",
+          "driverId": "kimi_antonelli",
+          "fullName": "Kimi Antonelli",
           "carNumber": 12,
           "driverPoints": 150.0
         }
@@ -130,14 +130,14 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 1,
           "driverPoints": 421.0
         },
         {
-          "driverId": "lawson",
-          "fullName": "Liam Lawson",
-          "carNumber": 30,
-          "driverPoints": 38.0
+          "driverId": "tsunoda",
+          "fullName": "Yuki Tsunoda",
+          "carNumber": 22,
+          "driverPoints": 33.0
         }
       ],
       "meritGiftCar": {
@@ -222,7 +222,7 @@
       "championshipPosition": 6,
       "constructorId": "racing_bulls",
       "constructorName": "Racing Bulls",
-      "engineSupplier": "Racing Bulls",
+      "engineSupplier": "Honda RBPT",
       "chassisCode": "RACI-25",
       "constructorPoints": 92.0,
       "seasonWins": 0,
@@ -239,10 +239,10 @@
           "driverPoints": 51.0
         },
         {
-          "driverId": "tsunoda",
-          "fullName": "Yuki Tsunoda",
-          "carNumber": 22,
-          "driverPoints": 33.0
+          "driverId": "lawson",
+          "fullName": "Liam Lawson",
+          "carNumber": 30,
+          "driverPoints": 38.0
         }
       ],
       "meritGiftCar": null,
@@ -342,7 +342,7 @@
       "championshipPosition": 10,
       "constructorId": "alpine",
       "constructorName": "Alpine",
-      "engineSupplier": "Renault E-Tech",
+      "engineSupplier": "Renault",
       "chassisCode": "ALPI-25",
       "constructorPoints": 22.0,
       "seasonWins": 0,

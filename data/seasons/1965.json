@@ -1,6 +1,6 @@
 {
   "seasonYear": 1965,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1965.json",
   "totalRounds": 10,
   "totalConstructors": 13,
@@ -35,7 +35,7 @@
     "fullName": "Jim Clark",
     "constructorId": "lotus-climax",
     "constructorName": "Lotus-Climax",
-    "permanentNumber": 3,
+    "permanentNumber": 5,
     "points": 54.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "clark",
           "fullName": "Jim Clark",
-          "carNumber": 3,
+          "carNumber": 5,
           "driverPoints": 54.0
         },
         {
           "driverId": "spence",
           "fullName": "Mike Spence",
-          "carNumber": 17,
+          "carNumber": 6,
           "driverPoints": 10.0
         }
       ],
@@ -91,13 +91,13 @@
         {
           "driverId": "hill",
           "fullName": "Graham Hill",
-          "carNumber": 5,
+          "carNumber": 3,
           "driverPoints": 40.0
         },
         {
           "driverId": "stewart",
           "fullName": "Jackie Stewart",
-          "carNumber": 7,
+          "carNumber": 4,
           "driverPoints": 33.0
         }
       ],
@@ -121,13 +121,13 @@
         {
           "driverId": "gurney",
           "fullName": "Dan Gurney",
-          "carNumber": 9,
+          "carNumber": 8,
           "driverPoints": 25.0
         },
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 21,
+          "carNumber": 7,
           "driverPoints": 9.0
         }
       ],
@@ -151,13 +151,13 @@
         {
           "driverId": "surtees",
           "fullName": "John Surtees",
-          "carNumber": 11,
+          "carNumber": 1,
           "driverPoints": 17.0
         },
         {
           "driverId": "bandini",
           "fullName": "Lorenzo Bandini",
-          "carNumber": 13,
+          "carNumber": 2,
           "driverPoints": 13.0
         }
       ],
@@ -181,13 +181,13 @@
         {
           "driverId": "mclaren",
           "fullName": "Bruce McLaren",
-          "carNumber": 19,
+          "carNumber": 9,
           "driverPoints": 10.0
         },
         {
           "driverId": "rindt",
           "fullName": "Jochen Rindt",
-          "carNumber": 27,
+          "carNumber": 10,
           "driverPoints": 4.0
         }
       ],
@@ -211,13 +211,13 @@
         {
           "driverId": "ginther",
           "fullName": "Richie Ginther",
-          "carNumber": 15,
+          "carNumber": 11,
           "driverPoints": 11.0
         },
         {
           "driverId": "bucknum",
           "fullName": "Ronnie Bucknum",
-          "carNumber": 31,
+          "carNumber": 12,
           "driverPoints": 2.0
         }
       ],
@@ -241,13 +241,13 @@
         {
           "driverId": "siffert",
           "fullName": "Jo Siffert",
-          "carNumber": 25,
+          "carNumber": 16,
           "driverPoints": 5.0
         },
         {
           "driverId": "gardner",
           "fullName": "Frank Gardner",
-          "carNumber": 37,
+          "carNumber": 17,
           "driverPoints": 0.0
         }
       ],
@@ -271,13 +271,13 @@
         {
           "driverId": "attwood",
           "fullName": "Richard Attwood",
-          "carNumber": 33,
+          "carNumber": 21,
           "driverPoints": 2.0
         },
         {
           "driverId": "ireland",
           "fullName": "Innes Ireland",
-          "carNumber": 43,
+          "carNumber": 22,
           "driverPoints": 0.0
         }
       ],
@@ -299,15 +299,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "hawkins",
-          "fullName": "Paul Hawkins",
-          "carNumber": 45,
+          "driverId": "prophet",
+          "fullName": "David Prophet",
+          "carNumber": 19,
           "driverPoints": 0.0
         },
         {
-          "driverId": "prophet",
-          "fullName": "David Prophet",
-          "carNumber": 65,
+          "driverId": "hawkins",
+          "fullName": "Paul Hawkins",
+          "carNumber": 18,
           "driverPoints": 0.0
         }
       ],
@@ -331,13 +331,7 @@
         {
           "driverId": "klerk",
           "fullName": "Peter de Klerk",
-          "carNumber": 49,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "alfa_reserve_2_1965",
-          "fullName": "Alfa Romeo Driver #2",
-          "carNumber": 21,
+          "carNumber": 20,
           "driverPoints": 0.0
         }
       ],
@@ -366,13 +360,13 @@
         {
           "driverId": "tingle",
           "fullName": "Sam Tingle",
-          "carNumber": 61,
+          "carNumber": 25,
           "driverPoints": 0.0
         },
         {
-          "driverId": "lds-alfa_romeo_reserve_2_1965",
-          "fullName": "LDS-Alfa Romeo Driver #2",
-          "carNumber": 23,
+          "driverId": "jackie_pretorius",
+          "fullName": "Jackie Pretorius",
+          "carNumber": 29,
           "driverPoints": 0.0
         }
       ],
@@ -383,7 +377,7 @@
       "championshipPosition": 12,
       "constructorId": "re",
       "constructorName": "RE",
-      "engineSupplier": "RE",
+      "engineSupplier": "Alfa Romeo",
       "chassisCode": "RE-65",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -396,13 +390,7 @@
         {
           "driverId": "reed",
           "fullName": "Ray Reed",
-          "carNumber": 85,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "re_reserve_2_1965",
-          "fullName": "RE Driver #2",
-          "carNumber": 25,
+          "carNumber": 13,
           "driverPoints": 0.0
         }
       ],
@@ -424,15 +412,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "clapham",
-          "fullName": "David Clapham",
-          "carNumber": 87,
+          "driverId": "john_love",
+          "fullName": "John Love",
+          "carNumber": 14,
           "driverPoints": 0.0
         },
         {
-          "driverId": "cooper-maserati_reserve_2_1965",
-          "fullName": "Cooper-Maserati Driver #2",
-          "carNumber": 27,
+          "driverId": "trevor_blokdyk",
+          "fullName": "Trevor Blokdyk",
+          "carNumber": 28,
           "driverPoints": 0.0
         }
       ],

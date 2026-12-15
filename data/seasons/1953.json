@@ -1,6 +1,6 @@
 {
   "seasonYear": 1953,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1953.json",
   "totalRounds": 9,
   "totalConstructors": 12,
@@ -35,7 +35,7 @@
     "fullName": "Alberto Ascari",
     "constructorId": "ferrari",
     "constructorName": "Ferrari",
-    "permanentNumber": 3,
+    "permanentNumber": 10,
     "points": 34.5
   },
   "worldConstructorsChampion": {
@@ -51,7 +51,7 @@
       "engineSupplier": "Ferrari",
       "chassisCode": "FERR-53",
       "constructorPoints": 96.5,
-      "seasonWins": 0,
+      "seasonWins": 7,
       "proportionalPerformanceIndex": 1.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 14417920,
@@ -61,13 +61,13 @@
         {
           "driverId": "ascari",
           "fullName": "Alberto Ascari",
-          "carNumber": 3,
+          "carNumber": 10,
           "driverPoints": 34.5
         },
         {
           "driverId": "farina",
           "fullName": "Nino Farina",
-          "carNumber": 7,
+          "carNumber": 6,
           "driverPoints": 26.0
         }
       ],
@@ -81,7 +81,7 @@
       "engineSupplier": "Maserati",
       "chassisCode": "MASE-53",
       "constructorPoints": 63.0,
-      "seasonWins": 0,
+      "seasonWins": 1,
       "proportionalPerformanceIndex": 0.9696,
       "rookieOfferProbabilityWeight": 0.2979,
       "primaryLiveryHex": 12062474,
@@ -89,15 +89,15 @@
       "accentLiveryHex": 13158,
       "drivers": [
         {
-          "driverId": "fangio",
-          "fullName": "Juan Fangio",
-          "carNumber": 5,
+          "driverId": "juan_manuel_fangio",
+          "fullName": "Juan Manuel Fangio",
+          "carNumber": 2,
           "driverPoints": 28.0
         },
         {
           "driverId": "gonzalez",
           "fullName": "José Froilán González",
-          "carNumber": 13,
+          "carNumber": 4,
           "driverPoints": 13.5
         }
       ],
@@ -121,13 +121,13 @@
         {
           "driverId": "trintignant",
           "fullName": "Maurice Trintignant",
-          "carNumber": 25,
+          "carNumber": 8,
           "driverPoints": 4.0
         },
         {
-          "driverId": "behra",
-          "fullName": "Jean Behra",
-          "carNumber": 43,
+          "driverId": "harry_schell",
+          "fullName": "Harry Schell",
+          "carNumber": 20,
           "driverPoints": 0.0
         }
       ],
@@ -138,7 +138,7 @@
       "championshipPosition": 4,
       "constructorId": "connaught",
       "constructorName": "Connaught",
-      "engineSupplier": "Connaught",
+      "engineSupplier": "Lea Francis",
       "chassisCode": "CONN-53",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -149,15 +149,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "moss",
-          "fullName": "Stirling Moss",
-          "carNumber": 41,
+          "driverId": "roy_salvadori",
+          "fullName": "Roy Salvadori",
+          "carNumber": 12,
           "driverPoints": 0.0
         },
         {
-          "driverId": "bira",
-          "fullName": "Prince Bira",
-          "carNumber": 55,
+          "driverId": "johnny_claes",
+          "fullName": "Johnny Claes",
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -168,7 +168,7 @@
       "championshipPosition": 5,
       "constructorId": "cooper",
       "constructorName": "Cooper",
-      "engineSupplier": "Cooper",
+      "engineSupplier": "Bristol",
       "chassisCode": "COOP-53",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -181,13 +181,13 @@
         {
           "driverId": "wharton",
           "fullName": "Ken Wharton",
-          "carNumber": 53,
+          "carNumber": 16,
           "driverPoints": 0.0
         },
         {
-          "driverId": "john_barber",
-          "fullName": "John Barber",
-          "carNumber": 69,
+          "driverId": "alan_brown",
+          "fullName": "Alan Brown",
+          "carNumber": 19,
           "driverPoints": 0.0
         }
       ],
@@ -198,7 +198,7 @@
       "championshipPosition": 6,
       "constructorId": "hwm",
       "constructorName": "HWM",
-      "engineSupplier": "HWM",
+      "engineSupplier": "Alta",
       "chassisCode": "HWM-53",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -209,15 +209,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "collins",
-          "fullName": "Peter Collins",
-          "carNumber": 67,
+          "driverId": "lance_macklin",
+          "fullName": "Lance Macklin",
+          "carNumber": 1,
           "driverPoints": 0.0
         },
         {
-          "driverId": "scherrer",
-          "fullName": "Albert Scherrer",
-          "carNumber": 91,
+          "driverId": "collins",
+          "fullName": "Peter Collins",
+          "carNumber": 28,
           "driverPoints": 0.0
         }
       ],
@@ -239,15 +239,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "herrmann",
-          "fullName": "Hans Herrmann",
-          "carNumber": 89,
+          "driverId": "arthur_legat",
+          "fullName": "Arthur Legat",
+          "carNumber": 36,
           "driverPoints": 0.0
         },
         {
-          "driverId": "helfrich",
-          "fullName": "Theo Helfrich",
-          "carNumber": 15,
+          "driverId": "ernst_loof",
+          "fullName": "Ernst Loof",
+          "carNumber": 30,
           "driverPoints": 0.0
         }
       ],
@@ -271,13 +271,13 @@
         {
           "driverId": "chiron",
           "fullName": "Louis Chiron",
-          "carNumber": 93,
+          "carNumber": 32,
           "driverPoints": 0.0
         },
         {
           "driverId": "bayol",
           "fullName": "Élie Bayol",
-          "carNumber": 69,
+          "carNumber": 34,
           "driverPoints": 0.0
         }
       ],
@@ -288,7 +288,7 @@
       "championshipPosition": 9,
       "constructorId": "afm",
       "constructorName": "AFM",
-      "engineSupplier": "AFM",
+      "engineSupplier": "BMW",
       "chassisCode": "AFM-53",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -300,14 +300,14 @@
       "drivers": [
         {
           "driverId": "hans_stuck",
-          "fullName": "Hans von Stuck",
-          "carNumber": 23,
+          "fullName": "Hans Stuck",
+          "carNumber": 21,
           "driverPoints": 0.0
         },
         {
-          "driverId": "afm_reserve_2_1953",
-          "fullName": "AFM Driver #2",
-          "carNumber": 19,
+          "driverId": "karl_gunther_bechem",
+          "fullName": "Karl-Günther Bechem",
+          "carNumber": 41,
           "driverPoints": 0.0
         }
       ],
@@ -331,13 +331,13 @@
         {
           "driverId": "krause",
           "fullName": "Rudolf Krause",
-          "carNumber": 27,
+          "carNumber": 3,
           "driverPoints": 0.0
         },
         {
           "driverId": "klodwig",
           "fullName": "Ernst Klodwig",
-          "carNumber": 31,
+          "carNumber": 37,
           "driverPoints": 0.0
         }
       ],
@@ -348,7 +348,7 @@
       "championshipPosition": 11,
       "constructorId": "simca",
       "constructorName": "Simca",
-      "engineSupplier": "Simca",
+      "engineSupplier": "Gordini",
       "chassisCode": "SIMC-53",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -361,13 +361,13 @@
         {
           "driverId": "birger",
           "fullName": "Pablo Birger",
-          "carNumber": 57,
+          "carNumber": 5,
           "driverPoints": 0.0
         },
         {
           "driverId": "georges_berger",
           "fullName": "Georges Berger",
-          "carNumber": 77,
+          "carNumber": 7,
           "driverPoints": 0.0
         }
       ],
@@ -391,13 +391,7 @@
         {
           "driverId": "barth",
           "fullName": "Edgar Barth",
-          "carNumber": 83,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "emw_reserve_2_1953",
-          "fullName": "EMW Driver #2",
-          "carNumber": 25,
+          "carNumber": 35,
           "driverPoints": 0.0
         }
       ],

@@ -1,6 +1,6 @@
 {
   "seasonYear": 1998,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1998.json",
   "totalRounds": 16,
   "totalConstructors": 11,
@@ -35,7 +35,7 @@
     "fullName": "Mika Häkkinen",
     "constructorId": "mclaren",
     "constructorName": "McLaren",
-    "permanentNumber": 3,
+    "permanentNumber": 8,
     "points": 100.0
   },
   "worldConstructorsChampion": {
@@ -61,7 +61,7 @@
         {
           "driverId": "hakkinen",
           "fullName": "Mika Häkkinen",
-          "carNumber": 3,
+          "carNumber": 8,
           "driverPoints": 100.0
         },
         {
@@ -96,13 +96,13 @@
         {
           "driverId": "michael_schumacher",
           "fullName": "Michael Schumacher",
-          "carNumber": 5,
+          "carNumber": 3,
           "driverPoints": 86.0
         },
         {
           "driverId": "irvine",
           "fullName": "Eddie Irvine",
-          "carNumber": 9,
+          "carNumber": 4,
           "driverPoints": 47.0
         }
       ],
@@ -113,7 +113,7 @@
       "championshipPosition": 3,
       "constructorId": "williams",
       "constructorName": "Williams",
-      "engineSupplier": "Ford Cosworth",
+      "engineSupplier": "Mecachrome",
       "chassisCode": "WILL-98",
       "constructorPoints": 38.0,
       "seasonWins": 0,
@@ -126,13 +126,13 @@
         {
           "driverId": "villeneuve",
           "fullName": "Jacques Villeneuve",
-          "carNumber": 11,
+          "carNumber": 1,
           "driverPoints": 21.0
         },
         {
           "driverId": "frentzen",
           "fullName": "Heinz-Harald Frentzen",
-          "carNumber": 15,
+          "carNumber": 2,
           "driverPoints": 17.0
         }
       ],
@@ -148,7 +148,7 @@
       "championshipPosition": 4,
       "constructorId": "jordan",
       "constructorName": "Jordan",
-      "engineSupplier": "Jordan",
+      "engineSupplier": "Mugen-Honda",
       "chassisCode": "JORD-98",
       "constructorPoints": 34.0,
       "seasonWins": 1,
@@ -161,13 +161,13 @@
         {
           "driverId": "damon_hill",
           "fullName": "Damon Hill",
-          "carNumber": 13,
+          "carNumber": 9,
           "driverPoints": 20.0
         },
         {
           "driverId": "ralf_schumacher",
           "fullName": "Ralf Schumacher",
-          "carNumber": 21,
+          "carNumber": 10,
           "driverPoints": 14.0
         }
       ],
@@ -178,7 +178,7 @@
       "championshipPosition": 5,
       "constructorId": "benetton",
       "constructorName": "Benetton",
-      "engineSupplier": "Benetton",
+      "engineSupplier": "Renault",
       "chassisCode": "BENE-98",
       "constructorPoints": 33.0,
       "seasonWins": 0,
@@ -191,13 +191,13 @@
         {
           "driverId": "wurz",
           "fullName": "Alexander Wurz",
-          "carNumber": 17,
+          "carNumber": 6,
           "driverPoints": 17.0
         },
         {
           "driverId": "fisichella",
           "fullName": "Giancarlo Fisichella",
-          "carNumber": 19,
+          "carNumber": 5,
           "driverPoints": 16.0
         }
       ],
@@ -226,13 +226,13 @@
         {
           "driverId": "alesi",
           "fullName": "Jean Alesi",
-          "carNumber": 23,
+          "carNumber": 14,
           "driverPoints": 9.0
         },
         {
           "driverId": "herbert",
           "fullName": "Johnny Herbert",
-          "carNumber": 31,
+          "carNumber": 15,
           "driverPoints": 1.0
         }
       ],
@@ -243,7 +243,7 @@
       "championshipPosition": 7,
       "constructorId": "arrows",
       "constructorName": "Arrows",
-      "engineSupplier": "Arrows",
+      "engineSupplier": "Hart",
       "chassisCode": "ARRO-98",
       "constructorPoints": 6.0,
       "seasonWins": 0,
@@ -256,13 +256,13 @@
         {
           "driverId": "salo",
           "fullName": "Mika Salo",
-          "carNumber": 27,
+          "carNumber": 17,
           "driverPoints": 3.0
         },
         {
           "driverId": "diniz",
           "fullName": "Pedro Diniz",
-          "carNumber": 29,
+          "carNumber": 16,
           "driverPoints": 3.0
         }
       ],
@@ -273,7 +273,7 @@
       "championshipPosition": 8,
       "constructorId": "stewart",
       "constructorName": "Stewart",
-      "engineSupplier": "Stewart",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "STEW-98",
       "constructorPoints": 5.0,
       "seasonWins": 0,
@@ -286,13 +286,13 @@
         {
           "driverId": "barrichello",
           "fullName": "Rubens Barrichello",
-          "carNumber": 25,
+          "carNumber": 18,
           "driverPoints": 4.0
         },
         {
           "driverId": "magnussen",
           "fullName": "Jan Magnussen",
-          "carNumber": 35,
+          "carNumber": 19,
           "driverPoints": 1.0
         }
       ],
@@ -303,7 +303,7 @@
       "championshipPosition": 9,
       "constructorId": "prost",
       "constructorName": "Prost",
-      "engineSupplier": "Prost",
+      "engineSupplier": "Peugeot",
       "chassisCode": "PROS-98",
       "constructorPoints": 1.0,
       "seasonWins": 0,
@@ -316,13 +316,13 @@
         {
           "driverId": "trulli",
           "fullName": "Jarno Trulli",
-          "carNumber": 33,
+          "carNumber": 12,
           "driverPoints": 1.0
         },
         {
           "driverId": "panis",
           "fullName": "Olivier Panis",
-          "carNumber": 45,
+          "carNumber": 11,
           "driverPoints": 0.0
         }
       ],
@@ -333,7 +333,7 @@
       "championshipPosition": 10,
       "constructorId": "minardi",
       "constructorName": "Minardi",
-      "engineSupplier": "Minardi",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "MINA-98",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -344,15 +344,15 @@
       "accentLiveryHex": 16777215,
       "drivers": [
         {
-          "driverId": "nakano",
-          "fullName": "Shinji Nakano",
-          "carNumber": 37,
+          "driverId": "tuero",
+          "fullName": "Esteban Tuero",
+          "carNumber": 23,
           "driverPoints": 0.0
         },
         {
-          "driverId": "tuero",
-          "fullName": "Esteban Tuero",
-          "carNumber": 39,
+          "driverId": "nakano",
+          "fullName": "Shinji Nakano",
+          "carNumber": 22,
           "driverPoints": 0.0
         }
       ],
@@ -363,7 +363,7 @@
       "championshipPosition": 11,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
-      "engineSupplier": "Tyrrell",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "TYRR-98",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -374,15 +374,15 @@
       "accentLiveryHex": 13369344,
       "drivers": [
         {
-          "driverId": "rosset",
-          "fullName": "Ricardo Rosset",
-          "carNumber": 41,
+          "driverId": "takagi",
+          "fullName": "Toranosuke Takagi",
+          "carNumber": 21,
           "driverPoints": 0.0
         },
         {
-          "driverId": "takagi",
-          "fullName": "Toranosuke Takagi",
-          "carNumber": 43,
+          "driverId": "rosset",
+          "fullName": "Ricardo Rosset",
+          "carNumber": 20,
           "driverPoints": 0.0
         }
       ],

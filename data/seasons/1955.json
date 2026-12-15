@@ -1,6 +1,6 @@
 {
   "seasonYear": 1955,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1955.json",
   "totalRounds": 7,
   "totalConstructors": 9,
@@ -35,7 +35,7 @@
     "fullName": "Juan Fangio",
     "constructorId": "mercedes",
     "constructorName": "Mercedes",
-    "permanentNumber": 3,
+    "permanentNumber": 2,
     "points": 40.0
   },
   "worldConstructorsChampion": {
@@ -51,7 +51,7 @@
       "engineSupplier": "Mercedes",
       "chassisCode": "MERC-55",
       "constructorPoints": 69.0,
-      "seasonWins": 0,
+      "seasonWins": 5,
       "proportionalPerformanceIndex": 1.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 53950,
@@ -59,15 +59,15 @@
       "accentLiveryHex": 13159890,
       "drivers": [
         {
-          "driverId": "fangio",
-          "fullName": "Juan Fangio",
-          "carNumber": 3,
+          "driverId": "juan_manuel_fangio",
+          "fullName": "Juan Manuel Fangio",
+          "carNumber": 2,
           "driverPoints": 40.0
         },
         {
           "driverId": "moss",
           "fullName": "Stirling Moss",
-          "carNumber": 5,
+          "carNumber": 6,
           "driverPoints": 23.0
         }
       ],
@@ -81,7 +81,7 @@
       "engineSupplier": "Ferrari",
       "chassisCode": "FERR-55",
       "constructorPoints": 34.33,
-      "seasonWins": 0,
+      "seasonWins": 1,
       "proportionalPerformanceIndex": 0.95457,
       "rookieOfferProbabilityWeight": 0.4484,
       "primaryLiveryHex": 14417920,
@@ -91,14 +91,14 @@
         {
           "driverId": "trintignant",
           "fullName": "Maurice Trintignant",
-          "carNumber": 9,
-          "driverPoints": 10.0
+          "carNumber": 4,
+          "driverPoints": 11.33
         },
         {
           "driverId": "farina",
           "fullName": "Nino Farina",
-          "carNumber": 11,
-          "driverPoints": 9.0
+          "carNumber": 10,
+          "driverPoints": 10.33
         }
       ],
       "meritGiftCar": null,
@@ -121,13 +121,13 @@
         {
           "driverId": "mieres",
           "fullName": "Roberto Mieres",
-          "carNumber": 17,
+          "carNumber": 16,
           "driverPoints": 7.0
         },
         {
           "driverId": "behra",
           "fullName": "Jean Behra",
-          "carNumber": 19,
+          "carNumber": 20,
           "driverPoints": 6.0
         }
       ],
@@ -151,13 +151,13 @@
         {
           "driverId": "castellotti",
           "fullName": "Eugenio Castellotti",
-          "carNumber": 7,
+          "carNumber": 30,
           "driverPoints": 12.0
         },
         {
           "driverId": "villoresi",
           "fullName": "Luigi Villoresi",
-          "carNumber": 41,
+          "carNumber": 28,
           "driverPoints": 2.0
         }
       ],
@@ -179,15 +179,15 @@
       "accentLiveryHex": 16766720,
       "drivers": [
         {
-          "driverId": "hawthorn",
-          "fullName": "Mike Hawthorn",
-          "carNumber": 53,
+          "driverId": "harry_schell",
+          "fullName": "Harry Schell",
+          "carNumber": 42,
           "driverPoints": 0.0
         },
         {
-          "driverId": "wharton",
-          "fullName": "Ken Wharton",
-          "carNumber": 77,
+          "driverId": "hawthorn",
+          "fullName": "Mike Hawthorn",
+          "carNumber": 18,
           "driverPoints": 0.0
         }
       ],
@@ -211,13 +211,13 @@
         {
           "driverId": "pollet",
           "fullName": "Jacques Pollet",
-          "carNumber": 61,
+          "carNumber": 24,
           "driverPoints": 0.0
         },
         {
-          "driverId": "sparken",
-          "fullName": "Mike Sparken",
-          "carNumber": 67,
+          "driverId": "robert_manzon",
+          "fullName": "Robert Manzon",
+          "carNumber": 8,
           "driverPoints": 0.0
         }
       ],
@@ -228,7 +228,7 @@
       "championshipPosition": 7,
       "constructorId": "cooper",
       "constructorName": "Cooper",
-      "engineSupplier": "Cooper",
+      "engineSupplier": "Bristol",
       "chassisCode": "COOP-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -241,13 +241,7 @@
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 3,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "cooper_reserve_2_1955",
-          "fullName": "Cooper Driver #2",
-          "carNumber": 15,
+          "carNumber": 40,
           "driverPoints": 0.0
         }
       ],
@@ -258,7 +252,7 @@
       "championshipPosition": 8,
       "constructorId": "connaught",
       "constructorName": "Connaught",
-      "engineSupplier": "Connaught",
+      "engineSupplier": "Alta",
       "chassisCode": "CONN-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -269,15 +263,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "mcalpine",
-          "fullName": "Kenneth McAlpine",
-          "carNumber": 9,
+          "driverId": "jack_fairman",
+          "fullName": "Jack Fairman",
+          "carNumber": 34,
           "driverPoints": 0.0
         },
         {
-          "driverId": "rolt",
-          "fullName": "Tony Rolt",
-          "carNumber": 33,
+          "driverId": "mcalpine",
+          "fullName": "Kenneth McAlpine",
+          "carNumber": 32,
           "driverPoints": 0.0
         }
       ],
@@ -288,7 +282,7 @@
       "championshipPosition": 9,
       "constructorId": "arzani-volpini",
       "constructorName": "Arzani-Volpini",
-      "engineSupplier": "Volpini",
+      "engineSupplier": "Maserati",
       "chassisCode": "ARZA-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -301,13 +295,7 @@
         {
           "driverId": "piotti",
           "fullName": "Luigi Piotti",
-          "carNumber": 49,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "arzani-volpini_reserve_2_1955",
-          "fullName": "Arzani-Volpini Driver #2",
-          "carNumber": 19,
+          "carNumber": 46,
           "driverPoints": 0.0
         }
       ],

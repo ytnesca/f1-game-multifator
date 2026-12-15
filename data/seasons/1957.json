@@ -1,6 +1,6 @@
 {
   "seasonYear": 1957,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1957.json",
   "totalRounds": 8,
   "totalConstructors": 7,
@@ -35,7 +35,7 @@
     "fullName": "Juan Fangio",
     "constructorId": "maserati",
     "constructorName": "Maserati",
-    "permanentNumber": 3,
+    "permanentNumber": 2,
     "points": 40.0
   },
   "worldConstructorsChampion": {
@@ -51,7 +51,7 @@
       "engineSupplier": "Maserati",
       "chassisCode": "MASE-57",
       "constructorPoints": 96.0,
-      "seasonWins": 0,
+      "seasonWins": 4,
       "proportionalPerformanceIndex": 1.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 12062474,
@@ -59,16 +59,16 @@
       "accentLiveryHex": 13158,
       "drivers": [
         {
-          "driverId": "fangio",
-          "fullName": "Juan Fangio",
-          "carNumber": 3,
+          "driverId": "juan_manuel_fangio",
+          "fullName": "Juan Manuel Fangio",
+          "carNumber": 2,
           "driverPoints": 40.0
         },
         {
-          "driverId": "moss",
-          "fullName": "Stirling Moss",
-          "carNumber": 5,
-          "driverPoints": 25.0
+          "driverId": "harry_schell",
+          "fullName": "Harry Schell",
+          "carNumber": 6,
+          "driverPoints": 10.0
         }
       ],
       "meritGiftCar": null,
@@ -91,13 +91,13 @@
         {
           "driverId": "musso",
           "fullName": "Luigi Musso",
-          "carNumber": 7,
+          "carNumber": 10,
           "driverPoints": 16.0
         },
         {
           "driverId": "hawthorn",
           "fullName": "Mike Hawthorn",
-          "carNumber": 9,
+          "carNumber": 8,
           "driverPoints": 13.0
         }
       ],
@@ -111,7 +111,7 @@
       "engineSupplier": "Vanwall",
       "chassisCode": "VANW-57",
       "constructorPoints": 11.0,
-      "seasonWins": 0,
+      "seasonWins": 3,
       "proportionalPerformanceIndex": 0.90917,
       "rookieOfferProbabilityWeight": 1.1201,
       "primaryLiveryHex": 16933,
@@ -119,16 +119,16 @@
       "accentLiveryHex": 16766720,
       "drivers": [
         {
-          "driverId": "brooks",
-          "fullName": "Tony Brooks",
-          "carNumber": 11,
-          "driverPoints": 11.0
+          "driverId": "moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 18,
+          "driverPoints": 25.0
         },
         {
-          "driverId": "vanwall_reserve_2_1957",
-          "fullName": "Vanwall Driver #2",
-          "carNumber": 7,
-          "driverPoints": 0.0
+          "driverId": "brooks",
+          "fullName": "Tony Brooks",
+          "carNumber": 20,
+          "driverPoints": 11.0
         }
       ],
       "meritGiftCar": null,
@@ -138,7 +138,7 @@
       "championshipPosition": 4,
       "constructorId": "connaught",
       "constructorName": "Connaught",
-      "engineSupplier": "Connaught",
+      "engineSupplier": "Alta",
       "chassisCode": "CONN-57",
       "constructorPoints": 5.0,
       "seasonWins": 0,
@@ -151,13 +151,13 @@
         {
           "driverId": "lewis-evans",
           "fullName": "Stuart Lewis-Evans",
-          "carNumber": 25,
+          "carNumber": 12,
           "driverPoints": 5.0
         },
         {
           "driverId": "bueb",
           "fullName": "Ivor Bueb",
-          "carNumber": 61,
+          "carNumber": 32,
           "driverPoints": 0.0
         }
       ],
@@ -179,16 +179,16 @@
       "accentLiveryHex": 14737632,
       "drivers": [
         {
-          "driverId": "salvadori",
-          "fullName": "Roy Salvadori",
-          "carNumber": 37,
-          "driverPoints": 2.0
-        },
-        {
           "driverId": "flockhart",
           "fullName": "Ron Flockhart",
-          "carNumber": 7,
+          "carNumber": 26,
           "driverPoints": 0.0
+        },
+        {
+          "driverId": "salvadori",
+          "fullName": "Roy Salvadori",
+          "carNumber": 22,
+          "driverPoints": 2.0
         }
       ],
       "meritGiftCar": null,
@@ -198,7 +198,7 @@
       "championshipPosition": 6,
       "constructorId": "cooper",
       "constructorName": "Cooper",
-      "engineSupplier": "Cooper",
+      "engineSupplier": "Climax",
       "chassisCode": "COOP-57",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -211,13 +211,13 @@
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 47,
+          "carNumber": 24,
           "driverPoints": 0.0
         },
         {
-          "driverId": "gerard",
-          "fullName": "Bob Gerard",
-          "carNumber": 53,
+          "driverId": "les_leston",
+          "fullName": "Les Leston",
+          "carNumber": 16,
           "driverPoints": 0.0
         }
       ],
@@ -239,15 +239,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "barth",
-          "fullName": "Edgar Barth",
-          "carNumber": 87,
+          "driverId": "beaufort",
+          "fullName": "Carel Godin de Beaufort",
+          "carNumber": 27,
           "driverPoints": 0.0
         },
         {
-          "driverId": "beaufort",
-          "fullName": "Carel Godin de Beaufort",
-          "carNumber": 95,
+          "driverId": "barth",
+          "fullName": "Edgar Barth",
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],

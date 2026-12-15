@@ -1,6 +1,6 @@
 {
   "seasonYear": 2022,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2022.json",
   "totalRounds": 22,
   "totalConstructors": 10,
@@ -34,7 +34,7 @@
     "fullName": "Max Verstappen",
     "constructorId": "red_bull",
     "constructorName": "Red Bull",
-    "permanentNumber": 3,
+    "permanentNumber": 1,
     "points": 454.0
   },
   "worldConstructorsChampion": {
@@ -47,7 +47,7 @@
       "championshipPosition": 1,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
-      "engineSupplier": "Honda RBPT",
+      "engineSupplier": "RBPT",
       "chassisCode": "RED-22",
       "constructorPoints": 759.0,
       "seasonWins": 17,
@@ -60,7 +60,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 1,
           "driverPoints": 454.0
         },
         {
@@ -147,7 +147,7 @@
       "championshipPosition": 4,
       "constructorId": "alpine",
       "constructorName": "Alpine",
-      "engineSupplier": "Renault E-Tech",
+      "engineSupplier": "Renault",
       "chassisCode": "ALPI-22",
       "constructorPoints": 173.0,
       "seasonWins": 0,
@@ -190,7 +190,7 @@
         {
           "driverId": "norris",
           "fullName": "Lando Norris",
-          "carNumber": 1,
+          "carNumber": 4,
           "driverPoints": 122.0
         },
         {
@@ -212,7 +212,7 @@
       "championshipPosition": 6,
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
-      "engineSupplier": "Alfa Romeo",
+      "engineSupplier": "Ferrari",
       "chassisCode": "ALFA-22",
       "constructorPoints": 55.0,
       "seasonWins": 0,
@@ -307,7 +307,7 @@
       "championshipPosition": 9,
       "constructorId": "alphatauri",
       "constructorName": "AlphaTauri",
-      "engineSupplier": "Honda RBPT",
+      "engineSupplier": "RBPT",
       "chassisCode": "ALPH-22",
       "constructorPoints": 35.0,
       "seasonWins": 0,

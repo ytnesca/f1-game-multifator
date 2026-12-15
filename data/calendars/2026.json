@@ -1,7 +1,7 @@
 {
   "seasonYear": 2026,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
-  "totalRounds": 23,
+  "dataSource": "Official FIA 2026 Formula One World Championship Calendar (24 Rounds)",
+  "totalRounds": 24,
   "rounds": [
     {
       "round": 1,
@@ -21,7 +21,8 @@
       "monthlyRainProbability01": 0.276,
       "drizzleProbability01": 0.1711,
       "heavyRainProbability01": 0.1049,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "albert_park"
     },
     {
       "round": 2,
@@ -41,7 +42,8 @@
       "monthlyRainProbability01": 0.2816,
       "drizzleProbability01": 0.1633,
       "heavyRainProbability01": 0.1183,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "shanghai"
     },
     {
       "round": 3,
@@ -61,11 +63,54 @@
       "monthlyRainProbability01": 0.3432,
       "drizzleProbability01": 0.1647,
       "heavyRainProbability01": 0.1785,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "suzuka"
     },
     {
       "round": 4,
-      "gpId": "2026_r04_miami",
+      "gpId": "2026_r04_bahrain",
+      "officialRaceName": "Bahrain Grand Prix",
+      "circuitId": "bahrain",
+      "circuitName": "Bahrain International Circuit",
+      "locality": "Sakhir",
+      "country": "Bahrain",
+      "latitudeDeg": 26.0325,
+      "longitudeDeg": 50.5106,
+      "altitudeMeters": 17,
+      "dateIso": "2026-04-12",
+      "month": 4,
+      "climateKey": "bahrain",
+      "rainDisabled": false,
+      "monthlyRainProbability01": 0.009,
+      "drizzleProbability01": 0.0081,
+      "heavyRainProbability01": 0.0009,
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "bahrain"
+    },
+    {
+      "round": 5,
+      "gpId": "2026_r05_jeddah",
+      "officialRaceName": "Saudi Arabian Grand Prix",
+      "circuitId": "jeddah",
+      "circuitName": "Jeddah Corniche Circuit",
+      "locality": "Jeddah",
+      "country": "Saudi Arabia",
+      "latitudeDeg": 21.6319,
+      "longitudeDeg": 39.1044,
+      "altitudeMeters": 6,
+      "dateIso": "2026-04-19",
+      "month": 4,
+      "climateKey": "jeddah",
+      "rainDisabled": false,
+      "monthlyRainProbability01": 0.0112,
+      "drizzleProbability01": 0.0095,
+      "heavyRainProbability01": 0.0017,
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "jeddah"
+    },
+    {
+      "round": 6,
+      "gpId": "2026_r06_miami",
       "officialRaceName": "Miami Grand Prix",
       "circuitId": "miami",
       "circuitName": "Miami International Autodrome",
@@ -81,11 +126,12 @@
       "monthlyRainProbability01": 0.3136,
       "drizzleProbability01": 0.1411,
       "heavyRainProbability01": 0.1725,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "miami"
     },
     {
-      "round": 5,
-      "gpId": "2026_r05_villeneuve",
+      "round": 7,
+      "gpId": "2026_r07_villeneuve",
       "officialRaceName": "Canadian Grand Prix",
       "circuitId": "villeneuve",
       "circuitName": "Circuit Gilles Villeneuve",
@@ -101,11 +147,12 @@
       "monthlyRainProbability01": 0.3808,
       "drizzleProbability01": 0.2132,
       "heavyRainProbability01": 0.1676,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "villeneuve"
     },
     {
-      "round": 6,
-      "gpId": "2026_r06_monaco",
+      "round": 8,
+      "gpId": "2026_r08_monaco",
       "officialRaceName": "Monaco Grand Prix",
       "circuitId": "monaco",
       "circuitName": "Circuit de Monaco",
@@ -121,12 +168,13 @@
       "monthlyRainProbability01": 0.1936,
       "drizzleProbability01": 0.1162,
       "heavyRainProbability01": 0.0774,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "monaco"
     },
     {
-      "round": 7,
-      "gpId": "2026_r07_catalunya",
-      "officialRaceName": "Barcelona Grand Prix",
+      "round": 9,
+      "gpId": "2026_r09_catalunya",
+      "officialRaceName": "Barcelona-Catalunya Grand Prix",
       "circuitId": "catalunya",
       "circuitName": "Circuit de Barcelona-Catalunya",
       "locality": "Barcelona",
@@ -141,11 +189,12 @@
       "monthlyRainProbability01": 0.1408,
       "drizzleProbability01": 0.0873,
       "heavyRainProbability01": 0.0535,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "catalunya"
     },
     {
-      "round": 8,
-      "gpId": "2026_r08_red_bull_ring",
+      "round": 10,
+      "gpId": "2026_r10_red_bull_ring",
       "officialRaceName": "Austrian Grand Prix",
       "circuitId": "red_bull_ring",
       "circuitName": "Red Bull Ring",
@@ -161,11 +210,12 @@
       "monthlyRainProbability01": 0.308,
       "drizzleProbability01": 0.1694,
       "heavyRainProbability01": 0.1386,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "red_bull_ring"
     },
     {
-      "round": 9,
-      "gpId": "2026_r09_silverstone",
+      "round": 11,
+      "gpId": "2026_r11_silverstone",
       "officialRaceName": "British Grand Prix",
       "circuitId": "silverstone",
       "circuitName": "Silverstone Circuit",
@@ -181,11 +231,12 @@
       "monthlyRainProbability01": 0.3696,
       "drizzleProbability01": 0.2402,
       "heavyRainProbability01": 0.1294,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "silverstone"
     },
     {
-      "round": 10,
-      "gpId": "2026_r10_spa",
+      "round": 12,
+      "gpId": "2026_r12_spa",
       "officialRaceName": "Belgian Grand Prix",
       "circuitId": "spa",
       "circuitName": "Circuit de Spa-Francorchamps",
@@ -201,11 +252,12 @@
       "monthlyRainProbability01": 0.4224,
       "drizzleProbability01": 0.2323,
       "heavyRainProbability01": 0.1901,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "spa"
     },
     {
-      "round": 11,
-      "gpId": "2026_r11_hungaroring",
+      "round": 13,
+      "gpId": "2026_r13_hungaroring",
       "officialRaceName": "Hungarian Grand Prix",
       "circuitId": "hungaroring",
       "circuitName": "Hungaroring",
@@ -221,11 +273,12 @@
       "monthlyRainProbability01": 0.2112,
       "drizzleProbability01": 0.114,
       "heavyRainProbability01": 0.0972,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "hungaroring"
     },
     {
-      "round": 12,
-      "gpId": "2026_r12_zandvoort",
+      "round": 14,
+      "gpId": "2026_r14_zandvoort",
       "officialRaceName": "Dutch Grand Prix",
       "circuitId": "zandvoort",
       "circuitName": "Circuit Park Zandvoort",
@@ -241,11 +294,12 @@
       "monthlyRainProbability01": 0.3168,
       "drizzleProbability01": 0.2028,
       "heavyRainProbability01": 0.114,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "zandvoort"
     },
     {
-      "round": 13,
-      "gpId": "2026_r13_monza",
+      "round": 15,
+      "gpId": "2026_r15_monza",
       "officialRaceName": "Italian Grand Prix",
       "circuitId": "monza",
       "circuitName": "Autodromo Nazionale di Monza",
@@ -261,11 +315,12 @@
       "monthlyRainProbability01": 0.2016,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0907,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "monza"
     },
     {
-      "round": 14,
-      "gpId": "2026_r14_madring",
+      "round": 16,
+      "gpId": "2026_r16_madring",
       "officialRaceName": "Spanish Grand Prix",
       "circuitId": "madring",
       "circuitName": "Madring",
@@ -281,11 +336,12 @@
       "monthlyRainProbability01": 0.1344,
       "drizzleProbability01": 0.0874,
       "heavyRainProbability01": 0.047,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "madring"
     },
     {
-      "round": 15,
-      "gpId": "2026_r15_baku",
+      "round": 17,
+      "gpId": "2026_r17_baku",
       "officialRaceName": "Azerbaijan Grand Prix",
       "circuitId": "baku",
       "circuitName": "Baku City Circuit",
@@ -301,31 +357,12 @@
       "monthlyRainProbability01": 0.0582,
       "drizzleProbability01": 0.0454,
       "heavyRainProbability01": 0.0128,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "baku"
     },
     {
-      "round": 16,
-      "gpId": "2026_r16_sepang",
-      "officialRaceName": "Bahrain Grand Prix in Malaysia",
-      "circuitId": "sepang",
-      "circuitName": "Sepang International Circuit",
-      "locality": "Kuala Lumpur",
-      "country": "Malaysia",
-      "latitudeDeg": 2.76083,
-      "longitudeDeg": 101.738,
-      "altitudeMeters": 18,
-      "dateIso": "2026-10-04",
-      "month": 10,
-      "climateKey": "sepang",
-      "rainDisabled": false,
-      "monthlyRainProbability01": 0.6048,
-      "drizzleProbability01": 0.2117,
-      "heavyRainProbability01": 0.3931,
-      "mapped3DTrackProfileId": "interlagos_1_1"
-    },
-    {
-      "round": 17,
-      "gpId": "2026_r17_marina_bay",
+      "round": 18,
+      "gpId": "2026_r18_marina_bay",
       "officialRaceName": "Singapore Grand Prix",
       "circuitId": "marina_bay",
       "circuitName": "Marina Bay Street Circuit",
@@ -341,11 +378,12 @@
       "monthlyRainProbability01": 0.3472,
       "drizzleProbability01": 0.1458,
       "heavyRainProbability01": 0.2014,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "marina_bay"
     },
     {
-      "round": 18,
-      "gpId": "2026_r18_americas",
+      "round": 19,
+      "gpId": "2026_r19_americas",
       "officialRaceName": "United States Grand Prix",
       "circuitId": "americas",
       "circuitName": "Circuit of the Americas",
@@ -361,11 +399,12 @@
       "monthlyRainProbability01": 0.2352,
       "drizzleProbability01": 0.1294,
       "heavyRainProbability01": 0.1058,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "americas"
     },
     {
-      "round": 19,
-      "gpId": "2026_r19_rodriguez",
+      "round": 20,
+      "gpId": "2026_r20_rodriguez",
       "officialRaceName": "Mexico City Grand Prix",
       "circuitId": "rodriguez",
       "circuitName": "Autódromo Hermanos Rodríguez",
@@ -381,12 +420,13 @@
       "monthlyRainProbability01": 0.2128,
       "drizzleProbability01": 0.1234,
       "heavyRainProbability01": 0.0894,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "rodriguez"
     },
     {
-      "round": 20,
-      "gpId": "2026_r20_interlagos",
-      "officialRaceName": "Brazilian Grand Prix",
+      "round": 21,
+      "gpId": "2026_r21_interlagos",
+      "officialRaceName": "São Paulo Grand Prix",
       "circuitId": "interlagos",
       "circuitName": "Autódromo José Carlos Pace",
       "locality": "São Paulo",
@@ -401,11 +441,12 @@
       "monthlyRainProbability01": 0.529,
       "drizzleProbability01": 0.3068,
       "heavyRainProbability01": 0.2222,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "interlagos"
     },
     {
-      "round": 21,
-      "gpId": "2026_r21_vegas",
+      "round": 22,
+      "gpId": "2026_r22_vegas",
       "officialRaceName": "Las Vegas Grand Prix",
       "circuitId": "vegas",
       "circuitName": "Las Vegas Strip Street Circuit",
@@ -414,18 +455,19 @@
       "latitudeDeg": 36.1147,
       "longitudeDeg": -115.173,
       "altitudeMeters": 610,
-      "dateIso": "2026-11-22",
+      "dateIso": "2026-11-21",
       "month": 11,
       "climateKey": "vegas",
       "rainDisabled": false,
       "monthlyRainProbability01": 0.028,
       "drizzleProbability01": 0.023,
       "heavyRainProbability01": 0.005,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "vegas"
     },
     {
-      "round": 22,
-      "gpId": "2026_r22_losail",
+      "round": 23,
+      "gpId": "2026_r23_losail",
       "officialRaceName": "Qatar Grand Prix",
       "circuitId": "losail",
       "circuitName": "Lusail International Circuit",
@@ -441,11 +483,12 @@
       "monthlyRainProbability01": 0.0,
       "drizzleProbability01": 0.0,
       "heavyRainProbability01": 0.0,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "losail"
     },
     {
-      "round": 23,
-      "gpId": "2026_r23_yas_marina",
+      "round": 24,
+      "gpId": "2026_r24_yas_marina",
       "officialRaceName": "Abu Dhabi Grand Prix",
       "circuitId": "yas_marina",
       "circuitName": "Yas Marina Circuit",
@@ -461,7 +504,8 @@
       "monthlyRainProbability01": 0.0,
       "drizzleProbability01": 0.0,
       "heavyRainProbability01": 0.0,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "yas_marina"
     }
   ]
 }

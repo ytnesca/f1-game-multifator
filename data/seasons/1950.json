@@ -1,6 +1,6 @@
 {
   "seasonYear": 1950,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1950.json",
   "totalRounds": 7,
   "totalConstructors": 10,
@@ -35,7 +35,7 @@
     "fullName": "Nino Farina",
     "constructorId": "alfa",
     "constructorName": "Alfa Romeo",
-    "permanentNumber": 3,
+    "permanentNumber": 2,
     "points": 30.0
   },
   "worldConstructorsChampion": {
@@ -51,7 +51,7 @@
       "engineSupplier": "Alfa Romeo",
       "chassisCode": "ALFA-50",
       "constructorPoints": 85.0,
-      "seasonWins": 0,
+      "seasonWins": 6,
       "proportionalPerformanceIndex": 1.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 10158080,
@@ -61,14 +61,14 @@
         {
           "driverId": "farina",
           "fullName": "Nino Farina",
-          "carNumber": 3,
+          "carNumber": 2,
           "driverPoints": 30.0
         },
         {
-          "driverId": "fangio",
-          "fullName": "Juan Fangio",
-          "carNumber": 5,
-          "driverPoints": 27.0
+          "driverId": "luigi_fagioli",
+          "fullName": "Luigi Fagioli",
+          "carNumber": 12,
+          "driverPoints": 24.0
         }
       ],
       "meritGiftCar": {
@@ -96,13 +96,13 @@
         {
           "driverId": "ascari",
           "fullName": "Alberto Ascari",
-          "carNumber": 11,
+          "carNumber": 4,
           "driverPoints": 11.0
         },
         {
           "driverId": "whitehead",
           "fullName": "Peter Whitehead",
-          "carNumber": 19,
+          "carNumber": 8,
           "driverPoints": 4.0
         }
       ],
@@ -113,7 +113,7 @@
       "championshipPosition": 3,
       "constructorId": "lago",
       "constructorName": "Talbot-Lago",
-      "engineSupplier": "Lago",
+      "engineSupplier": "Talbot-Lago",
       "chassisCode": "TALB-50",
       "constructorPoints": 20.0,
       "seasonWins": 0,
@@ -126,13 +126,13 @@
         {
           "driverId": "rosier",
           "fullName": "Louis Rosier",
-          "carNumber": 9,
+          "carNumber": 10,
           "driverPoints": 13.0
         },
         {
-          "driverId": "cabantous",
-          "fullName": "Yves Cabantous",
-          "carNumber": 29,
+          "driverId": "philippe_etancelin",
+          "fullName": "Philippe Étancelin",
+          "carNumber": 16,
           "driverPoints": 3.0
         }
       ],
@@ -154,15 +154,15 @@
       "accentLiveryHex": 13158,
       "drivers": [
         {
-          "driverId": "bira",
-          "fullName": "Prince Bira",
-          "carNumber": 17,
+          "driverId": "birabongse_bhanudej",
+          "fullName": "Birabongse Bhanudej",
+          "carNumber": 30,
           "driverPoints": 5.0
         },
         {
           "driverId": "chiron",
           "fullName": "Louis Chiron",
-          "carNumber": 21,
+          "carNumber": 6,
           "driverPoints": 4.0
         }
       ],
@@ -173,7 +173,7 @@
       "championshipPosition": 5,
       "constructorId": "simca",
       "constructorName": "Simca",
-      "engineSupplier": "Simca",
+      "engineSupplier": "Gordini",
       "chassisCode": "SIMC-50",
       "constructorPoints": 3.0,
       "seasonWins": 0,
@@ -186,13 +186,13 @@
         {
           "driverId": "manzon",
           "fullName": "Robert Manzon",
-          "carNumber": 33,
+          "carNumber": 44,
           "driverPoints": 3.0
         },
         {
           "driverId": "trintignant",
           "fullName": "Maurice Trintignant",
-          "carNumber": 29,
+          "carNumber": 42,
           "driverPoints": 0.0
         }
       ],
@@ -214,15 +214,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "gerard",
-          "fullName": "Bob Gerard",
-          "carNumber": 49,
+          "driverId": "harrison",
+          "fullName": "Cuth Harrison",
+          "carNumber": 11,
           "driverPoints": 0.0
         },
         {
-          "driverId": "harrison",
-          "fullName": "Cuth Harrison",
-          "carNumber": 61,
+          "driverId": "gerard",
+          "fullName": "Bob Gerard",
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -233,7 +233,7 @@
       "championshipPosition": 7,
       "constructorId": "cooper",
       "constructorName": "Cooper",
-      "engineSupplier": "Cooper",
+      "engineSupplier": "JAP",
       "chassisCode": "COOP-50",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -246,13 +246,7 @@
         {
           "driverId": "schell",
           "fullName": "Harry Schell",
-          "carNumber": 67,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "cooper_reserve_2_1950",
-          "fullName": "Cooper Driver #2",
-          "carNumber": 15,
+          "carNumber": 3,
           "driverPoints": 0.0
         }
       ],
@@ -274,9 +268,9 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "crossley",
-          "fullName": "Geoff Crossley",
-          "carNumber": 73,
+          "driverId": "geoffrey_crossley",
+          "fullName": "Geoffrey Crossley",
+          "carNumber": 24,
           "driverPoints": 0.0
         },
         {
@@ -293,7 +287,7 @@
       "championshipPosition": 9,
       "constructorId": "nichels",
       "constructorName": "Nichels",
-      "engineSupplier": "Nichels",
+      "engineSupplier": "Offenhauser",
       "chassisCode": "NICH-50",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -306,13 +300,7 @@
         {
           "driverId": "paul_russo",
           "fullName": "Paul Russo",
-          "carNumber": 75,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "nichels_reserve_2_1950",
-          "fullName": "Nichels Driver #2",
-          "carNumber": 19,
+          "carNumber": 7,
           "driverPoints": 0.0
         }
       ],
@@ -323,7 +311,7 @@
       "championshipPosition": 10,
       "constructorId": "wetteroth",
       "constructorName": "Wetteroth",
-      "engineSupplier": "Wetteroth",
+      "engineSupplier": "Offenhauser",
       "chassisCode": "WETT-50",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -336,13 +324,7 @@
         {
           "driverId": "rathmann",
           "fullName": "Jim Rathmann",
-          "carNumber": 13,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "wetteroth_reserve_2_1950",
-          "fullName": "Wetteroth Driver #2",
-          "carNumber": 21,
+          "carNumber": 76,
           "driverPoints": 0.0
         }
       ],

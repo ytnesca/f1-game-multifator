@@ -15,6 +15,14 @@ public sealed class Fase1HistoricalDatabaseTests
     private static readonly string DataDir = HistoricalSeasonRepository.ResolveDataDirectory(Program.LocateDataDirectory());
     private static readonly EraCatalog BaseEras = EraCatalog.LoadFromFile(Path.Combine(DataDir, "eras", "eras_1950_2026.json"));
 
+    private static readonly HashSet<string> TrueWorksEngineBuilders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ferrari", "mercedes", "renault", "honda", "toyota", "maserati", "brm",
+        "vanwall", "gordini", "porsche", "alta", "era", "osca", "lancia", "bmw",
+        "emw", "scarab", "tecno", "matra", "alfa", "zakspeed", "ats", "audi",
+        "aston_martin", "lago", "veritas"
+    };
+
     [Fact]
     public void All77Seasons_And_All77Calendars_LoadCleanly_WithBoundedRamCache()
     {
@@ -30,9 +38,53 @@ public sealed class Fase1HistoricalDatabaseTests
             Assert.Equal(year, calendar.SeasonYear);
             Assert.Equal(season.TotalRounds, calendar.TotalRounds);
             Assert.Equal(calendar.TotalRounds, calendar.Rounds.Count);
+            Assert.Equal(season.TotalConstructors, season.Constructors.Count);
             Assert.True(season.TotalRounds >= 7 && season.TotalRounds <= 25);
             Assert.NotEmpty(season.Constructors);
             Assert.True(repo.CachedSeasonCount <= 3, "LRU cache must never exceed maxCachedSeasonsInRam.");
+
+            // Lote 2: Every round across all 77 calendars must declare target3DTrackAssetId == circuitId
+            // while preserving mapped3DTrackProfileId.
+            foreach (var round in calendar.Rounds)
+            {
+                Assert.Equal(round.CircuitId, round.Target3DTrackAssetId);
+                Assert.False(string.IsNullOrWhiteSpace(round.Mapped3DTrackProfileId));
+            }
+
+            // Lote 2: Zero duplicate car numbers per season, zero placeholder drivers, and zero non-factory self-engines.
+            var seenCarNumbers = new HashSet<int>();
+            foreach (var ctor in season.Constructors)
+            {
+                Assert.NotEmpty(ctor.Drivers);
+                Assert.DoesNotContain("&amp;", ctor.ConstructorName, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("&amp;", ctor.EngineSupplier, StringComparison.OrdinalIgnoreCase);
+
+                if (ctor.EngineSupplier.Trim().Equals(ctor.ConstructorName.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    bool isValidWorks = TrueWorksEngineBuilders.Contains(ctor.ConstructorId)
+                        && !(ctor.ConstructorId.Equals("alfa", StringComparison.OrdinalIgnoreCase) && year >= 2019)
+                        && !(ctor.ConstructorId.Equals("aston_martin", StringComparison.OrdinalIgnoreCase) && year >= 2021)
+                        && !(ctor.ConstructorId.Equals("ats", StringComparison.OrdinalIgnoreCase) && year >= 1978)
+                        && !(ctor.ConstructorId.Equals("matra", StringComparison.OrdinalIgnoreCase) && year == 1969);
+                    Assert.True(isValidWorks,
+                        $"Non-factory constructor {year} {ctor.ConstructorName} ({ctor.ConstructorId}) must not repeat own name as engineSupplier.");
+                }
+
+                foreach (var drv in ctor.Drivers)
+                {
+                    Assert.DoesNotContain("_reserve_", drv.DriverId, StringComparison.OrdinalIgnoreCase);
+                    Assert.DoesNotContain("Driver #", drv.FullName, StringComparison.OrdinalIgnoreCase);
+                    Assert.True(seenCarNumbers.Add(drv.CarNumber),
+                        $"Duplicate carNumber #{drv.CarNumber} in season {year} ({ctor.ConstructorName} / {drv.FullName}).");
+                }
+            }
+
+            // Lote 2: Real 1950–1957 constructor wins (champions must not have 0 wins).
+            if (year <= 1957)
+            {
+                Assert.True(season.Constructors[0].SeasonWins > 0,
+                    $"Season {year} top constructor {season.Constructors[0].ConstructorName} must have real seasonWins > 0.");
+            }
 
             totalGps += calendar.TotalRounds;
         }
@@ -51,25 +103,58 @@ public sealed class Fase1HistoricalDatabaseTests
         var cal1973 = repo.GetCalendar(1973);
         Assert.Contains(cal1973.Rounds, r => r.CircuitId.Equals("interlagos", StringComparison.OrdinalIgnoreCase));
 
-        // 2. 2004: Zero independent Mercedes constructor, while McLaren explicitly uses Mercedes engine
+        // 2. 2004: Zero independent Mercedes constructor, McLaren uses Mercedes engine,
+        // and Lote 2 exact 2004 real car numbers + engines (Jaguar/Minardi -> Cosworth)
         var s2004 = repo.GetSeason(2004);
         Assert.DoesNotContain(s2004.Constructors, c => c.ConstructorId.Equals("mercedes", StringComparison.OrdinalIgnoreCase));
         var mcl2004 = Assert.Single(s2004.Constructors, c => c.ConstructorId.Equals("mclaren", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("Mercedes", mcl2004.EngineSupplier, StringComparison.OrdinalIgnoreCase);
         Assert.Throws<InvalidOperationException>(() => repo.BuildAnnualConstructorCarConfig(BaseEras, 2004, "mercedes"));
 
-        // 3. 2025 vs 2026 Madrid GP: Forbidden in 2025, present in 2026
+        var drivers2004 = s2004.Constructors.SelectMany(c => c.Drivers).ToDictionary(d => d.FullName, d => d.CarNumber);
+        Assert.Equal(1, drivers2004["Michael Schumacher"]);
+        Assert.Equal(2, drivers2004["Rubens Barrichello"]);
+        Assert.Equal(8, drivers2004["Fernando Alonso"]);
+        Assert.Equal(9, drivers2004["Jenson Button"]);
+        Assert.Equal(4, drivers2004["Ralf Schumacher"]);
+        Assert.Equal(12, drivers2004["Felipe Massa"]);
+        Assert.Equal("Cosworth", s2004.Constructors.Single(c => c.ConstructorId == "jaguar").EngineSupplier);
+        Assert.Equal("Cosworth", s2004.Constructors.Single(c => c.ConstructorId == "minardi").EngineSupplier);
+
+        // Lote 2: Exact 2022 car numbers & engines (Verstappen #1, Norris #4, Ricciardo #3; Alfa Romeo -> Ferrari)
+        var s2022 = repo.GetSeason(2022);
+        var drivers2022 = s2022.Constructors.SelectMany(c => c.Drivers).ToDictionary(d => d.FullName, d => d.CarNumber);
+        Assert.Equal(1, drivers2022["Max Verstappen"]);
+        Assert.Equal(4, drivers2022["Lando Norris"]);
+        Assert.Equal(3, drivers2022["Daniel Ricciardo"]);
+        Assert.Equal("Ferrari", s2022.Constructors.Single(c => c.ConstructorId == "alfa").EngineSupplier);
+
+        // Lote 2: Key historical engine suppliers (2025 Racing Bulls, 2009 Brawn, 1995 Benetton)
+        Assert.Equal("Honda RBPT", repo.GetSeason(2025).Constructors.Single(c => c.ConstructorId == "racing_bulls").EngineSupplier);
+        Assert.Equal("Mercedes", repo.GetSeason(2009).Constructors.Single(c => c.ConstructorId == "brawn").EngineSupplier);
+        Assert.Equal("Renault", repo.GetSeason(1995).Constructors.Single(c => c.ConstructorId == "benetton").EngineSupplier);
+
+        // 3. 2025 vs 2026 Official Calendar: Madrid forbidden in 2025, present as Round 16 in 2026;
+        // 2026 has 24 official rounds (synchronized with season) and zero "Bahrain Grand Prix in Malaysia" / sepang
         var cal2025 = repo.GetCalendar(2025);
         var cal2026 = repo.GetCalendar(2026);
         Assert.DoesNotContain(cal2025.Rounds, r =>
             r.CircuitId.Equals("madring", StringComparison.OrdinalIgnoreCase) ||
             r.Locality.Contains("Madrid", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(24, cal2026.TotalRounds);
+        Assert.DoesNotContain(cal2026.Rounds, r =>
+            r.CircuitId.Equals("sepang", StringComparison.OrdinalIgnoreCase) ||
+            r.OfficialRaceName.Contains("Bahrain Grand Prix in Malaysia", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(cal2026.Rounds, r => r.Round == 4 && r.CircuitId.Equals("bahrain", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(cal2026.Rounds, r => r.Round == 5 && r.CircuitId.Equals("jeddah", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(cal2026.Rounds, r =>
-            r.CircuitId.Equals("madring", StringComparison.OrdinalIgnoreCase) ||
-            r.Locality.Contains("Madrid", StringComparison.OrdinalIgnoreCase));
+            r.Round == 16 &&
+            r.CircuitId.Equals("madring", StringComparison.OrdinalIgnoreCase) &&
+            r.Target3DTrackAssetId.Equals("madring", StringComparison.OrdinalIgnoreCase));
 
-        // 4. 2026 Grid: Zero Lotus, and EXACTLY the 11 official constructors including Cadillac and Audi
+        // 4. 2026 Grid: Zero Lotus, totalRounds=24 synchronized, and EXACTLY the 11 official constructors including Cadillac and Audi
         var s2026 = repo.GetSeason(2026);
+        Assert.Equal(24, s2026.TotalRounds);
         Assert.Equal(11, s2026.Constructors.Count);
         Assert.DoesNotContain(s2026.Constructors, c => c.ConstructorId.Contains("lotus", StringComparison.OrdinalIgnoreCase));
         Assert.Throws<InvalidOperationException>(() => repo.BuildAnnualConstructorCarConfig(BaseEras, 2026, "lotus"));

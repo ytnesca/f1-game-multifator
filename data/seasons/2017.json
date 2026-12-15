@@ -1,6 +1,6 @@
 {
   "seasonYear": 2017,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2017.json",
   "totalRounds": 20,
   "totalConstructors": 10,
@@ -132,7 +132,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 33,
           "driverPoints": 168.0
         }
       ],
@@ -143,7 +143,7 @@
       "championshipPosition": 4,
       "constructorId": "force_india",
       "constructorName": "Force India",
-      "engineSupplier": "Force India",
+      "engineSupplier": "Mercedes",
       "chassisCode": "FORC-17",
       "constructorPoints": 187.0,
       "seasonWins": 0,
@@ -243,7 +243,7 @@
       "championshipPosition": 7,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
-      "engineSupplier": "Ferrari / Renault",
+      "engineSupplier": "Renault",
       "chassisCode": "TORO-17",
       "constructorPoints": 53.0,
       "seasonWins": 0,

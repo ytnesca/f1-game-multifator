@@ -173,3 +173,18 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `data/climates.json`
   - Alterado — `data/calendars/1951.json` .. `data/calendars/2026.json`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 22:25 UTC — LOTE 2: Números anuais reais (0 duplicatas), fornecedores de motor (102 não-fábrica corrigidas), vitórias 1950–1957 sem placeholders e calendário oficial 2026 + target3DTrackAssetId
+- Testes — 53/53 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`), validando 0 duplicatas de `carNumber` nas 77 temporadas (ex.: 2022 Verstappen #1, Norris #4, Ricciardo #3; 2004 M. Schumacher #1, Barrichello #2, Alonso #8, Button #9, R. Schumacher #4, Massa #12), 0 equipes não-fábrica repetindo o próprio nome como `engineSupplier` (102 equipes corrigidas via F1DB), vitórias reais em 1950–1957 (sem `0` para campeões), 0 placeholders `"* Driver #*"` / `"*_reserve_*"` (197 removidos), calendário oficial FIA 2026 de 24 etapas (removido `"Bahrain Grand Prix in Malaysia"` / `sepang`, sincronizado `totalRounds: 24`) e `target3DTrackAssetId == circuitId` em todas as etapas dos 77 calendários mantendo `mapped3DTrackProfileId`.
+- Dependências para Claude — `data/calendars/1950.json` .. `2026.json` agora expõem `target3DTrackAssetId` (`== circuitId`) ao lado de `mapped3DTrackProfileId` para mapear diretamente os circuitos 3D reais (`madring`, `bahrain`, `jeddah`, `interlagos`, `monza`, `monaco`, etc.), e `data/seasons/1950.json` .. `2026.json` trazem numeração anual fiel e `engineSupplier` corretos sem entidades HTML (`Lotus-Pratt & Whitney`).
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/MultiIA/`; `CalendarRoundDto` em `src/Core/HistoricalDatabaseService.cs` ganhou `Target3DTrackAssetId` compatível retroativamente com todos os 39 testes do Codex.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `data/seasons/1950.json` .. `data/seasons/2026.json` (77 arquivos)
+  - Alterado — `data/calendars/1950.json` .. `data/calendars/2026.json` (77 arquivos)
+  - Atualizado — `SYNC_LOG.md`
+

@@ -1,6 +1,6 @@
 {
   "seasonYear": 2023,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2023.json",
   "totalRounds": 22,
   "totalConstructors": 10,
@@ -35,7 +35,7 @@
     "fullName": "Max Verstappen",
     "constructorId": "red_bull",
     "constructorName": "Red Bull",
-    "permanentNumber": 3,
+    "permanentNumber": 1,
     "points": 575.0
   },
   "worldConstructorsChampion": {
@@ -61,7 +61,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 1,
           "driverPoints": 575.0
         },
         {
@@ -166,7 +166,7 @@
         {
           "driverId": "norris",
           "fullName": "Lando Norris",
-          "carNumber": 1,
+          "carNumber": 4,
           "driverPoints": 205.0
         },
         {
@@ -218,7 +218,7 @@
       "championshipPosition": 6,
       "constructorId": "alpine",
       "constructorName": "Alpine",
-      "engineSupplier": "Renault E-Tech",
+      "engineSupplier": "Renault",
       "chassisCode": "ALPI-23",
       "constructorPoints": 120.0,
       "seasonWins": 0,
@@ -229,16 +229,16 @@
       "accentLiveryHex": 659752,
       "drivers": [
         {
-          "driverId": "gasly",
-          "fullName": "Pierre Gasly",
-          "carNumber": 10,
-          "driverPoints": 62.0
-        },
-        {
           "driverId": "ocon",
           "fullName": "Esteban Ocon",
           "carNumber": 31,
           "driverPoints": 58.0
+        },
+        {
+          "driverId": "gasly",
+          "fullName": "Pierre Gasly",
+          "carNumber": 10,
+          "driverPoints": 62.0
         }
       ],
       "meritGiftCar": null,
@@ -313,7 +313,7 @@
       "championshipPosition": 9,
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
-      "engineSupplier": "Alfa Romeo",
+      "engineSupplier": "Ferrari",
       "chassisCode": "ALFA-23",
       "constructorPoints": 16.0,
       "seasonWins": 0,

@@ -1,6 +1,6 @@
 {
   "seasonYear": 1960,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1960.json",
   "totalRounds": 10,
   "totalConstructors": 13,
@@ -35,7 +35,7 @@
     "fullName": "Jack Brabham",
     "constructorId": "cooper-climax",
     "constructorName": "Cooper-Climax",
-    "permanentNumber": 3,
+    "permanentNumber": 2,
     "points": 43.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 3,
+          "carNumber": 2,
           "driverPoints": 43.0
         },
         {
           "driverId": "mclaren",
           "fullName": "Bruce McLaren",
-          "carNumber": 5,
+          "carNumber": 4,
           "driverPoints": 34.0
         }
       ],
@@ -78,7 +78,7 @@
       "championshipPosition": 2,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
-      "engineSupplier": "Team Lotus",
+      "engineSupplier": "Climax",
       "chassisCode": "TEAM-60",
       "constructorPoints": 34.0,
       "seasonWins": 2,
@@ -89,16 +89,16 @@
       "accentLiveryHex": 1394484,
       "drivers": [
         {
-          "driverId": "ireland",
-          "fullName": "Innes Ireland",
-          "carNumber": 9,
-          "driverPoints": 18.0
+          "driverId": "stirling_moss",
+          "fullName": "Stirling Moss",
+          "carNumber": 12,
+          "driverPoints": 19.0
         },
         {
-          "driverId": "clark",
-          "fullName": "Jim Clark",
-          "carNumber": 21,
-          "driverPoints": 8.0
+          "driverId": "ireland",
+          "fullName": "Innes Ireland",
+          "carNumber": 20,
+          "driverPoints": 18.0
         }
       ],
       "meritGiftCar": null,
@@ -121,13 +121,13 @@
         {
           "driverId": "phil_hill",
           "fullName": "Phil Hill",
-          "carNumber": 11,
+          "carNumber": 26,
           "driverPoints": 16.0
         },
         {
           "driverId": "trips",
           "fullName": "Wolfgang von Trips",
-          "carNumber": 15,
+          "carNumber": 11,
           "driverPoints": 10.0
         }
       ],
@@ -151,13 +151,13 @@
         {
           "driverId": "hill",
           "fullName": "Graham Hill",
-          "carNumber": 31,
+          "carNumber": 6,
           "driverPoints": 4.0
         },
         {
           "driverId": "bonnier",
           "fullName": "Jo Bonnier",
-          "carNumber": 37,
+          "carNumber": 8,
           "driverPoints": 4.0
         }
       ],
@@ -181,13 +181,13 @@
         {
           "driverId": "menditeguy",
           "fullName": "Carlos Menditeguy",
-          "carNumber": 41,
+          "carNumber": 3,
           "driverPoints": 3.0
         },
         {
-          "driverId": "burgess",
-          "fullName": "Ian Burgess",
-          "carNumber": 87,
+          "driverId": "gregory",
+          "fullName": "Masten Gregory",
+          "carNumber": 40,
           "driverPoints": 0.0
         }
       ],
@@ -211,13 +211,13 @@
         {
           "driverId": "cabianca",
           "fullName": "Giulio Cabianca",
-          "carNumber": 45,
+          "carNumber": 5,
           "driverPoints": 3.0
         },
         {
-          "driverId": "lovely",
-          "fullName": "Pete Lovely",
-          "carNumber": 1,
+          "driverId": "munaron",
+          "fullName": "Gino Munaron",
+          "carNumber": 30,
           "driverPoints": 0.0
         }
       ],
@@ -241,13 +241,13 @@
         {
           "driverId": "herrmann",
           "fullName": "Hans Herrmann",
-          "carNumber": 55,
+          "carNumber": 7,
           "driverPoints": 1.0
         },
         {
           "driverId": "barth",
           "fullName": "Edgar Barth",
-          "carNumber": 61,
+          "carNumber": 24,
           "driverPoints": 0.0
         }
       ],
@@ -269,15 +269,9 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "gregory",
-          "fullName": "Masten Gregory",
-          "carNumber": 75,
-          "driverPoints": 0.0
-        },
-        {
           "driverId": "gamble",
           "fullName": "Fred Gamble",
-          "carNumber": 93,
+          "carNumber": 28,
           "driverPoints": 0.0
         }
       ],
@@ -301,13 +295,13 @@
         {
           "driverId": "daigh",
           "fullName": "Chuck Daigh",
-          "carNumber": 85,
+          "carNumber": 22,
           "driverPoints": 0.0
         },
         {
           "driverId": "reventlow",
           "fullName": "Lance Reventlow",
-          "carNumber": 73,
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],
@@ -318,7 +312,7 @@
       "championshipPosition": 10,
       "constructorId": "aston_martin",
       "constructorName": "Aston Martin",
-      "engineSupplier": "Mercedes",
+      "engineSupplier": "Aston Martin",
       "chassisCode": "ASTO-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -329,15 +323,15 @@
       "accentLiveryHex": 664608,
       "drivers": [
         {
-          "driverId": "aston_martin_reserve_1_1960",
-          "fullName": "Aston Martin Driver #1",
-          "carNumber": 20,
+          "driverId": "roy_salvadori",
+          "fullName": "Roy Salvadori",
+          "carNumber": 17,
           "driverPoints": 0.0
         },
         {
-          "driverId": "aston_martin_reserve_2_1960",
-          "fullName": "Aston Martin Driver #2",
-          "carNumber": 21,
+          "driverId": "maurice_trintignant",
+          "fullName": "Maurice Trintignant",
+          "carNumber": 19,
           "driverPoints": 0.0
         }
       ],
@@ -359,15 +353,15 @@
       "accentLiveryHex": 13158,
       "drivers": [
         {
-          "driverId": "munaron",
-          "fullName": "Gino Munaron",
-          "carNumber": 7,
+          "driverId": "antonio_creus",
+          "fullName": "Antonio Creus",
+          "carNumber": 9,
           "driverPoints": 0.0
         },
         {
-          "driverId": "drake",
-          "fullName": "Bob Drake",
-          "carNumber": 13,
+          "driverId": "ettore_chimeri",
+          "fullName": "Ettore Chimeri",
+          "carNumber": 44,
           "driverPoints": 0.0
         }
       ],
@@ -378,7 +372,7 @@
       "championshipPosition": 12,
       "constructorId": "jbw",
       "constructorName": "JBW",
-      "engineSupplier": "JBW",
+      "engineSupplier": "Maserati",
       "chassisCode": "JBW-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -391,12 +385,6 @@
         {
           "driverId": "naylor",
           "fullName": "Brian Naylor",
-          "carNumber": 9,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "jbw_reserve_2_1960",
-          "fullName": "JBW Driver #2",
           "carNumber": 25,
           "driverPoints": 0.0
         }
@@ -419,16 +407,10 @@
       "accentLiveryHex": 16766720,
       "drivers": [
         {
-          "driverId": "vanwall_reserve_1_1960",
-          "fullName": "Vanwall Driver #1",
-          "carNumber": 26,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "vanwall_reserve_2_1960",
-          "fullName": "Vanwall Driver #2",
-          "carNumber": 27,
-          "driverPoints": 0.0
+          "driverId": "tony_brooks",
+          "fullName": "Tony Brooks",
+          "carNumber": 14,
+          "driverPoints": 7.0
         }
       ],
       "meritGiftCar": null,

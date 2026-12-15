@@ -1,8 +1,8 @@
 {
   "seasonYear": 2026,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2026.json",
-  "totalRounds": 23,
+  "totalRounds": 24,
   "totalConstructors": 11,
   "annualRegulationSpec": {
     "baseEraIndex": 11,
@@ -58,8 +58,8 @@
       "accentLiveryHex": 13159890,
       "drivers": [
         {
-          "driverId": "antonelli",
-          "fullName": "Andrea Kimi Antonelli",
+          "driverId": "kimi_antonelli",
+          "fullName": "Kimi Antonelli",
           "carNumber": 12,
           "driverPoints": 442.0
         },
@@ -383,15 +383,15 @@
       "accentLiveryHex": 15067115,
       "drivers": [
         {
-          "driverId": "bottas",
-          "fullName": "Valtteri Bottas",
-          "carNumber": 77,
-          "driverPoints": 0.0
-        },
-        {
           "driverId": "perez",
           "fullName": "Sergio Pérez",
           "carNumber": 11,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "bottas",
+          "fullName": "Valtteri Bottas",
+          "carNumber": 77,
           "driverPoints": 0.0
         }
       ],

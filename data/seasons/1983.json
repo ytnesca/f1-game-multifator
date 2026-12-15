@@ -1,6 +1,6 @@
 {
   "seasonYear": 1983,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1983.json",
   "totalRounds": 15,
   "totalConstructors": 16,
@@ -35,7 +35,7 @@
     "fullName": "Nelson Piquet",
     "constructorId": "brabham",
     "constructorName": "Brabham",
-    "permanentNumber": 3,
+    "permanentNumber": 5,
     "points": 59.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "arnoux",
           "fullName": "René Arnoux",
-          "carNumber": 7,
+          "carNumber": 28,
           "driverPoints": 49.0
         },
         {
           "driverId": "tambay",
           "fullName": "Patrick Tambay",
-          "carNumber": 9,
+          "carNumber": 27,
           "driverPoints": 40.0
         }
       ],
@@ -91,13 +91,13 @@
         {
           "driverId": "prost",
           "fullName": "Alain Prost",
-          "carNumber": 5,
+          "carNumber": 15,
           "driverPoints": 57.0
         },
         {
           "driverId": "cheever",
           "fullName": "Eddie Cheever",
-          "carNumber": 15,
+          "carNumber": 16,
           "driverPoints": 22.0
         }
       ],
@@ -108,7 +108,7 @@
       "championshipPosition": 3,
       "constructorId": "brabham",
       "constructorName": "Brabham",
-      "engineSupplier": "Brabham",
+      "engineSupplier": "BMW",
       "chassisCode": "BRAB-83",
       "constructorPoints": 72.0,
       "seasonWins": 4,
@@ -121,13 +121,13 @@
         {
           "driverId": "piquet",
           "fullName": "Nelson Piquet",
-          "carNumber": 3,
+          "carNumber": 5,
           "driverPoints": 59.0
         },
         {
           "driverId": "patrese",
           "fullName": "Riccardo Patrese",
-          "carNumber": 19,
+          "carNumber": 6,
           "driverPoints": 13.0
         }
       ],
@@ -138,7 +138,7 @@
       "championshipPosition": 4,
       "constructorId": "williams",
       "constructorName": "Williams",
-      "engineSupplier": "Honda Turbo",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "WILL-83",
       "constructorPoints": 38.0,
       "seasonWins": 1,
@@ -151,13 +151,13 @@
         {
           "driverId": "keke_rosberg",
           "fullName": "Keke Rosberg",
-          "carNumber": 11,
+          "carNumber": 1,
           "driverPoints": 27.0
         },
         {
           "driverId": "laffite",
           "fullName": "Jacques Laffite",
-          "carNumber": 23,
+          "carNumber": 2,
           "driverPoints": 11.0
         }
       ],
@@ -181,13 +181,13 @@
         {
           "driverId": "watson",
           "fullName": "John Watson",
-          "carNumber": 13,
+          "carNumber": 7,
           "driverPoints": 22.0
         },
         {
           "driverId": "lauda",
           "fullName": "Niki Lauda",
-          "carNumber": 21,
+          "carNumber": 8,
           "driverPoints": 12.0
         }
       ],
@@ -211,13 +211,13 @@
         {
           "driverId": "cesaris",
           "fullName": "Andrea de Cesaris",
-          "carNumber": 17,
+          "carNumber": 22,
           "driverPoints": 15.0
         },
         {
           "driverId": "baldi",
           "fullName": "Mauro Baldi",
-          "carNumber": 33,
+          "carNumber": 23,
           "driverPoints": 3.0
         }
       ],
@@ -233,7 +233,7 @@
       "championshipPosition": 7,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
-      "engineSupplier": "Tyrrell",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "TYRR-83",
       "constructorPoints": 12.0,
       "seasonWins": 1,
@@ -246,13 +246,13 @@
         {
           "driverId": "alboreto",
           "fullName": "Michele Alboreto",
-          "carNumber": 25,
+          "carNumber": 3,
           "driverPoints": 10.0
         },
         {
           "driverId": "sullivan",
           "fullName": "Danny Sullivan",
-          "carNumber": 35,
+          "carNumber": 4,
           "driverPoints": 2.0
         }
       ],
@@ -263,7 +263,7 @@
       "championshipPosition": 8,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
-      "engineSupplier": "Team Lotus",
+      "engineSupplier": "Renault",
       "chassisCode": "TEAM-83",
       "constructorPoints": 12.0,
       "seasonWins": 0,
@@ -276,13 +276,13 @@
         {
           "driverId": "mansell",
           "fullName": "Nigel Mansell",
-          "carNumber": 27,
+          "carNumber": 12,
           "driverPoints": 10.0
         },
         {
           "driverId": "angelis",
           "fullName": "Elio de Angelis",
-          "carNumber": 37,
+          "carNumber": 11,
           "driverPoints": 2.0
         }
       ],
@@ -298,7 +298,7 @@
       "championshipPosition": 9,
       "constructorId": "toleman",
       "constructorName": "Toleman",
-      "engineSupplier": "Toleman",
+      "engineSupplier": "Hart",
       "chassisCode": "TOLE-83",
       "constructorPoints": 10.0,
       "seasonWins": 0,
@@ -311,13 +311,13 @@
         {
           "driverId": "warwick",
           "fullName": "Derek Warwick",
-          "carNumber": 29,
+          "carNumber": 35,
           "driverPoints": 9.0
         },
         {
           "driverId": "giacomelli",
           "fullName": "Bruno Giacomelli",
-          "carNumber": 39,
+          "carNumber": 36,
           "driverPoints": 1.0
         }
       ],
@@ -328,7 +328,7 @@
       "championshipPosition": 10,
       "constructorId": "arrows",
       "constructorName": "Arrows",
-      "engineSupplier": "Arrows",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "ARRO-83",
       "constructorPoints": 4.0,
       "seasonWins": 0,
@@ -341,13 +341,13 @@
         {
           "driverId": "surer",
           "fullName": "Marc Surer",
-          "carNumber": 31,
+          "carNumber": 29,
           "driverPoints": 4.0
         },
         {
           "driverId": "boutsen",
           "fullName": "Thierry Boutsen",
-          "carNumber": 43,
+          "carNumber": 30,
           "driverPoints": 0.0
         }
       ],
@@ -358,7 +358,7 @@
       "championshipPosition": 11,
       "constructorId": "theodore",
       "constructorName": "Theodore",
-      "engineSupplier": "Theodore",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "THEO-83",
       "constructorPoints": 1.0,
       "seasonWins": 0,
@@ -371,13 +371,13 @@
         {
           "driverId": "cecotto",
           "fullName": "Johnny Cecotto",
-          "carNumber": 41,
+          "carNumber": 34,
           "driverPoints": 1.0
         },
         {
           "driverId": "guerrero",
           "fullName": "Roberto Guerrero",
-          "carNumber": 59,
+          "carNumber": 33,
           "driverPoints": 0.0
         }
       ],
@@ -388,7 +388,7 @@
       "championshipPosition": 12,
       "constructorId": "ligier",
       "constructorName": "Ligier",
-      "engineSupplier": "Ligier",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "LIGI-83",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -401,13 +401,13 @@
         {
           "driverId": "jarier",
           "fullName": "Jean-Pierre Jarier",
-          "carNumber": 47,
+          "carNumber": 25,
           "driverPoints": 0.0
         },
         {
           "driverId": "boesel",
           "fullName": "Raul Boesel",
-          "carNumber": 49,
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -418,7 +418,7 @@
       "championshipPosition": 13,
       "constructorId": "spirit",
       "constructorName": "Spirit",
-      "engineSupplier": "Spirit",
+      "engineSupplier": "Honda",
       "chassisCode": "SPIR-83",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -431,13 +431,7 @@
         {
           "driverId": "johansson",
           "fullName": "Stefan Johansson",
-          "carNumber": 51,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "spirit_reserve_2_1983",
-          "fullName": "Spirit Driver #2",
-          "carNumber": 27,
+          "carNumber": 40,
           "driverPoints": 0.0
         }
       ],
@@ -448,7 +442,7 @@
       "championshipPosition": 14,
       "constructorId": "ats",
       "constructorName": "ATS",
-      "engineSupplier": "ATS",
+      "engineSupplier": "BMW",
       "chassisCode": "ATS-83",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -461,13 +455,7 @@
         {
           "driverId": "manfred_winkelhock",
           "fullName": "Manfred Winkelhock",
-          "carNumber": 53,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "ats_reserve_2_1983",
-          "fullName": "ATS Driver #2",
-          "carNumber": 29,
+          "carNumber": 9,
           "driverPoints": 0.0
         }
       ],
@@ -478,7 +466,7 @@
       "championshipPosition": 15,
       "constructorId": "osella",
       "constructorName": "Osella",
-      "engineSupplier": "Osella",
+      "engineSupplier": "Alfa Romeo",
       "chassisCode": "OSEL-83",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -491,13 +479,13 @@
         {
           "driverId": "corrado_fabi",
           "fullName": "Corrado Fabi",
-          "carNumber": 55,
+          "carNumber": 31,
           "driverPoints": 0.0
         },
         {
           "driverId": "ghinzani",
           "fullName": "Piercarlo Ghinzani",
-          "carNumber": 57,
+          "carNumber": 32,
           "driverPoints": 0.0
         }
       ],
@@ -508,7 +496,7 @@
       "championshipPosition": 16,
       "constructorId": "ram",
       "constructorName": "RAM",
-      "engineSupplier": "RAM",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "RAM-83",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -521,13 +509,13 @@
         {
           "driverId": "acheson",
           "fullName": "Kenny Acheson",
-          "carNumber": 61,
+          "carNumber": 17,
           "driverPoints": 0.0
         },
         {
           "driverId": "salazar",
           "fullName": "Eliseo Salazar",
-          "carNumber": 63,
+          "carNumber": 10,
           "driverPoints": 0.0
         }
       ],

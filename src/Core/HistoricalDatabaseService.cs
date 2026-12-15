@@ -132,6 +132,7 @@ public sealed class CalendarRoundDto
     [JsonPropertyName("monthlyRainProbability01")] public float MonthlyRainProbability01 { get; set; }
     [JsonPropertyName("drizzleProbability01")] public float DrizzleProbability01 { get; set; }
     [JsonPropertyName("heavyRainProbability01")] public float HeavyRainProbability01 { get; set; }
+    [JsonPropertyName("target3DTrackAssetId")] public string Target3DTrackAssetId { get; set; } = string.Empty;
     [JsonPropertyName("mapped3DTrackProfileId")] public string Mapped3DTrackProfileId { get; set; } = string.Empty;
 }
 

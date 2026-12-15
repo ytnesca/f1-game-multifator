@@ -1,6 +1,6 @@
 {
   "seasonYear": 2013,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2013.json",
   "totalRounds": 19,
   "totalConstructors": 11,
@@ -35,7 +35,7 @@
     "fullName": "Sebastian Vettel",
     "constructorId": "red_bull",
     "constructorName": "Red Bull",
-    "permanentNumber": 5,
+    "permanentNumber": 1,
     "points": 397.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "vettel",
           "fullName": "Sebastian Vettel",
-          "carNumber": 5,
+          "carNumber": 1,
           "driverPoints": 397.0
         },
         {
           "driverId": "webber",
           "fullName": "Mark Webber",
-          "carNumber": 7,
+          "carNumber": 2,
           "driverPoints": 199.0
         }
       ],
@@ -91,13 +91,13 @@
         {
           "driverId": "hamilton",
           "fullName": "Lewis Hamilton",
-          "carNumber": 44,
+          "carNumber": 10,
           "driverPoints": 189.0
         },
         {
           "driverId": "rosberg",
           "fullName": "Nico Rosberg",
-          "carNumber": 6,
+          "carNumber": 9,
           "driverPoints": 171.0
         }
       ],
@@ -121,13 +121,13 @@
         {
           "driverId": "alonso",
           "fullName": "Fernando Alonso",
-          "carNumber": 14,
+          "carNumber": 3,
           "driverPoints": 242.0
         },
         {
           "driverId": "massa",
           "fullName": "Felipe Massa",
-          "carNumber": 19,
+          "carNumber": 4,
           "driverPoints": 112.0
         }
       ],
@@ -143,7 +143,7 @@
       "championshipPosition": 4,
       "constructorId": "lotus_f1",
       "constructorName": "Lotus F1",
-      "engineSupplier": "Lotus F1",
+      "engineSupplier": "Renault",
       "chassisCode": "LOTU-13",
       "constructorPoints": 315.0,
       "seasonWins": 1,
@@ -186,13 +186,13 @@
         {
           "driverId": "button",
           "fullName": "Jenson Button",
-          "carNumber": 22,
+          "carNumber": 5,
           "driverPoints": 73.0
         },
         {
           "driverId": "perez",
           "fullName": "Sergio Pérez",
-          "carNumber": 11,
+          "carNumber": 6,
           "driverPoints": 49.0
         }
       ],
@@ -208,7 +208,7 @@
       "championshipPosition": 6,
       "constructorId": "force_india",
       "constructorName": "Force India",
-      "engineSupplier": "Force India",
+      "engineSupplier": "Mercedes",
       "chassisCode": "FORC-13",
       "constructorPoints": 77.0,
       "seasonWins": 0,
@@ -221,13 +221,13 @@
         {
           "driverId": "resta",
           "fullName": "Paul di Resta",
-          "carNumber": 40,
+          "carNumber": 14,
           "driverPoints": 48.0
         },
         {
           "driverId": "sutil",
           "fullName": "Adrian Sutil",
-          "carNumber": 99,
+          "carNumber": 15,
           "driverPoints": 29.0
         }
       ],
@@ -251,13 +251,13 @@
         {
           "driverId": "hulkenberg",
           "fullName": "Nico Hülkenberg",
-          "carNumber": 27,
+          "carNumber": 11,
           "driverPoints": 51.0
         },
         {
           "driverId": "gutierrez",
           "fullName": "Esteban Gutiérrez",
-          "carNumber": 21,
+          "carNumber": 12,
           "driverPoints": 6.0
         }
       ],
@@ -268,7 +268,7 @@
       "championshipPosition": 8,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
-      "engineSupplier": "Ferrari / Renault",
+      "engineSupplier": "Ferrari",
       "chassisCode": "TORO-13",
       "constructorPoints": 33.0,
       "seasonWins": 0,
@@ -281,13 +281,13 @@
         {
           "driverId": "ricciardo",
           "fullName": "Daniel Ricciardo",
-          "carNumber": 3,
+          "carNumber": 19,
           "driverPoints": 20.0
         },
         {
           "driverId": "vergne",
           "fullName": "Jean-Éric Vergne",
-          "carNumber": 25,
+          "carNumber": 18,
           "driverPoints": 13.0
         }
       ],
@@ -311,13 +311,13 @@
         {
           "driverId": "bottas",
           "fullName": "Valtteri Bottas",
-          "carNumber": 77,
+          "carNumber": 17,
           "driverPoints": 4.0
         },
         {
           "driverId": "maldonado",
           "fullName": "Pastor Maldonado",
-          "carNumber": 13,
+          "carNumber": 16,
           "driverPoints": 1.0
         }
       ],
@@ -333,7 +333,7 @@
       "championshipPosition": 10,
       "constructorId": "marussia",
       "constructorName": "Marussia",
-      "engineSupplier": "Marussia",
+      "engineSupplier": "Cosworth",
       "chassisCode": "MARU-13",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -346,13 +346,13 @@
         {
           "driverId": "jules_bianchi",
           "fullName": "Jules Bianchi",
-          "carNumber": 17,
+          "carNumber": 22,
           "driverPoints": 0.0
         },
         {
           "driverId": "chilton",
           "fullName": "Max Chilton",
-          "carNumber": 4,
+          "carNumber": 23,
           "driverPoints": 0.0
         }
       ],
@@ -363,7 +363,7 @@
       "championshipPosition": 11,
       "constructorId": "caterham",
       "constructorName": "Caterham",
-      "engineSupplier": "Caterham",
+      "engineSupplier": "Renault",
       "chassisCode": "CATE-13",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -376,13 +376,13 @@
         {
           "driverId": "pic",
           "fullName": "Charles Pic",
-          "carNumber": 41,
+          "carNumber": 20,
           "driverPoints": 0.0
         },
         {
           "driverId": "garde",
           "fullName": "Giedo van der Garde",
-          "carNumber": 43,
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],

@@ -1,6 +1,6 @@
 {
   "seasonYear": 1958,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "totalRounds": 11,
   "rounds": [
     {
@@ -21,7 +21,8 @@
       "monthlyRainProbability01": 0.2415,
       "drizzleProbability01": 0.1449,
       "heavyRainProbability01": 0.0966,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "galvez"
     },
     {
       "round": 2,
@@ -41,7 +42,8 @@
       "monthlyRainProbability01": 0.2464,
       "drizzleProbability01": 0.1478,
       "heavyRainProbability01": 0.0986,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "monaco"
     },
     {
       "round": 3,
@@ -61,7 +63,8 @@
       "monthlyRainProbability01": 0.4032,
       "drizzleProbability01": 0.258,
       "heavyRainProbability01": 0.1452,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "zandvoort"
     },
     {
       "round": 4,
@@ -81,7 +84,8 @@
       "monthlyRainProbability01": 0.2352,
       "drizzleProbability01": 0.1411,
       "heavyRainProbability01": 0.0941,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "indianapolis"
     },
     {
       "round": 5,
@@ -101,7 +105,8 @@
       "monthlyRainProbability01": 0.4224,
       "drizzleProbability01": 0.2323,
       "heavyRainProbability01": 0.1901,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "spa"
     },
     {
       "round": 6,
@@ -121,7 +126,8 @@
       "monthlyRainProbability01": 0.1848,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0739,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "reims"
     },
     {
       "round": 7,
@@ -141,7 +147,8 @@
       "monthlyRainProbability01": 0.3696,
       "drizzleProbability01": 0.2402,
       "heavyRainProbability01": 0.1294,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "silverstone"
     },
     {
       "round": 8,
@@ -161,7 +168,8 @@
       "monthlyRainProbability01": 0.3608,
       "drizzleProbability01": 0.2165,
       "heavyRainProbability01": 0.1443,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "nurburgring"
     },
     {
       "round": 9,
@@ -181,7 +189,8 @@
       "monthlyRainProbability01": 0.1848,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0739,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "boavista"
     },
     {
       "round": 10,
@@ -201,7 +210,8 @@
       "monthlyRainProbability01": 0.2016,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0907,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "monza"
     },
     {
       "round": 11,
@@ -221,7 +231,8 @@
       "monthlyRainProbability01": 0.2352,
       "drizzleProbability01": 0.1411,
       "heavyRainProbability01": 0.0941,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "ain-diab"
     }
   ]
 }

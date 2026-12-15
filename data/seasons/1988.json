@@ -1,6 +1,6 @@
 {
   "seasonYear": 1988,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1988.json",
   "totalRounds": 16,
   "totalConstructors": 18,
@@ -35,7 +35,7 @@
     "fullName": "Ayrton Senna",
     "constructorId": "mclaren",
     "constructorName": "McLaren",
-    "permanentNumber": 3,
+    "permanentNumber": 12,
     "points": 90.0
   },
   "worldConstructorsChampion": {
@@ -59,16 +59,16 @@
       "accentLiveryHex": 4704252,
       "drivers": [
         {
-          "driverId": "senna",
-          "fullName": "Ayrton Senna",
-          "carNumber": 3,
-          "driverPoints": 90.0
-        },
-        {
           "driverId": "prost",
           "fullName": "Alain Prost",
-          "carNumber": 5,
+          "carNumber": 11,
           "driverPoints": 87.0
+        },
+        {
+          "driverId": "senna",
+          "fullName": "Ayrton Senna",
+          "carNumber": 12,
+          "driverPoints": 90.0
         }
       ],
       "meritGiftCar": {
@@ -96,13 +96,13 @@
         {
           "driverId": "berger",
           "fullName": "Gerhard Berger",
-          "carNumber": 7,
+          "carNumber": 28,
           "driverPoints": 41.0
         },
         {
           "driverId": "alboreto",
           "fullName": "Michele Alboreto",
-          "carNumber": 11,
+          "carNumber": 27,
           "driverPoints": 24.0
         }
       ],
@@ -113,7 +113,7 @@
       "championshipPosition": 3,
       "constructorId": "benetton",
       "constructorName": "Benetton",
-      "engineSupplier": "Benetton",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "BENE-88",
       "constructorPoints": 39.0,
       "seasonWins": 0,
@@ -126,13 +126,13 @@
         {
           "driverId": "boutsen",
           "fullName": "Thierry Boutsen",
-          "carNumber": 9,
+          "carNumber": 20,
           "driverPoints": 27.0
         },
         {
           "driverId": "nannini",
           "fullName": "Alessandro Nannini",
-          "carNumber": 21,
+          "carNumber": 19,
           "driverPoints": 12.0
         }
       ],
@@ -143,7 +143,7 @@
       "championshipPosition": 4,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
-      "engineSupplier": "Team Lotus",
+      "engineSupplier": "Honda",
       "chassisCode": "TEAM-88",
       "constructorPoints": 23.0,
       "seasonWins": 0,
@@ -156,13 +156,13 @@
         {
           "driverId": "piquet",
           "fullName": "Nelson Piquet",
-          "carNumber": 13,
+          "carNumber": 1,
           "driverPoints": 22.0
         },
         {
           "driverId": "satoru_nakajima",
           "fullName": "Satoru Nakajima",
-          "carNumber": 33,
+          "carNumber": 2,
           "driverPoints": 1.0
         }
       ],
@@ -178,7 +178,7 @@
       "championshipPosition": 5,
       "constructorId": "arrows",
       "constructorName": "Arrows",
-      "engineSupplier": "Arrows",
+      "engineSupplier": "Megatron",
       "chassisCode": "ARRO-88",
       "constructorPoints": 23.0,
       "seasonWins": 0,
@@ -197,7 +197,7 @@
         {
           "driverId": "cheever",
           "fullName": "Eddie Cheever",
-          "carNumber": 25,
+          "carNumber": 18,
           "driverPoints": 6.0
         }
       ],
@@ -208,7 +208,7 @@
       "championshipPosition": 6,
       "constructorId": "march",
       "constructorName": "March",
-      "engineSupplier": "March",
+      "engineSupplier": "Judd",
       "chassisCode": "MARC-88",
       "constructorPoints": 22.0,
       "seasonWins": 0,
@@ -221,13 +221,13 @@
         {
           "driverId": "capelli",
           "fullName": "Ivan Capelli",
-          "carNumber": 15,
+          "carNumber": 16,
           "driverPoints": 17.0
         },
         {
           "driverId": "gugelmin",
           "fullName": "Maurício Gugelmin",
-          "carNumber": 27,
+          "carNumber": 15,
           "driverPoints": 5.0
         }
       ],
@@ -238,7 +238,7 @@
       "championshipPosition": 7,
       "constructorId": "williams",
       "constructorName": "Williams",
-      "engineSupplier": "Ford Cosworth",
+      "engineSupplier": "Judd",
       "chassisCode": "WILL-88",
       "constructorPoints": 20.0,
       "seasonWins": 0,
@@ -251,13 +251,13 @@
         {
           "driverId": "mansell",
           "fullName": "Nigel Mansell",
-          "carNumber": 19,
+          "carNumber": 5,
           "driverPoints": 12.0
         },
         {
           "driverId": "patrese",
           "fullName": "Riccardo Patrese",
-          "carNumber": 23,
+          "carNumber": 6,
           "driverPoints": 8.0
         }
       ],
@@ -268,7 +268,7 @@
       "championshipPosition": 8,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
-      "engineSupplier": "Tyrrell",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "TYRR-88",
       "constructorPoints": 5.0,
       "seasonWins": 0,
@@ -281,13 +281,13 @@
         {
           "driverId": "palmer",
           "fullName": "Jonathan Palmer",
-          "carNumber": 29,
+          "carNumber": 3,
           "driverPoints": 5.0
         },
         {
           "driverId": "bailey",
           "fullName": "Julian Bailey",
-          "carNumber": 53,
+          "carNumber": 4,
           "driverPoints": 0.0
         }
       ],
@@ -298,7 +298,7 @@
       "championshipPosition": 9,
       "constructorId": "rial",
       "constructorName": "Rial",
-      "engineSupplier": "Rial",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "RIAL-88",
       "constructorPoints": 3.0,
       "seasonWins": 0,
@@ -311,14 +311,8 @@
         {
           "driverId": "cesaris",
           "fullName": "Andrea de Cesaris",
-          "carNumber": 31,
+          "carNumber": 22,
           "driverPoints": 3.0
-        },
-        {
-          "driverId": "rial_reserve_2_1988",
-          "fullName": "Rial Driver #2",
-          "carNumber": 19,
-          "driverPoints": 0.0
         }
       ],
       "meritGiftCar": null,
@@ -328,7 +322,7 @@
       "championshipPosition": 10,
       "constructorId": "minardi",
       "constructorName": "Minardi",
-      "engineSupplier": "Minardi",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "MINA-88",
       "constructorPoints": 1.0,
       "seasonWins": 0,
@@ -341,13 +335,13 @@
         {
           "driverId": "martini",
           "fullName": "Pierluigi Martini",
-          "carNumber": 35,
+          "carNumber": 23,
           "driverPoints": 1.0
         },
         {
           "driverId": "sala",
           "fullName": "Luis Pérez-Sala",
-          "carNumber": 45,
+          "carNumber": 24,
           "driverPoints": 0.0
         }
       ],
@@ -358,7 +352,7 @@
       "championshipPosition": 11,
       "constructorId": "larrousse",
       "constructorName": "Larrousse",
-      "engineSupplier": "Larrousse",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "LARR-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -369,15 +363,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "dalmas",
-          "fullName": "Yannick Dalmas",
-          "carNumber": 37,
+          "driverId": "alliot",
+          "fullName": "Philippe Alliot",
+          "carNumber": 30,
           "driverPoints": 0.0
         },
         {
-          "driverId": "alliot",
-          "fullName": "Philippe Alliot",
-          "carNumber": 49,
+          "driverId": "dalmas",
+          "fullName": "Yannick Dalmas",
+          "carNumber": 29,
           "driverPoints": 0.0
         }
       ],
@@ -388,7 +382,7 @@
       "championshipPosition": 12,
       "constructorId": "dallara",
       "constructorName": "Dallara",
-      "engineSupplier": "Dallara",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "DALL-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -401,13 +395,7 @@
         {
           "driverId": "caffi",
           "fullName": "Alex Caffi",
-          "carNumber": 39,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "dallara_reserve_2_1988",
-          "fullName": "Dallara Driver #2",
-          "carNumber": 25,
+          "carNumber": 36,
           "driverPoints": 0.0
         }
       ],
@@ -418,7 +406,7 @@
       "championshipPosition": 13,
       "constructorId": "ags",
       "constructorName": "AGS",
-      "engineSupplier": "AGS",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "AGS-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -431,13 +419,7 @@
         {
           "driverId": "streiff",
           "fullName": "Philippe Streiff",
-          "carNumber": 43,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "ags_reserve_2_1988",
-          "fullName": "AGS Driver #2",
-          "carNumber": 27,
+          "carNumber": 14,
           "driverPoints": 0.0
         }
       ],
@@ -448,7 +430,7 @@
       "championshipPosition": 14,
       "constructorId": "coloni",
       "constructorName": "Coloni",
-      "engineSupplier": "Coloni",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "COLO-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -461,13 +443,7 @@
         {
           "driverId": "tarquini",
           "fullName": "Gabriele Tarquini",
-          "carNumber": 47,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "coloni_reserve_2_1988",
-          "fullName": "Coloni Driver #2",
-          "carNumber": 29,
+          "carNumber": 31,
           "driverPoints": 0.0
         }
       ],
@@ -478,7 +454,7 @@
       "championshipPosition": 15,
       "constructorId": "ligier",
       "constructorName": "Ligier",
-      "engineSupplier": "Ligier",
+      "engineSupplier": "Judd",
       "chassisCode": "LIGI-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -489,15 +465,15 @@
       "accentLiveryHex": 15679797,
       "drivers": [
         {
-          "driverId": "johansson",
-          "fullName": "Stefan Johansson",
-          "carNumber": 51,
+          "driverId": "arnoux",
+          "fullName": "René Arnoux",
+          "carNumber": 25,
           "driverPoints": 0.0
         },
         {
-          "driverId": "arnoux",
-          "fullName": "René Arnoux",
-          "carNumber": 57,
+          "driverId": "johansson",
+          "fullName": "Stefan Johansson",
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -508,7 +484,7 @@
       "championshipPosition": 16,
       "constructorId": "osella",
       "constructorName": "Osella",
-      "engineSupplier": "Osella",
+      "engineSupplier": "Alfa Romeo",
       "chassisCode": "OSEL-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -521,13 +497,7 @@
         {
           "driverId": "larini",
           "fullName": "Nicola Larini",
-          "carNumber": 55,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "osella_reserve_2_1988",
-          "fullName": "Osella Driver #2",
-          "carNumber": 33,
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],
@@ -538,7 +508,7 @@
       "championshipPosition": 17,
       "constructorId": "eurobrun",
       "constructorName": "Euro Brun",
-      "engineSupplier": "Euro Brun",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "EURO-88",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -551,13 +521,13 @@
         {
           "driverId": "modena",
           "fullName": "Stefano Modena",
-          "carNumber": 59,
+          "carNumber": 33,
           "driverPoints": 0.0
         },
         {
           "driverId": "larrauri",
           "fullName": "Oscar Larrauri",
-          "carNumber": 65,
+          "carNumber": 32,
           "driverPoints": 0.0
         }
       ],
@@ -581,13 +551,13 @@
         {
           "driverId": "schneider",
           "fullName": "Bernd Schneider",
-          "carNumber": 63,
+          "carNumber": 10,
           "driverPoints": 0.0
         },
         {
           "driverId": "ghinzani",
           "fullName": "Piercarlo Ghinzani",
-          "carNumber": 67,
+          "carNumber": 9,
           "driverPoints": 0.0
         }
       ],

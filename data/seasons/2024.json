@@ -1,6 +1,6 @@
 {
   "seasonYear": 2024,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2024.json",
   "totalRounds": 24,
   "totalConstructors": 10,
@@ -35,7 +35,7 @@
     "fullName": "Max Verstappen",
     "constructorId": "red_bull",
     "constructorName": "Red Bull",
-    "permanentNumber": 3,
+    "permanentNumber": 1,
     "points": 437.0
   },
   "worldConstructorsChampion": {
@@ -61,7 +61,7 @@
         {
           "driverId": "norris",
           "fullName": "Lando Norris",
-          "carNumber": 1,
+          "carNumber": 4,
           "driverPoints": 374.0
         },
         {
@@ -131,7 +131,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 1,
           "driverPoints": 437.0
         },
         {
@@ -218,7 +218,7 @@
       "championshipPosition": 6,
       "constructorId": "alpine",
       "constructorName": "Alpine",
-      "engineSupplier": "Renault E-Tech",
+      "engineSupplier": "Renault",
       "chassisCode": "ALPI-24",
       "constructorPoints": 65.0,
       "seasonWins": 0,

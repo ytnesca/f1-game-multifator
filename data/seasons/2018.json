@@ -1,6 +1,6 @@
 {
   "seasonYear": 2018,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2018.json",
   "totalRounds": 21,
   "totalConstructors": 10,
@@ -126,7 +126,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 33,
           "driverPoints": 249.0
         },
         {
@@ -178,7 +178,7 @@
       "championshipPosition": 5,
       "constructorId": "force_india",
       "constructorName": "Force India",
-      "engineSupplier": "Force India",
+      "engineSupplier": "Mercedes",
       "chassisCode": "FORC-18",
       "constructorPoints": 111.0,
       "seasonWins": 0,
@@ -303,7 +303,7 @@
       "championshipPosition": 9,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
-      "engineSupplier": "Honda RBPT",
+      "engineSupplier": "Honda",
       "chassisCode": "TORO-18",
       "constructorPoints": 33.0,
       "seasonWins": 0,

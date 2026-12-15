@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FASE 1 / LOTE 1 — Official Historical Database Generator (1950–2026)
+FASE 1 / LOTE 1 & LOTE 2 — Official Historical Database Generator (1950–2026)
 Cross-platform (Windows & Linux) pipeline with zero hardcoded machine paths.
 
 Cache / Source Resolution Order:
@@ -9,6 +9,11 @@ Cache / Source Resolution Order:
   3. ./build/.cache/jolpica (repository-local cache directory)
   4. Existing repository data/seasons/*.json & data/calendars/*.json (unless --refresh-api)
   5. Live Jolpica-F1 API (https://api.jolpi.ca/ergast/f1/)
+
+Historical Entry / Car Number / Engine Enrichment (F1DB CSV):
+  1. --f1db-dir <PATH> (CLI argument)
+  2. F1SIM_F1DB_DIR (environment variable)
+  3. <cache_dir>/f1db (auto-downloaded from official F1DB release zip if missing)
 
 Generates:
   - data/seasons/1950.json .. data/seasons/2026.json (77 files)
@@ -19,12 +24,18 @@ Generates:
 from __future__ import annotations
 
 import argparse
+import csv
+import html
 import json
 import os
+import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
+import zipfile
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -33,6 +44,7 @@ CALENDARS_OUT_DIR = ROOT_DIR / "data" / "calendars"
 CLIMATES_OUT_PATH = ROOT_DIR / "data" / "climates.json"
 DEFAULT_LOCAL_CACHE_DIR = ROOT_DIR / "build" / ".cache" / "jolpica"
 API_BASE = "https://api.jolpi.ca/ergast/f1"
+F1DB_CSV_ZIP_URL = "https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-csv.zip"
 
 INDY500_ONLY_CONSTRUCTORS = {
     "kurtis_kraft", "deidt", "watson", "epperly", "kuzma", "lesovsky", "phillips",
@@ -429,8 +441,584 @@ def infer_engine_supplier(constructor_id: str, constructor_name: str, year: int)
     if cid in ("rb", "racing_bulls", "alphatauri", "toro_rosso"):
         return "Honda RBPT" if year >= 2018 else "Ferrari / Renault"
     if "-" in constructor_name:
-        return constructor_name.split("-", 1)[1].strip()
-    return constructor_name
+        return html.unescape(constructor_name.split("-", 1)[1].strip())
+    return html.unescape(constructor_name)
+
+
+# Official FIA 2026 Formula One World Championship 24-Round Calendar
+# (Restores Bahrain R4 & Saudi Arabia R5 and removes Jolpica R16 "Bahrain Grand Prix in Malaysia" at Sepang)
+OFFICIAL_FIA_2026_CALENDAR: list[dict] = [
+    {"round": 1, "officialRaceName": "Australian Grand Prix", "circuitId": "albert_park", "circuitName": "Albert Park Grand Prix Circuit", "locality": "Melbourne", "country": "Australia", "dateIso": "2026-03-08"},
+    {"round": 2, "officialRaceName": "Chinese Grand Prix", "circuitId": "shanghai", "circuitName": "Shanghai International Circuit", "locality": "Shanghai", "country": "China", "dateIso": "2026-03-15"},
+    {"round": 3, "officialRaceName": "Japanese Grand Prix", "circuitId": "suzuka", "circuitName": "Suzuka Circuit", "locality": "Suzuka", "country": "Japan", "dateIso": "2026-03-29"},
+    {"round": 4, "officialRaceName": "Bahrain Grand Prix", "circuitId": "bahrain", "circuitName": "Bahrain International Circuit", "locality": "Sakhir", "country": "Bahrain", "dateIso": "2026-04-12"},
+    {"round": 5, "officialRaceName": "Saudi Arabian Grand Prix", "circuitId": "jeddah", "circuitName": "Jeddah Corniche Circuit", "locality": "Jeddah", "country": "Saudi Arabia", "dateIso": "2026-04-19"},
+    {"round": 6, "officialRaceName": "Miami Grand Prix", "circuitId": "miami", "circuitName": "Miami International Autodrome", "locality": "Miami", "country": "USA", "dateIso": "2026-05-03"},
+    {"round": 7, "officialRaceName": "Canadian Grand Prix", "circuitId": "villeneuve", "circuitName": "Circuit Gilles Villeneuve", "locality": "Montreal", "country": "Canada", "dateIso": "2026-05-24"},
+    {"round": 8, "officialRaceName": "Monaco Grand Prix", "circuitId": "monaco", "circuitName": "Circuit de Monaco", "locality": "Monte Carlo", "country": "Monaco", "dateIso": "2026-06-07"},
+    {"round": 9, "officialRaceName": "Barcelona-Catalunya Grand Prix", "circuitId": "catalunya", "circuitName": "Circuit de Barcelona-Catalunya", "locality": "Barcelona", "country": "Spain", "dateIso": "2026-06-14"},
+    {"round": 10, "officialRaceName": "Austrian Grand Prix", "circuitId": "red_bull_ring", "circuitName": "Red Bull Ring", "locality": "Spielberg", "country": "Austria", "dateIso": "2026-06-28"},
+    {"round": 11, "officialRaceName": "British Grand Prix", "circuitId": "silverstone", "circuitName": "Silverstone Circuit", "locality": "Silverstone", "country": "UK", "dateIso": "2026-07-05"},
+    {"round": 12, "officialRaceName": "Belgian Grand Prix", "circuitId": "spa", "circuitName": "Circuit de Spa-Francorchamps", "locality": "Spa", "country": "Belgium", "dateIso": "2026-07-19"},
+    {"round": 13, "officialRaceName": "Hungarian Grand Prix", "circuitId": "hungaroring", "circuitName": "Hungaroring", "locality": "Budapest", "country": "Hungary", "dateIso": "2026-07-26"},
+    {"round": 14, "officialRaceName": "Dutch Grand Prix", "circuitId": "zandvoort", "circuitName": "Circuit Park Zandvoort", "locality": "Zandvoort", "country": "Netherlands", "dateIso": "2026-08-23"},
+    {"round": 15, "officialRaceName": "Italian Grand Prix", "circuitId": "monza", "circuitName": "Autodromo Nazionale di Monza", "locality": "Monza", "country": "Italy", "dateIso": "2026-09-06"},
+    {"round": 16, "officialRaceName": "Spanish Grand Prix", "circuitId": "madring", "circuitName": "Madring", "locality": "Madrid", "country": "Spain", "dateIso": "2026-09-13"},
+    {"round": 17, "officialRaceName": "Azerbaijan Grand Prix", "circuitId": "baku", "circuitName": "Baku City Circuit", "locality": "Baku", "country": "Azerbaijan", "dateIso": "2026-09-26"},
+    {"round": 18, "officialRaceName": "Singapore Grand Prix", "circuitId": "marina_bay", "circuitName": "Marina Bay Street Circuit", "locality": "Marina Bay", "country": "Singapore", "dateIso": "2026-10-11"},
+    {"round": 19, "officialRaceName": "United States Grand Prix", "circuitId": "americas", "circuitName": "Circuit of the Americas", "locality": "Austin", "country": "USA", "dateIso": "2026-10-25"},
+    {"round": 20, "officialRaceName": "Mexico City Grand Prix", "circuitId": "rodriguez", "circuitName": "Autódromo Hermanos Rodríguez", "locality": "Mexico City", "country": "Mexico", "dateIso": "2026-11-01"},
+    {"round": 21, "officialRaceName": "São Paulo Grand Prix", "circuitId": "interlagos", "circuitName": "Autódromo José Carlos Pace", "locality": "São Paulo", "country": "Brazil", "dateIso": "2026-11-08"},
+    {"round": 22, "officialRaceName": "Las Vegas Grand Prix", "circuitId": "vegas", "circuitName": "Las Vegas Strip Street Circuit", "locality": "Las Vegas", "country": "USA", "dateIso": "2026-11-21"},
+    {"round": 23, "officialRaceName": "Qatar Grand Prix", "circuitId": "losail", "circuitName": "Lusail International Circuit", "locality": "Lusail", "country": "Qatar", "dateIso": "2026-11-29"},
+    {"round": 24, "officialRaceName": "Abu Dhabi Grand Prix", "circuitId": "yas_marina", "circuitName": "Yas Marina Circuit", "locality": "Abu Dhabi", "country": "UAE", "dateIso": "2026-12-06"},
+]
+
+HYPHEN_KEEP_CONSTRUCTORS = {"arzani-volpini", "behra-porsche", "tec-mec"}
+
+CONSTRUCTOR_F1DB_ALIASES: dict[str, str] = {
+    "alfa": "alfa-romeo",
+    "lago": "talbot-lago",
+    "simca": "simca-gordini",
+    "team_lotus": "lotus",
+    "tomaso": "de-tomaso",
+    "derrington": "derrington-francis",
+    "leyton": "leyton-house",
+    "lambo": "modena",
+    "moda": "andrea-moda",
+    "mf1": "midland",
+    "spyker_mf1": "midland",
+    "racing_bulls": "racing-bulls",
+    "red_bull": "red-bull",
+    "aston_martin": "aston-martin",
+    "force_india": "force-india",
+    "racing_point": "racing-point",
+    "bmw_sauber": "bmw-sauber",
+    "toro_rosso": "toro-rosso",
+    "super_aguri": "super-aguri",
+    "lotus_f1": "lotus-f1",
+    "lotus_racing": "lotus-racing",
+    "iso_marlboro": "iso-marlboro",
+    "frazer_nash": "frazer-nash",
+}
+
+ENGINE_HINT_ALIASES: dict[str, str] = {
+    "pw": "pratt-whitney",
+    "seren": "serenissima",
+    "alfa_romeo": "alfa-romeo",
+    "castellotti": "castellotti",
+    "brm": "brm",
+    "climax": "climax",
+    "ford": "ford",
+    "maserati": "maserati",
+    "repco": "repco",
+    "weslake": "weslake",
+    "matra": "matra",
+    "borgward": "borgward",
+    "osca": "osca",
+    "ferrari": "ferrari",
+    "ats": "ats",
+    "bmw": "bmw",
+    "offenhauser": "offenhauser",
+    "jaguar": "jaguar",
+    "honda": "honda",
+}
+
+# Jolpica duplicate/phantom 0-driver artifacts that never started separately in FIA/F1DB
+PHANTOM_CONSTRUCTORS_TO_DROP: set[tuple[int, str]] = {
+    (1962, "cooper"),        # duplicate of cooper-climax & cooper-alfa_romeo
+    (1963, "team_lotus"),    # duplicate of lotus-climax / lotus-brm / lotus-ford / lotus-maserati
+    (1967, "mclaren-ford"),  # McLaren only ran BRM in 1967 (mclaren-brm already present)
+    (1968, "mclaren"),       # duplicate of mclaren-ford & mclaren-brm
+    (1969, "brm-ford"),      # BRM only ran BRM V12 in 1969 (brm already present)
+}
+
+# Mid-season rebrands / chassis-entrant splits representing the exact same 2-car FIA entry
+DUPLICATE_CONSTRUCTORS_TO_MERGE: dict[tuple[int, str], str] = {
+    (1991, "lola"): "larrousse",   # Larrousse ran Lola LC91 chassis (combined 2.0 pts, Suzuki & Bernard)
+    (2006, "spyker_mf1"): "mf1",   # Midland F1 renamed Spyker MF1 for final 3 GPs (Monteiro & Albers)
+}
+
+
+def _normalize_person_name(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    cleaned = re.sub(r"[^a-z0-9]+", " ", stripped.lower()).strip()
+    cleaned = re.sub(r"\bjr\b", "", cleaned).strip()
+    return re.sub(r"\s+", " ", cleaned)
+
+
+def map_constructor_to_f1db(year: int, cid: str) -> tuple[str, str | None]:
+    base_cid = cid
+    eng_hint: str | None = None
+    if "-" in cid and cid not in HYPHEN_KEEP_CONSTRUCTORS:
+        base_cid, eng_hint = cid.split("-", 1)
+    if base_cid == "alfa" and year in (1963, 1965):
+        fcid = "alfa-special"
+    elif base_cid == "williams" and year <= 1975:
+        fcid = "frank-williams-racing-cars"
+    elif base_cid in ("williams", "wolf") and year == 1976:
+        fcid = "wolf-williams"
+    elif base_cid == "ats" and year >= 1978:
+        fcid = "ats-wheels"
+    elif base_cid == "larrousse" and year <= 1991:
+        fcid = "lola"
+    elif base_cid == "larrousse" and year == 1992:
+        fcid = "venturi"
+    elif base_cid == "manor" and year == 2015:
+        fcid = "marussia"
+    elif base_cid == "sauber" and year in (2024, 2025):
+        fcid = "kick-sauber"
+    elif base_cid == "racing_bulls" and year == 2024:
+        fcid = "rb"
+    else:
+        fcid = CONSTRUCTOR_F1DB_ALIASES.get(base_cid, base_cid.replace("_", "-"))
+    feng = ENGINE_HINT_ALIASES.get(eng_hint, eng_hint.replace("_", "-")) if eng_hint else None
+    return fcid, feng
+
+
+def resolve_f1db_dir(cli_f1db_dir: str | None, cache_dir: Path) -> Path | None:
+    candidates: list[Path] = []
+    if cli_f1db_dir and cli_f1db_dir.strip():
+        candidates.append(Path(cli_f1db_dir).expanduser().resolve())
+    env_f1db = os.environ.get("F1SIM_F1DB_DIR", "").strip()
+    if env_f1db:
+        candidates.append(Path(env_f1db).expanduser().resolve())
+    local_default = cache_dir / "f1db"
+    candidates.append(local_default)
+
+    for cand in candidates:
+        if (cand / "f1db-races-race-results.csv").is_file():
+            return cand
+
+    # Download & extract official F1DB CSV release into <cache_dir>/f1db if not present
+    try:
+        local_default.mkdir(parents=True, exist_ok=True)
+        zip_path = local_default / "f1db-csv.zip"
+        print(f"Downloading F1DB historical CSV archive into {local_default}...")
+        req = urllib.request.Request(F1DB_CSV_ZIP_URL, headers={"User-Agent": "F1Sim1950To2026-HistoricalPipeline/2.1"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            zip_path.write_bytes(resp.read())
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(local_default)
+        if (local_default / "f1db-races-race-results.csv").is_file():
+            return local_default
+    except Exception as exc:
+        print(f"Warning: F1DB CSV archive unavailable ({exc}); keeping existing local entries.", file=sys.stderr)
+    return None
+
+
+class F1DbHistoricalIndex:
+    """In-memory index of F1DB historical race entries (1950–2026) for exact annual car numbers, engines, drivers, and wins."""
+
+    def __init__(self, f1db_dir: Path) -> None:
+        self.driver_name: dict[str, str] = {}
+        self.driver_norm_keys: dict[str, set[str]] = defaultdict(set)
+        self.eng_name: dict[str, str] = {}
+        self.final_driver_pts: dict[tuple[int, str], float] = {}
+        self.wins_yc: dict[tuple[int, str], set[str]] = defaultdict(set)
+        self.wins_yce: dict[tuple[int, str, str], set[str]] = defaultdict(set)
+        self.yc_engs: dict[tuple[int, str], Counter] = defaultdict(Counter)
+        self.yc_drvs: dict[tuple[int, str], dict[str, dict]] = defaultdict(dict)
+        self.yce_drvs: dict[tuple[int, str, str], dict[str, dict]] = defaultdict(dict)
+        self.yd_nums: dict[tuple[int, str], Counter] = defaultdict(Counter)
+        self._load(f1db_dir)
+
+    def _load(self, f1db_dir: Path) -> None:
+        with (f1db_dir / "f1db-drivers.csv").open("r", encoding="utf-8", newline="") as fp:
+            for r in csv.DictReader(fp):
+                did = r["id"]
+                name = r["name"]
+                self.driver_name[did] = name
+                for variant in (
+                    name,
+                    f"{r.get('firstName', '')} {r.get('lastName', '')}".strip(),
+                    r.get("fullName", ""),
+                ):
+                    nk = _normalize_person_name(variant)
+                    if nk:
+                        self.driver_norm_keys[nk].add(did)
+
+        with (f1db_dir / "f1db-engine-manufacturers.csv").open("r", encoding="utf-8", newline="") as fp:
+            for r in csv.DictReader(fp):
+                self.eng_name[r["id"]] = r["name"]
+
+        # Exact official season Championship points (including Sprint points)
+        max_round_seen: dict[tuple[int, str], int] = {}
+        standings_path = f1db_dir / "f1db-races-driver-standings.csv"
+        if standings_path.is_file():
+            with standings_path.open("r", encoding="utf-8", newline="") as fp:
+                for r in csv.DictReader(fp):
+                    y = int(r["year"])
+                    did = r["driverId"]
+                    rnd = int(r["round"])
+                    pts = float(r["points"] or 0.0)
+                    key = (y, did)
+                    if rnd >= max_round_seen.get(key, -1):
+                        max_round_seen[key] = rnd
+                        self.final_driver_pts[key] = pts
+
+        def _ensure_stat(bucket: dict[str, dict], did: str) -> dict:
+            st = bucket.get(did)
+            if st is None:
+                st = {"starts": 0, "qual": 0, "race_pts": 0.0, "nums": Counter(), "first_round": 999}
+                bucket[did] = st
+            return st
+
+        with (f1db_dir / "f1db-races-race-results.csv").open("r", encoding="utf-8", newline="") as fp:
+            for r in csv.DictReader(fp):
+                y = int(r["year"])
+                fcid = r["constructorId"]
+                feng = r["engineManufacturerId"]
+                did = r["driverId"]
+                rnd = int(r["round"])
+                pts = float(r["points"] or 0.0)
+                dnum_raw = r["driverNumber"].strip()
+                dnum = int(dnum_raw) if dnum_raw.isdigit() else None
+
+                self.yc_engs[(y, fcid)][feng] += 1
+                if r["positionNumber"] == "1":
+                    self.wins_yc[(y, fcid)].add(r["raceId"])
+                    self.wins_yce[(y, fcid, feng)].add(r["raceId"])
+
+                for b in (self.yc_drvs[(y, fcid)], self.yce_drvs[(y, fcid, feng)]):
+                    st = _ensure_stat(b, did)
+                    st["starts"] += 1
+                    st["race_pts"] += pts
+                    if rnd < st["first_round"]:
+                        st["first_round"] = rnd
+                    if dnum is not None:
+                        st["nums"][dnum] += 2  # prefer race number over qualifying-only number
+                if dnum is not None:
+                    self.yd_nums[(y, did)][dnum] += 2
+
+        qual_path = f1db_dir / "f1db-races-qualifying-results.csv"
+        if qual_path.is_file():
+            with qual_path.open("r", encoding="utf-8", newline="") as fp:
+                for r in csv.DictReader(fp):
+                    y = int(r["year"])
+                    fcid = r["constructorId"]
+                    feng = r["engineManufacturerId"]
+                    did = r["driverId"]
+                    rnd = int(r["round"])
+                    dnum_raw = r["driverNumber"].strip()
+                    dnum = int(dnum_raw) if dnum_raw.isdigit() else None
+
+                    if not self.yc_engs[(y, fcid)]:
+                        self.yc_engs[(y, fcid)][feng] += 1
+                    for b in (self.yc_drvs[(y, fcid)], self.yce_drvs[(y, fcid, feng)]):
+                        st = _ensure_stat(b, did)
+                        st["qual"] += 1
+                        if rnd < st["first_round"]:
+                            st["first_round"] = rnd
+                        if dnum is not None:
+                            st["nums"][dnum] += 1
+                    if dnum is not None:
+                        self.yd_nums[(y, did)][dnum] += 1
+
+        ed_path = f1db_dir / "f1db-seasons-entrants-drivers.csv"
+        if ed_path.is_file():
+            with ed_path.open("r", encoding="utf-8", newline="") as fp:
+                for r in csv.DictReader(fp):
+                    if r.get("testDriver") == "true":
+                        continue
+                    y = int(r["year"])
+                    fcid = r["constructorId"]
+                    feng = r["engineManufacturerId"]
+                    did = r["driverId"]
+                    if not self.yc_engs[(y, fcid)]:
+                        self.yc_engs[(y, fcid)][feng] += 1
+                    for b in (self.yc_drvs[(y, fcid)], self.yce_drvs[(y, fcid, feng)]):
+                        _ensure_stat(b, did)
+
+    def format_engine_name(self, year: int, cid: str, cname: str, fcid: str, feng_hint: str | None) -> str:
+        cname_clean = html.unescape(cname)
+        if year == 2026:
+            return infer_engine_supplier(cid, cname_clean, 2026)
+        if (year, cid) in ((1952, "bmw"), (1953, "bmw")):
+            return "BMW"
+        if (year, cid) == (1961, "mbm"):
+            return "Porsche"
+        if (year, cid) == (1965, "re"):
+            return "Alfa Romeo"
+
+        eid = feng_hint
+        if not eid:
+            eng_counter = self.yc_engs.get((year, fcid))
+            if eng_counter:
+                eid = eng_counter.most_common(1)[0][0]
+        if not eid:
+            return infer_engine_supplier(cid, cname_clean, year)
+
+        # Normalize customer rebadges and official F1 historical engine manufacturer names
+        if eid == "petronas":
+            return "Ferrari"
+        if eid == "acer":
+            return "Ferrari"
+        if eid == "arrows":
+            return "Hart"
+        if eid == "osella":
+            return "Alfa Romeo"
+        if eid == "sauber":
+            return "Ilmor"
+        if eid == "toro-rosso":
+            return "Renault"
+        if eid == "bwt-mercedes":
+            return "Mercedes"
+        if eid == "tag-heuer":
+            return "Renault"
+        if eid == "playlife":
+            return "Renault"
+        if eid == "fondmetal":
+            return "Cosworth"
+        if eid == "european":
+            return "Cosworth"
+        if eid == "de-tomaso" and cid == "tomaso":
+            return "OSCA"
+        if eid == "simca-gordini":
+            return "Gordini"
+        if eid == "honda-rbpt":
+            return "Honda RBPT"
+        if eid == "rbpt":
+            return "RBPT"
+        if eid == "cosworth":
+            return "Cosworth"
+        if eid == "ford":
+            return "Ford Cosworth" if 1967 <= year <= 2004 else "Ford"
+        if eid == "tag-porsche":
+            return "TAG Porsche"
+        if eid == "mugen-honda":
+            return "Mugen-Honda"
+        if eid == "pratt-whitney":
+            return "Pratt & Whitney"
+        if eid == "serenissima":
+            return "Serenissima"
+
+        return html.unescape(self.eng_name.get(eid, eid.replace("-", " ").title()))
+
+    def match_f1db_driver_id(self, year: int, jolpica_id: str, full_name: str, candidate_dids: set[str] | None = None) -> str | None:
+        nk = _normalize_person_name(full_name)
+        # Direct slug match
+        slug = jolpica_id.replace("_", "-").lower()
+        if slug in self.driver_name and (candidate_dids is None or slug in candidate_dids):
+            return slug
+        # Exact normalized name match
+        matches = self.driver_norm_keys.get(nk, set())
+        if candidate_dids:
+            in_cand = matches & candidate_dids
+            if len(in_cand) == 1:
+                return next(iter(in_cand))
+            if in_cand:
+                return sorted(in_cand)[0]
+        if len(matches) == 1:
+            return next(iter(matches))
+        # Match among drivers who raced in `year`
+        year_cands = candidate_dids if candidate_dids is not None else {
+            did for (yr, did) in self.yd_nums.keys() if yr == year
+        }
+        for did in year_cands:
+            if _normalize_person_name(self.driver_name.get(did, "")) == nk:
+                return did
+        # Surname + first-initial fallback within year candidates
+        parts = nk.split()
+        if len(parts) >= 2:
+            surname = parts[-1]
+            first_ch = parts[0][0]
+            surname_hits = [
+                did for did in year_cands
+                if _normalize_person_name(self.driver_name.get(did, "")).endswith(" " + surname)
+                and _normalize_person_name(self.driver_name.get(did, "")).startswith(first_ch)
+            ]
+            if len(surname_hits) == 1:
+                return surname_hits[0]
+            surname_only = [
+                did for did in year_cands
+                if _normalize_person_name(self.driver_name.get(did, "")).endswith(" " + surname)
+            ]
+            if len(surname_only) == 1:
+                return surname_only[0]
+        return None
+
+    def get_constructor_wins(self, year: int, fcid: str, feng_hint: str | None) -> int:
+        if feng_hint and (year, fcid, feng_hint) in self.wins_yce:
+            return len(self.wins_yce[(year, fcid, feng_hint)])
+        return len(self.wins_yc.get((year, fcid), set()))
+
+    def reconcile_season(self, year: int, raw: dict) -> None:
+        constructors = list(raw.get("constructors", []))
+
+        # 1. Merge mid-season duplicate rebrands & drop phantom 0-driver Jolpica duplicates
+        merged_pts: dict[str, float] = {}
+        merged_wins: dict[str, int] = {}
+        filtered: list[dict] = []
+        for c in constructors:
+            cid = c["constructorId"]
+            if (year, cid) in PHANTOM_CONSTRUCTORS_TO_DROP:
+                continue
+            target = DUPLICATE_CONSTRUCTORS_TO_MERGE.get((year, cid))
+            if target:
+                merged_pts[target] = merged_pts.get(target, 0.0) + float(c.get("constructorPoints", 0.0))
+                merged_wins[target] = merged_wins.get(target, 0) + int(c.get("seasonWins", 0))
+                continue
+            filtered.append(c)
+
+        for c in filtered:
+            cid = c["constructorId"]
+            if cid in merged_pts:
+                c["constructorPoints"] = round(float(c.get("constructorPoints", 0.0)) + merged_pts[cid], 2)
+                c["seasonWins"] = int(c.get("seasonWins", 0)) + merged_wins[cid]
+
+        # Re-index championship positions cleanly after removing duplicate artifacts
+        for idx, c in enumerate(filtered, start=1):
+            c["championshipPosition"] = idx
+
+        # Build lookup of existing Jolpica driverId & fullName by normalized name in this season
+        existing_jolpica_by_norm: dict[str, tuple[str, str, float]] = {}
+        for c in filtered:
+            for dr in c.get("drivers", []):
+                if "_reserve_" in dr.get("driverId", "") or "Driver #" in dr.get("fullName", ""):
+                    continue
+                nk = _normalize_person_name(dr.get("fullName", ""))
+                if nk and nk not in existing_jolpica_by_norm:
+                    existing_jolpica_by_norm[nk] = (
+                        dr["driverId"],
+                        html.unescape(dr["fullName"]),
+                        float(dr.get("driverPoints", 0.0)),
+                    )
+
+        used_numbers: set[int] = set()
+        used_driver_ids_in_season: set[str] = set()
+        champion_f1db_id = self.match_f1db_driver_id(
+            year,
+            raw.get("worldDriversChampion", {}).get("driverId", ""),
+            raw.get("worldDriversChampion", {}).get("fullName", ""),
+        )
+        champion_assigned_num: int | None = None
+
+        def allocate_car_number(f1db_did: str | None, team_nums: Counter | None, is_champion: bool = False) -> int:
+            ordered_candidates: list[int] = []
+            if team_nums:
+                for num, _ in sorted(team_nums.items(), key=lambda kv: (-kv[1], kv[0])):
+                    if num not in ordered_candidates:
+                        ordered_candidates.append(num)
+            if f1db_did and (year, f1db_did) in self.yd_nums:
+                for num, _ in sorted(self.yd_nums[(year, f1db_did)].items(), key=lambda kv: (-kv[1], kv[0])):
+                    if num not in ordered_candidates:
+                        ordered_candidates.append(num)
+            for num in ordered_candidates:
+                if num >= 0 and num not in used_numbers:
+                    used_numbers.add(num)
+                    return num
+            # Fallback strictly unused number (never steal #1 for a non-champion)
+            fallback = 2
+            while fallback in used_numbers:
+                fallback += 1
+            used_numbers.add(fallback)
+            return fallback
+
+        for c in filtered:
+            cid = c["constructorId"]
+            c["constructorName"] = html.unescape(c["constructorName"])
+            fcid, feng_hint = map_constructor_to_f1db(year, cid)
+
+            # Fix engineSupplier from F1DB (zero non-factory teams repeating own name)
+            c["engineSupplier"] = self.format_engine_name(year, cid, c["constructorName"], fcid, feng_hint)
+
+            # Fix 1950-1957 constructor seasonWins directly from F1DB distinct race wins
+            if year <= 1957:
+                c["seasonWins"] = self.get_constructor_wins(year, fcid, feng_hint)
+
+            # Select real drivers from F1DB for this (year, constructor[, engine])
+            stats_map = self.yce_drvs.get((year, fcid, feng_hint)) if feng_hint else None
+            if not stats_map:
+                stats_map = self.yc_drvs.get((year, fcid))
+
+            # Separate real existing drivers (excluding placeholders)
+            existing_real = [
+                dr for dr in c.get("drivers", [])
+                if "_reserve_" not in dr.get("driverId", "") and "Driver #" not in dr.get("fullName", "")
+            ]
+
+            new_drivers: list[dict] = []
+            if stats_map:
+                # Rank drivers who genuinely raced for this constructor in `year`:
+                # Prioritize primary full-season drivers (race starts & points with this team),
+                # preferring drivers not yet assigned to a higher-ranked constructor in this year.
+                def _drv_sort_key(item: tuple[str, dict]) -> tuple:
+                    did, st = item
+                    already_used = 1 if did in used_driver_ids_in_season else 0
+                    # Primary full-season criteria: race starts & points scored for THIS team
+                    return (
+                        already_used,
+                        -st["race_pts"],
+                        -st["starts"],
+                        -st["qual"],
+                        st["first_round"],
+                        did,
+                    )
+
+                ranked = sorted(stats_map.items(), key=_drv_sort_key)
+                # Prefer up to 2 unused drivers; if only 1 unused exists, keep 1 (only reuse if team has 0 unused drivers)
+                unused_ranked = [item for item in ranked if item[0] not in used_driver_ids_in_season]
+                if unused_ranked:
+                    chosen = unused_ranked[:2]
+                else:
+                    chosen = ranked[:1]
+
+                for did, st in chosen:
+                    used_driver_ids_in_season.add(did)
+                    f1db_full = self.driver_name.get(did, did.replace("-", " ").title())
+                    nk = _normalize_person_name(f1db_full)
+                    if nk in existing_jolpica_by_norm:
+                        out_did, out_name, existing_pts = existing_jolpica_by_norm[nk]
+                    else:
+                        out_did = did.replace("-", "_")
+                        out_name = f1db_full
+                        existing_pts = st["race_pts"]
+
+                    # Official championship points from F1DB driver standings (includes Sprint points)
+                    pts = self.final_driver_pts.get((year, did), max(existing_pts, st["race_pts"]))
+                    car_num = allocate_car_number(did, st["nums"], is_champion=(did == champion_f1db_id))
+                    if did == champion_f1db_id and champion_assigned_num is None:
+                        champion_assigned_num = car_num
+
+                    new_drivers.append({
+                        "driverId": out_did,
+                        "fullName": out_name,
+                        "carNumber": car_num,
+                        "driverPoints": round(float(pts), 2),
+                    })
+            else:
+                # Edge cases not in F1DB constructor table (1952/1953 bmw, 1961 mbm, 1965 re):
+                # Keep ONLY real existing drivers (1 or 2), resolving their real annual race numbers via F1DB driver index!
+                for dr in existing_real[:2]:
+                    f1db_did = self.match_f1db_driver_id(year, dr["driverId"], dr["fullName"])
+                    car_num = allocate_car_number(f1db_did, None)
+                    new_drivers.append({
+                        "driverId": dr["driverId"],
+                        "fullName": html.unescape(dr["fullName"]),
+                        "carNumber": car_num,
+                        "driverPoints": round(float(dr.get("driverPoints", 0.0)), 2),
+                    })
+
+            c["drivers"] = new_drivers
+
+        raw["constructors"] = filtered
+        raw["totalConstructors"] = len(filtered)
+
+        # Synchronize worldDriversChampion.permanentNumber to champion's real car number in THIS season
+        wdc = raw.get("worldDriversChampion")
+        if isinstance(wdc, dict):
+            if champion_assigned_num is not None:
+                wdc["permanentNumber"] = champion_assigned_num
+            elif champion_f1db_id and (year, champion_f1db_id) in self.yd_nums:
+                wdc["permanentNumber"] = self.yd_nums[(year, champion_f1db_id)].most_common(1)[0][0]
+
+        # Synchronize worldConstructorsChampion points/name with P1 constructor
+        if filtered and isinstance(raw.get("worldConstructorsChampion"), dict):
+            raw["worldConstructorsChampion"]["constructorId"] = filtered[0]["constructorId"]
+            raw["worldConstructorsChampion"]["constructorName"] = filtered[0]["constructorName"]
+            raw["worldConstructorsChampion"]["points"] = filtered[0]["constructorPoints"]
 
 
 def compute_base_annual_regulation_spec(year: int) -> dict:
@@ -652,13 +1240,6 @@ def fetch_season_from_jolpica_api(year: int, races_raw: list[dict]) -> dict:
         rookie_wt = round((1.045 - perf_idx) ** 2.25 * 100.0, 4)
         pri, sec, acc = TEAM_COLORS.get(cid, (0x2A4B7C, 0xF0F2F5, 0xD97706))
         drvs = list(team_drivers.get(cid, []))
-        while len(drvs) < 2:
-            drvs.append({
-                "driverId": f"{cid}_reserve_{len(drvs)+1}_{year}",
-                "fullName": f"{cname} Driver #{len(drvs)+1}",
-                "carNumber": pos_idx * 2 + len(drvs),
-                "driverPoints": 0.0,
-            })
         gift_spec = None
         if cid in TEAM_GIFT_CARS and year >= TEAM_GIFT_CARS[cid][0]:
             gy, gid, gname = TEAM_GIFT_CARS[cid]
@@ -666,7 +1247,7 @@ def fetch_season_from_jolpica_api(year: int, races_raw: list[dict]) -> dict:
         constructors_out.append({
             "championshipPosition": pos_idx,
             "constructorId": cid,
-            "constructorName": cname,
+            "constructorName": html.unescape(cname),
             "engineSupplier": infer_engine_supplier(cid, cname, year),
             "chassisCode": f"{cname.split()[0].upper()[:4]}-{str(year)[2:]}",
             "constructorPoints": pts,
@@ -702,6 +1283,7 @@ def fetch_season_from_jolpica_api(year: int, races_raw: list[dict]) -> dict:
             "country": loc.get("country", ""),
             "dateIso": r.get("date", f"{year}-06-01"),
             "mapped3DTrackProfileId": map_3d_track_profile(c_id),
+            "target3DTrackAssetId": c_id,
         })
 
     return {
@@ -909,6 +1491,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Optional Jolpica cache directory (fallback: F1SIM_JOLPICA_CACHE_DIR -> ./build/.cache/jolpica -> Jolpica-F1 API).",
     )
     parser.add_argument(
+        "--f1db-dir",
+        default=None,
+        help="Optional F1DB CSV directory (fallback: F1SIM_F1DB_DIR -> <cache-dir>/f1db -> auto-download F1DB release zip).",
+    )
+    parser.add_argument(
         "--refresh-api",
         action="store_true",
         help="Force fresh HTTP fetch from Jolpica-F1 API ignoring local cached JSON files.",
@@ -919,6 +1506,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     cache_dir = resolve_cache_dir(args.cache_dir)
+    f1db_dir = resolve_f1db_dir(args.f1db_dir, cache_dir)
+    f1db_index = F1DbHistoricalIndex(f1db_dir) if f1db_dir is not None else None
 
     SEASONS_OUT_DIR.mkdir(parents=True, exist_ok=True)
     CALENDARS_OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -929,6 +1518,9 @@ def main(argv: list[str] | None = None) -> None:
 
     for year in range(1950, 2027):
         raw = load_raw_season_with_fallback(year, cache_dir, args.refresh_api, bulk_races_holder)
+
+        if f1db_index is not None:
+            f1db_index.reconcile_season(year, raw)
 
         constructors = raw["constructors"]
         leader_pts = max((float(c["constructorPoints"]) for c in constructors), default=1.0) or 1.0
@@ -945,8 +1537,20 @@ def main(argv: list[str] | None = None) -> None:
             c_copy["rookieOfferProbabilityWeight"] = rookie_wt
             enriched_constructors.append(c_copy)
 
+        if year == 2026:
+            source_calendar = [
+                {
+                    **entry,
+                    "gpId": f"2026_r{entry['round']:02d}_{entry['circuitId']}",
+                    "mapped3DTrackProfileId": map_3d_track_profile(entry["circuitId"]),
+                }
+                for entry in OFFICIAL_FIA_2026_CALENDAR
+            ]
+        else:
+            source_calendar = raw["calendar"]
+
         cal_rounds = []
-        for r in raw["calendar"]:
+        for r in source_calendar:
             cid = r["circuitId"]
             date_iso = r["dateIso"]
             month = int(date_iso.split("-")[1]) if "-" in date_iso else 6
@@ -987,11 +1591,16 @@ def main(argv: list[str] | None = None) -> None:
                 "drizzleProbability01": round(month_rain * clim["drizzle_share_when_wet_01"], 4),
                 "heavyRainProbability01": round(month_rain * clim["heavy_rain_share_when_wet_01"], 4),
                 "mapped3DTrackProfileId": r.get("mapped3DTrackProfileId") or map_3d_track_profile(cid),
+                "target3DTrackAssetId": cid,
             })
 
         calendar_doc = {
             "seasonYear": year,
-            "dataSource": "Jolpica-F1 Historical World Championship Database",
+            "dataSource": (
+                "Official FIA 2026 Formula One World Championship Calendar (24 Rounds)"
+                if year == 2026
+                else "Jolpica-F1 & F1DB Historical World Championship Database"
+            ),
             "totalRounds": len(cal_rounds),
             "rounds": cal_rounds,
         }
@@ -1000,7 +1609,7 @@ def main(argv: list[str] | None = None) -> None:
 
         season_doc = {
             "seasonYear": year,
-            "dataSource": "Jolpica-F1 Historical World Championship Database",
+            "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
             "calendarRef": f"data/calendars/{year}.json",
             "totalRounds": len(cal_rounds),
             "totalConstructors": len(enriched_constructors),
@@ -1036,7 +1645,7 @@ def main(argv: list[str] | None = None) -> None:
         json.dump(climates_doc, fp, indent=2, ensure_ascii=False)
 
     print(
-        f"HISTORICAL DB READY (cache={cache_dir}): 77 seasons in {SEASONS_OUT_DIR}, "
+        f"HISTORICAL DB READY (cache={cache_dir}, f1db={f1db_dir}): 77 seasons in {SEASONS_OUT_DIR}, "
         f"77 calendars in {CALENDARS_OUT_DIR}, "
         f"{len(seen_circuits)} historical circuits (+aliases) in {CLIMATES_OUT_PATH}."
     )

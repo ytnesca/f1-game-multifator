@@ -1,9 +1,9 @@
 {
   "seasonYear": 1967,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1967.json",
   "totalRounds": 11,
-  "totalConstructors": 20,
+  "totalConstructors": 19,
   "annualRegulationSpec": {
     "baseEraIndex": 1,
     "baseEraId": "era_02_1958_1967",
@@ -35,7 +35,7 @@
     "fullName": "Denny Hulme",
     "constructorId": "brabham-repco",
     "constructorName": "Brabham-Repco",
-    "permanentNumber": 3,
+    "permanentNumber": 2,
     "points": 51.0
   },
   "worldConstructorsChampion": {
@@ -61,14 +61,14 @@
         {
           "driverId": "hulme",
           "fullName": "Denny Hulme",
-          "carNumber": 3,
+          "carNumber": 2,
           "driverPoints": 51.0
         },
         {
           "driverId": "jack_brabham",
           "fullName": "Jack Brabham",
-          "carNumber": 5,
-          "driverPoints": 48.0
+          "carNumber": 1,
+          "driverPoints": 46.0
         }
       ],
       "meritGiftCar": null,
@@ -78,7 +78,7 @@
       "championshipPosition": 2,
       "constructorId": "lotus-ford",
       "constructorName": "Lotus-Ford",
-      "engineSupplier": "Ford",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "LOTU-67",
       "constructorPoints": 44.0,
       "seasonWins": 4,
@@ -89,16 +89,16 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "oliver",
-          "fullName": "Jackie Oliver",
-          "carNumber": 45,
-          "driverPoints": 0.0
+          "driverId": "clark",
+          "fullName": "Jim Clark",
+          "carNumber": 5,
+          "driverPoints": 41.0
         },
         {
-          "driverId": "baghetti",
-          "fullName": "Giancarlo Baghetti",
-          "carNumber": 69,
-          "driverPoints": 0.0
+          "driverId": "hill",
+          "fullName": "Graham Hill",
+          "carNumber": 6,
+          "driverPoints": 15.0
         }
       ],
       "meritGiftCar": null,
@@ -121,13 +121,13 @@
         {
           "driverId": "rodriguez",
           "fullName": "Pedro Rodríguez",
-          "carNumber": 13,
+          "carNumber": 14,
           "driverPoints": 15.0
         },
         {
           "driverId": "siffert",
           "fullName": "Jo Siffert",
-          "carNumber": 25,
+          "carNumber": 15,
           "driverPoints": 6.0
         }
       ],
@@ -151,14 +151,8 @@
         {
           "driverId": "surtees",
           "fullName": "John Surtees",
-          "carNumber": 9,
+          "carNumber": 7,
           "driverPoints": 20.0
-        },
-        {
-          "driverId": "honda_reserve_2_1967",
-          "fullName": "Honda Driver #2",
-          "carNumber": 9,
-          "driverPoints": 0.0
         }
       ],
       "meritGiftCar": null,
@@ -181,13 +175,13 @@
         {
           "driverId": "amon",
           "fullName": "Chris Amon",
-          "carNumber": 11,
+          "carNumber": 8,
           "driverPoints": 20.0
         },
         {
           "driverId": "parkes",
           "fullName": "Mike Parkes",
-          "carNumber": 37,
+          "carNumber": 3,
           "driverPoints": 2.0
         }
       ],
@@ -211,13 +205,13 @@
         {
           "driverId": "stewart",
           "fullName": "Jackie Stewart",
-          "carNumber": 19,
+          "carNumber": 4,
           "driverPoints": 10.0
         },
         {
           "driverId": "spence",
           "fullName": "Mike Spence",
-          "carNumber": 21,
+          "carNumber": 12,
           "driverPoints": 9.0
         }
       ],
@@ -239,16 +233,16 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "eagle-weslake_reserve_1_1967",
-          "fullName": "Eagle-Weslake Driver #1",
-          "carNumber": 14,
-          "driverPoints": 0.0
+          "driverId": "gurney",
+          "fullName": "Dan Gurney",
+          "carNumber": 9,
+          "driverPoints": 13.0
         },
         {
-          "driverId": "eagle-weslake_reserve_2_1967",
-          "fullName": "Eagle-Weslake Driver #2",
-          "carNumber": 15,
-          "driverPoints": 0.0
+          "driverId": "mclaren",
+          "fullName": "Bruce McLaren",
+          "carNumber": 10,
+          "driverPoints": 3.0
         }
       ],
       "meritGiftCar": null,
@@ -269,16 +263,16 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "clark",
-          "fullName": "Jim Clark",
-          "carNumber": 7,
-          "driverPoints": 41.0
+          "driverId": "mike_fisher",
+          "fullName": "Mike Fisher",
+          "carNumber": 11,
+          "driverPoints": 0.0
         },
         {
-          "driverId": "hill",
-          "fullName": "Graham Hill",
-          "carNumber": 15,
-          "driverPoints": 15.0
+          "driverId": "piers_courage",
+          "fullName": "Piers Courage",
+          "carNumber": 16,
+          "driverPoints": 0.0
         }
       ],
       "meritGiftCar": null,
@@ -301,13 +295,13 @@
         {
           "driverId": "love",
           "fullName": "John Love",
-          "carNumber": 23,
+          "carNumber": 17,
           "driverPoints": 6.0
         },
         {
-          "driverId": "cooper-climax_reserve_2_1967",
-          "fullName": "Cooper-Climax Driver #2",
-          "carNumber": 19,
+          "driverId": "tom_jones",
+          "fullName": "Tom Jones",
+          "carNumber": 41,
           "driverPoints": 0.0
         }
       ],
@@ -331,14 +325,8 @@
         {
           "driverId": "mclaren",
           "fullName": "Bruce McLaren",
-          "carNumber": 29,
+          "carNumber": 19,
           "driverPoints": 3.0
-        },
-        {
-          "driverId": "mclaren-brm_reserve_2_1967",
-          "fullName": "McLaren-BRM Driver #2",
-          "carNumber": 21,
-          "driverPoints": 0.0
         }
       ],
       "meritGiftCar": null,
@@ -361,13 +349,13 @@
         {
           "driverId": "anderson",
           "fullName": "Bob Anderson",
-          "carNumber": 35,
+          "carNumber": 21,
           "driverPoints": 2.0
         },
         {
           "driverId": "charlton",
           "fullName": "Dave Charlton",
-          "carNumber": 59,
+          "carNumber": 13,
           "driverPoints": 0.0
         }
       ],
@@ -376,39 +364,9 @@
     },
     {
       "championshipPosition": 12,
-      "constructorId": "mclaren-ford",
-      "constructorName": "McLaren-Ford",
-      "engineSupplier": "Ford",
-      "chassisCode": "MCLA-67",
-      "constructorPoints": 0.0,
-      "seasonWins": 0,
-      "proportionalPerformanceIndex": 0.885,
-      "rookieOfferProbabilityWeight": 1.6191,
-      "primaryLiveryHex": 2771836,
-      "secondaryLiveryHex": 15790837,
-      "accentLiveryHex": 14251782,
-      "drivers": [
-        {
-          "driverId": "mclaren-ford_reserve_1_1967",
-          "fullName": "McLaren-Ford Driver #1",
-          "carNumber": 24,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "mclaren-ford_reserve_2_1967",
-          "fullName": "McLaren-Ford Driver #2",
-          "carNumber": 25,
-          "driverPoints": 0.0
-        }
-      ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
-    },
-    {
-      "championshipPosition": 13,
       "constructorId": "brabham-ford",
       "constructorName": "Brabham-Ford",
-      "engineSupplier": "Ford",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "BRAB-67",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -419,15 +377,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "brabham-ford_reserve_1_1967",
-          "fullName": "Brabham-Ford Driver #1",
-          "carNumber": 26,
+          "driverId": "alan_rees",
+          "fullName": "Alan Rees",
+          "carNumber": 22,
           "driverPoints": 0.0
         },
         {
-          "driverId": "brabham-ford_reserve_2_1967",
-          "fullName": "Brabham-Ford Driver #2",
-          "carNumber": 27,
+          "driverId": "gerhard_mitter",
+          "fullName": "Gerhard Mitter",
+          "carNumber": 20,
           "driverPoints": 0.0
         }
       ],
@@ -435,10 +393,10 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 14,
+      "championshipPosition": 13,
       "constructorId": "lola",
       "constructorName": "Lola",
-      "engineSupplier": "Lola",
+      "engineSupplier": "BMW",
       "chassisCode": "LOLA-67",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -449,15 +407,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "hahne",
-          "fullName": "Hubert Hahne",
-          "carNumber": 83,
+          "driverId": "brian_redman",
+          "fullName": "Brian Redman",
+          "carNumber": 28,
           "driverPoints": 0.0
         },
         {
-          "driverId": "lola_reserve_2_1967",
-          "fullName": "Lola Driver #2",
-          "carNumber": 29,
+          "driverId": "david_hobbs",
+          "fullName": "David Hobbs",
+          "carNumber": 27,
           "driverPoints": 0.0
         }
       ],
@@ -465,7 +423,7 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 15,
+      "championshipPosition": 14,
       "constructorId": "lds-climax",
       "constructorName": "LDS-Climax",
       "engineSupplier": "Climax",
@@ -481,13 +439,7 @@
         {
           "driverId": "tingle",
           "fullName": "Sam Tingle",
-          "carNumber": 67,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "lds-climax_reserve_2_1967",
-          "fullName": "LDS-Climax Driver #2",
-          "carNumber": 31,
+          "carNumber": 18,
           "driverPoints": 0.0
         }
       ],
@@ -495,7 +447,7 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 16,
+      "championshipPosition": 15,
       "constructorId": "lotus-climax",
       "constructorName": "Lotus-Climax",
       "engineSupplier": "Climax",
@@ -509,23 +461,17 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "lotus-climax_reserve_1_1967",
-          "fullName": "Lotus-Climax Driver #1",
-          "carNumber": 32,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "lotus-climax_reserve_2_1967",
-          "fullName": "Lotus-Climax Driver #2",
-          "carNumber": 33,
-          "driverPoints": 0.0
+          "driverId": "clark",
+          "fullName": "Jim Clark",
+          "carNumber": 23,
+          "driverPoints": 41.0
         }
       ],
       "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 17,
+      "championshipPosition": 16,
       "constructorId": "eagle-climax",
       "constructorName": "Eagle-Climax",
       "engineSupplier": "Climax",
@@ -539,15 +485,9 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "gurney",
-          "fullName": "Dan Gurney",
-          "carNumber": 17,
-          "driverPoints": 13.0
-        },
-        {
           "driverId": "pease",
           "fullName": "Al Pease",
-          "carNumber": 79,
+          "carNumber": 24,
           "driverPoints": 0.0
         }
       ],
@@ -555,10 +495,10 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 18,
+      "championshipPosition": 17,
       "constructorId": "matra",
       "constructorName": "Matra",
-      "engineSupplier": "Matra",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "MATR-67",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -569,15 +509,15 @@
       "accentLiveryHex": 15542585,
       "drivers": [
         {
-          "driverId": "ickx",
-          "fullName": "Jacky Ickx",
-          "carNumber": 39,
-          "driverPoints": 1.0
-        },
-        {
           "driverId": "beltoise",
           "fullName": "Jean-Pierre Beltoise",
-          "carNumber": 47,
+          "carNumber": 25,
+          "driverPoints": 0.0
+        },
+        {
+          "driverId": "johnny_servoz_gavin",
+          "fullName": "Johnny Servoz-Gavin",
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -585,10 +525,10 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 19,
+      "championshipPosition": 18,
       "constructorId": "protos",
       "constructorName": "Protos",
-      "engineSupplier": "Protos",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "PROT-67",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -601,13 +541,13 @@
         {
           "driverId": "hart",
           "fullName": "Brian Hart",
-          "carNumber": 73,
+          "carNumber": 29,
           "driverPoints": 0.0
         },
         {
           "driverId": "ahrens",
           "fullName": "Kurt Ahrens",
-          "carNumber": 85,
+          "carNumber": 30,
           "driverPoints": 0.0
         }
       ],
@@ -615,7 +555,7 @@
       "performanceDeficitToLeaderPct": 11.5
     },
     {
-      "championshipPosition": 20,
+      "championshipPosition": 19,
       "constructorId": "cooper-ats",
       "constructorName": "Cooper-ATS",
       "engineSupplier": "ATS",
@@ -631,13 +571,7 @@
         {
           "driverId": "moser",
           "fullName": "Silvio Moser",
-          "carNumber": 77,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "cooper-ats_reserve_2_1967",
-          "fullName": "Cooper-ATS Driver #2",
-          "carNumber": 41,
+          "carNumber": 31,
           "driverPoints": 0.0
         }
       ],

@@ -1,9 +1,9 @@
 {
   "seasonYear": 2006,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2006.json",
   "totalRounds": 18,
-  "totalConstructors": 12,
+  "totalConstructors": 11,
   "annualRegulationSpec": {
     "baseEraIndex": 7,
     "baseEraId": "era_08_1998_2008",
@@ -35,7 +35,7 @@
     "fullName": "Fernando Alonso",
     "constructorId": "renault",
     "constructorName": "Renault",
-    "permanentNumber": 14,
+    "permanentNumber": 1,
     "points": 134.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "alonso",
           "fullName": "Fernando Alonso",
-          "carNumber": 14,
+          "carNumber": 1,
           "driverPoints": 134.0
         },
         {
           "driverId": "fisichella",
           "fullName": "Giancarlo Fisichella",
-          "carNumber": 9,
+          "carNumber": 2,
           "driverPoints": 72.0
         }
       ],
@@ -102,7 +102,7 @@
         {
           "driverId": "massa",
           "fullName": "Felipe Massa",
-          "carNumber": 19,
+          "carNumber": 6,
           "driverPoints": 80.0
         }
       ],
@@ -131,13 +131,13 @@
         {
           "driverId": "raikkonen",
           "fullName": "Kimi Räikkönen",
-          "carNumber": 7,
+          "carNumber": 3,
           "driverPoints": 65.0
         },
         {
           "driverId": "montoya",
           "fullName": "Juan Pablo Montoya",
-          "carNumber": 17,
+          "carNumber": 4,
           "driverPoints": 26.0
         }
       ],
@@ -166,13 +166,13 @@
         {
           "driverId": "button",
           "fullName": "Jenson Button",
-          "carNumber": 22,
+          "carNumber": 12,
           "driverPoints": 56.0
         },
         {
           "driverId": "barrichello",
           "fullName": "Rubens Barrichello",
-          "carNumber": 15,
+          "carNumber": 11,
           "driverPoints": 30.0
         }
       ],
@@ -183,7 +183,7 @@
       "championshipPosition": 5,
       "constructorId": "bmw_sauber",
       "constructorName": "BMW Sauber",
-      "engineSupplier": "BMW Sauber",
+      "engineSupplier": "BMW",
       "chassisCode": "BMW-06",
       "constructorPoints": 36.0,
       "seasonWins": 0,
@@ -196,13 +196,13 @@
         {
           "driverId": "heidfeld",
           "fullName": "Nick Heidfeld",
-          "carNumber": 19,
+          "carNumber": 16,
           "driverPoints": 23.0
         },
         {
           "driverId": "villeneuve",
           "fullName": "Jacques Villeneuve",
-          "carNumber": 31,
+          "carNumber": 17,
           "driverPoints": 7.0
         }
       ],
@@ -226,13 +226,13 @@
         {
           "driverId": "ralf_schumacher",
           "fullName": "Ralf Schumacher",
-          "carNumber": 21,
+          "carNumber": 7,
           "driverPoints": 20.0
         },
         {
           "driverId": "trulli",
           "fullName": "Jarno Trulli",
-          "carNumber": 25,
+          "carNumber": 8,
           "driverPoints": 15.0
         }
       ],
@@ -256,13 +256,13 @@
         {
           "driverId": "coulthard",
           "fullName": "David Coulthard",
-          "carNumber": 27,
+          "carNumber": 14,
           "driverPoints": 14.0
         },
         {
           "driverId": "klien",
           "fullName": "Christian Klien",
-          "carNumber": 37,
+          "carNumber": 15,
           "driverPoints": 2.0
         }
       ],
@@ -273,7 +273,7 @@
       "championshipPosition": 8,
       "constructorId": "williams",
       "constructorName": "Williams",
-      "engineSupplier": "Ford Cosworth",
+      "engineSupplier": "Cosworth",
       "chassisCode": "WILL-06",
       "constructorPoints": 11.0,
       "seasonWins": 0,
@@ -286,13 +286,13 @@
         {
           "driverId": "webber",
           "fullName": "Mark Webber",
-          "carNumber": 29,
+          "carNumber": 9,
           "driverPoints": 7.0
         },
         {
           "driverId": "rosberg",
           "fullName": "Nico Rosberg",
-          "carNumber": 6,
+          "carNumber": 10,
           "driverPoints": 4.0
         }
       ],
@@ -308,7 +308,7 @@
       "championshipPosition": 9,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
-      "engineSupplier": "Ferrari / Renault",
+      "engineSupplier": "Cosworth",
       "chassisCode": "TORO-06",
       "constructorPoints": 1.0,
       "seasonWins": 0,
@@ -321,13 +321,13 @@
         {
           "driverId": "liuzzi",
           "fullName": "Vitantonio Liuzzi",
-          "carNumber": 39,
+          "carNumber": 20,
           "driverPoints": 1.0
         },
         {
           "driverId": "speed",
           "fullName": "Scott Speed",
-          "carNumber": 41,
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],
@@ -338,7 +338,7 @@
       "championshipPosition": 10,
       "constructorId": "mf1",
       "constructorName": "MF1",
-      "engineSupplier": "MF1",
+      "engineSupplier": "Toyota",
       "chassisCode": "MF1-06",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -349,15 +349,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "monteiro",
-          "fullName": "Tiago Monteiro",
-          "carNumber": 43,
+          "driverId": "albers",
+          "fullName": "Christijan Albers",
+          "carNumber": 19,
           "driverPoints": 0.0
         },
         {
-          "driverId": "albers",
-          "fullName": "Christijan Albers",
-          "carNumber": 45,
+          "driverId": "monteiro",
+          "fullName": "Tiago Monteiro",
+          "carNumber": 18,
           "driverPoints": 0.0
         }
       ],
@@ -368,7 +368,7 @@
       "championshipPosition": 11,
       "constructorId": "super_aguri",
       "constructorName": "Super Aguri",
-      "engineSupplier": "Super Aguri",
+      "engineSupplier": "Honda",
       "chassisCode": "SUPE-06",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -381,43 +381,13 @@
         {
           "driverId": "sato",
           "fullName": "Takuma Sato",
-          "carNumber": 47,
+          "carNumber": 22,
           "driverPoints": 0.0
         },
         {
-          "driverId": "ide",
-          "fullName": "Yuji Ide",
-          "carNumber": 51,
-          "driverPoints": 0.0
-        }
-      ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
-    },
-    {
-      "championshipPosition": 12,
-      "constructorId": "spyker_mf1",
-      "constructorName": "Spyker MF1",
-      "engineSupplier": "Spyker MF1",
-      "chassisCode": "SPYK-06",
-      "constructorPoints": 0.0,
-      "seasonWins": 0,
-      "proportionalPerformanceIndex": 0.885,
-      "rookieOfferProbabilityWeight": 1.6191,
-      "primaryLiveryHex": 2771836,
-      "secondaryLiveryHex": 15790837,
-      "accentLiveryHex": 14251782,
-      "drivers": [
-        {
-          "driverId": "spyker_mf1_reserve_1_2006",
-          "fullName": "Spyker MF1 Driver #1",
-          "carNumber": 24,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "spyker_mf1_reserve_2_2006",
-          "fullName": "Spyker MF1 Driver #2",
-          "carNumber": 25,
+          "driverId": "franck_montagny",
+          "fullName": "Franck Montagny",
+          "carNumber": 23,
           "driverPoints": 0.0
         }
       ],

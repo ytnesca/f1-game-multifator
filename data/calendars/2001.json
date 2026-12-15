@@ -1,6 +1,6 @@
 {
   "seasonYear": 2001,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "totalRounds": 17,
   "rounds": [
     {
@@ -21,7 +21,8 @@
       "monthlyRainProbability01": 0.276,
       "drizzleProbability01": 0.1711,
       "heavyRainProbability01": 0.1049,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "albert_park"
     },
     {
       "round": 2,
@@ -41,7 +42,8 @@
       "monthlyRainProbability01": 0.6048,
       "drizzleProbability01": 0.2117,
       "heavyRainProbability01": 0.3931,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "sepang"
     },
     {
       "round": 3,
@@ -61,7 +63,8 @@
       "monthlyRainProbability01": 0.3312,
       "drizzleProbability01": 0.1921,
       "heavyRainProbability01": 0.1391,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "interlagos"
     },
     {
       "round": 4,
@@ -81,7 +84,8 @@
       "monthlyRainProbability01": 0.3024,
       "drizzleProbability01": 0.1754,
       "heavyRainProbability01": 0.127,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "imola"
     },
     {
       "round": 5,
@@ -101,7 +105,8 @@
       "monthlyRainProbability01": 0.1792,
       "drizzleProbability01": 0.1111,
       "heavyRainProbability01": 0.0681,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "catalunya"
     },
     {
       "round": 6,
@@ -121,7 +126,8 @@
       "monthlyRainProbability01": 0.392,
       "drizzleProbability01": 0.2156,
       "heavyRainProbability01": 0.1764,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "red_bull_ring"
     },
     {
       "round": 7,
@@ -141,7 +147,8 @@
       "monthlyRainProbability01": 0.2464,
       "drizzleProbability01": 0.1478,
       "heavyRainProbability01": 0.0986,
-      "mapped3DTrackProfileId": "monte_carlo_1_1"
+      "mapped3DTrackProfileId": "monte_carlo_1_1",
+      "target3DTrackAssetId": "monaco"
     },
     {
       "round": 8,
@@ -161,7 +168,8 @@
       "monthlyRainProbability01": 0.2992,
       "drizzleProbability01": 0.1676,
       "heavyRainProbability01": 0.1316,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "villeneuve"
     },
     {
       "round": 9,
@@ -181,7 +189,8 @@
       "monthlyRainProbability01": 0.3608,
       "drizzleProbability01": 0.2165,
       "heavyRainProbability01": 0.1443,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "nurburgring"
     },
     {
       "round": 10,
@@ -201,7 +210,8 @@
       "monthlyRainProbability01": 0.1848,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0739,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "magny_cours"
     },
     {
       "round": 11,
@@ -221,7 +231,8 @@
       "monthlyRainProbability01": 0.3696,
       "drizzleProbability01": 0.2402,
       "heavyRainProbability01": 0.1294,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "silverstone"
     },
     {
       "round": 12,
@@ -241,7 +252,8 @@
       "monthlyRainProbability01": 0.2992,
       "drizzleProbability01": 0.1676,
       "heavyRainProbability01": 0.1316,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "hockenheimring"
     },
     {
       "round": 13,
@@ -261,7 +273,8 @@
       "monthlyRainProbability01": 0.2112,
       "drizzleProbability01": 0.114,
       "heavyRainProbability01": 0.0972,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "hungaroring"
     },
     {
       "round": 14,
@@ -281,7 +294,8 @@
       "monthlyRainProbability01": 0.5376,
       "drizzleProbability01": 0.2957,
       "heavyRainProbability01": 0.2419,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "spa"
     },
     {
       "round": 15,
@@ -301,7 +315,8 @@
       "monthlyRainProbability01": 0.2016,
       "drizzleProbability01": 0.1109,
       "heavyRainProbability01": 0.0907,
-      "mapped3DTrackProfileId": "brianza_1_1"
+      "mapped3DTrackProfileId": "brianza_1_1",
+      "target3DTrackAssetId": "monza"
     },
     {
       "round": 16,
@@ -321,7 +336,8 @@
       "monthlyRainProbability01": 0.2352,
       "drizzleProbability01": 0.1411,
       "heavyRainProbability01": 0.0941,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "indianapolis"
     },
     {
       "round": 17,
@@ -341,7 +357,8 @@
       "monthlyRainProbability01": 0.4368,
       "drizzleProbability01": 0.2097,
       "heavyRainProbability01": 0.2271,
-      "mapped3DTrackProfileId": "interlagos_1_1"
+      "mapped3DTrackProfileId": "interlagos_1_1",
+      "target3DTrackAssetId": "suzuka"
     }
   ]
 }

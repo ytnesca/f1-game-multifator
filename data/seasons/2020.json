@@ -1,6 +1,6 @@
 {
   "seasonYear": 2020,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/2020.json",
   "totalRounds": 17,
   "totalConstructors": 10,
@@ -83,7 +83,7 @@
       "championshipPosition": 2,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
-      "engineSupplier": "Honda RBPT",
+      "engineSupplier": "Honda",
       "chassisCode": "RED-20",
       "constructorPoints": 319.0,
       "seasonWins": 2,
@@ -96,7 +96,7 @@
         {
           "driverId": "max_verstappen",
           "fullName": "Max Verstappen",
-          "carNumber": 3,
+          "carNumber": 33,
           "driverPoints": 214.0
         },
         {
@@ -132,7 +132,7 @@
         {
           "driverId": "norris",
           "fullName": "Lando Norris",
-          "carNumber": 1,
+          "carNumber": 4,
           "driverPoints": 97.0
         }
       ],
@@ -148,7 +148,7 @@
       "championshipPosition": 4,
       "constructorId": "racing_point",
       "constructorName": "Racing Point",
-      "engineSupplier": "Racing Point",
+      "engineSupplier": "Mercedes",
       "chassisCode": "RACI-20",
       "constructorPoints": 195.0,
       "seasonWins": 1,
@@ -248,7 +248,7 @@
       "championshipPosition": 7,
       "constructorId": "alphatauri",
       "constructorName": "AlphaTauri",
-      "engineSupplier": "Honda RBPT",
+      "engineSupplier": "Honda",
       "chassisCode": "ALPH-20",
       "constructorPoints": 107.0,
       "seasonWins": 1,
@@ -278,7 +278,7 @@
       "championshipPosition": 8,
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
-      "engineSupplier": "Alfa Romeo",
+      "engineSupplier": "Ferrari",
       "chassisCode": "ALFA-20",
       "constructorPoints": 8.0,
       "seasonWins": 0,
@@ -289,15 +289,15 @@
       "accentLiveryHex": 1985835,
       "drivers": [
         {
-          "driverId": "raikkonen",
-          "fullName": "Kimi Räikkönen",
-          "carNumber": 7,
-          "driverPoints": 4.0
-        },
-        {
           "driverId": "giovinazzi",
           "fullName": "Antonio Giovinazzi",
           "carNumber": 99,
+          "driverPoints": 4.0
+        },
+        {
+          "driverId": "raikkonen",
+          "fullName": "Kimi Räikkönen",
+          "carNumber": 7,
           "driverPoints": 4.0
         }
       ],
@@ -354,16 +354,16 @@
       "accentLiveryHex": 269890,
       "drivers": [
         {
-          "driverId": "russell",
-          "fullName": "George Russell",
-          "carNumber": 63,
-          "driverPoints": 3.0
-        },
-        {
           "driverId": "latifi",
           "fullName": "Nicholas Latifi",
           "carNumber": 6,
           "driverPoints": 0.0
+        },
+        {
+          "driverId": "russell",
+          "fullName": "George Russell",
+          "carNumber": 63,
+          "driverPoints": 3.0
         }
       ],
       "meritGiftCar": {

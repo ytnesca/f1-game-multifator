@@ -1,6 +1,6 @@
 {
   "seasonYear": 1996,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1996.json",
   "totalRounds": 16,
   "totalConstructors": 11,
@@ -35,7 +35,7 @@
     "fullName": "Damon Hill",
     "constructorId": "williams",
     "constructorName": "Williams",
-    "permanentNumber": 3,
+    "permanentNumber": 5,
     "points": 97.0
   },
   "worldConstructorsChampion": {
@@ -61,13 +61,13 @@
         {
           "driverId": "damon_hill",
           "fullName": "Damon Hill",
-          "carNumber": 3,
+          "carNumber": 5,
           "driverPoints": 97.0
         },
         {
           "driverId": "villeneuve",
           "fullName": "Jacques Villeneuve",
-          "carNumber": 5,
+          "carNumber": 6,
           "driverPoints": 78.0
         }
       ],
@@ -96,13 +96,13 @@
         {
           "driverId": "michael_schumacher",
           "fullName": "Michael Schumacher",
-          "carNumber": 7,
+          "carNumber": 1,
           "driverPoints": 59.0
         },
         {
           "driverId": "irvine",
           "fullName": "Eddie Irvine",
-          "carNumber": 21,
+          "carNumber": 2,
           "driverPoints": 11.0
         }
       ],
@@ -113,7 +113,7 @@
       "championshipPosition": 3,
       "constructorId": "benetton",
       "constructorName": "Benetton",
-      "engineSupplier": "Benetton",
+      "engineSupplier": "Renault",
       "chassisCode": "BENE-96",
       "constructorPoints": 68.0,
       "seasonWins": 0,
@@ -126,13 +126,13 @@
         {
           "driverId": "alesi",
           "fullName": "Jean Alesi",
-          "carNumber": 9,
+          "carNumber": 3,
           "driverPoints": 47.0
         },
         {
           "driverId": "berger",
           "fullName": "Gerhard Berger",
-          "carNumber": 13,
+          "carNumber": 4,
           "driverPoints": 21.0
         }
       ],
@@ -161,13 +161,13 @@
         {
           "driverId": "hakkinen",
           "fullName": "Mika Häkkinen",
-          "carNumber": 11,
+          "carNumber": 7,
           "driverPoints": 31.0
         },
         {
           "driverId": "coulthard",
           "fullName": "David Coulthard",
-          "carNumber": 15,
+          "carNumber": 8,
           "driverPoints": 18.0
         }
       ],
@@ -183,7 +183,7 @@
       "championshipPosition": 5,
       "constructorId": "jordan",
       "constructorName": "Jordan",
-      "engineSupplier": "Jordan",
+      "engineSupplier": "Peugeot",
       "chassisCode": "JORD-96",
       "constructorPoints": 22.0,
       "seasonWins": 0,
@@ -196,13 +196,13 @@
         {
           "driverId": "barrichello",
           "fullName": "Rubens Barrichello",
-          "carNumber": 17,
+          "carNumber": 11,
           "driverPoints": 14.0
         },
         {
           "driverId": "brundle",
           "fullName": "Martin Brundle",
-          "carNumber": 23,
+          "carNumber": 12,
           "driverPoints": 8.0
         }
       ],
@@ -213,7 +213,7 @@
       "championshipPosition": 6,
       "constructorId": "ligier",
       "constructorName": "Ligier",
-      "engineSupplier": "Ligier",
+      "engineSupplier": "Mugen-Honda",
       "chassisCode": "LIGI-96",
       "constructorPoints": 15.0,
       "seasonWins": 1,
@@ -226,13 +226,13 @@
         {
           "driverId": "panis",
           "fullName": "Olivier Panis",
-          "carNumber": 19,
+          "carNumber": 9,
           "driverPoints": 13.0
         },
         {
           "driverId": "diniz",
           "fullName": "Pedro Diniz",
-          "carNumber": 31,
+          "carNumber": 10,
           "driverPoints": 2.0
         }
       ],
@@ -243,7 +243,7 @@
       "championshipPosition": 7,
       "constructorId": "sauber",
       "constructorName": "Sauber",
-      "engineSupplier": "Mercedes / Ilmor",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "SAUB-96",
       "constructorPoints": 11.0,
       "seasonWins": 0,
@@ -256,13 +256,13 @@
         {
           "driverId": "frentzen",
           "fullName": "Heinz-Harald Frentzen",
-          "carNumber": 25,
+          "carNumber": 15,
           "driverPoints": 7.0
         },
         {
           "driverId": "herbert",
           "fullName": "Johnny Herbert",
-          "carNumber": 29,
+          "carNumber": 14,
           "driverPoints": 4.0
         }
       ],
@@ -273,7 +273,7 @@
       "championshipPosition": 8,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
-      "engineSupplier": "Tyrrell",
+      "engineSupplier": "Yamaha",
       "chassisCode": "TYRR-96",
       "constructorPoints": 5.0,
       "seasonWins": 0,
@@ -286,13 +286,13 @@
         {
           "driverId": "salo",
           "fullName": "Mika Salo",
-          "carNumber": 27,
+          "carNumber": 19,
           "driverPoints": 5.0
         },
         {
           "driverId": "katayama",
           "fullName": "Ukyo Katayama",
-          "carNumber": 35,
+          "carNumber": 18,
           "driverPoints": 0.0
         }
       ],
@@ -303,7 +303,7 @@
       "championshipPosition": 9,
       "constructorId": "footwork",
       "constructorName": "Footwork",
-      "engineSupplier": "Footwork",
+      "engineSupplier": "Hart",
       "chassisCode": "FOOT-96",
       "constructorPoints": 1.0,
       "seasonWins": 0,
@@ -316,13 +316,13 @@
         {
           "driverId": "verstappen",
           "fullName": "Jos Verstappen",
-          "carNumber": 33,
+          "carNumber": 17,
           "driverPoints": 1.0
         },
         {
           "driverId": "rosset",
           "fullName": "Ricardo Rosset",
-          "carNumber": 37,
+          "carNumber": 16,
           "driverPoints": 0.0
         }
       ],
@@ -333,7 +333,7 @@
       "championshipPosition": 10,
       "constructorId": "minardi",
       "constructorName": "Minardi",
-      "engineSupplier": "Minardi",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "MINA-96",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -344,15 +344,15 @@
       "accentLiveryHex": 16777215,
       "drivers": [
         {
-          "driverId": "fisichella",
-          "fullName": "Giancarlo Fisichella",
-          "carNumber": 39,
+          "driverId": "lamy",
+          "fullName": "Pedro Lamy",
+          "carNumber": 20,
           "driverPoints": 0.0
         },
         {
-          "driverId": "lamy",
-          "fullName": "Pedro Lamy",
-          "carNumber": 41,
+          "driverId": "fisichella",
+          "fullName": "Giancarlo Fisichella",
+          "carNumber": 21,
           "driverPoints": 0.0
         }
       ],
@@ -363,7 +363,7 @@
       "championshipPosition": 11,
       "constructorId": "forti",
       "constructorName": "Forti",
-      "engineSupplier": "Forti",
+      "engineSupplier": "Ford Cosworth",
       "chassisCode": "FORT-96",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -374,15 +374,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "badoer",
-          "fullName": "Luca Badoer",
-          "carNumber": 43,
+          "driverId": "montermini",
+          "fullName": "Andrea Montermini",
+          "carNumber": 23,
           "driverPoints": 0.0
         },
         {
-          "driverId": "montermini",
-          "fullName": "Andrea Montermini",
-          "carNumber": 47,
+          "driverId": "badoer",
+          "fullName": "Luca Badoer",
+          "carNumber": 22,
           "driverPoints": 0.0
         }
       ],

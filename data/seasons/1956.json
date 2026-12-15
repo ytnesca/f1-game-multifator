@@ -1,6 +1,6 @@
 {
   "seasonYear": 1956,
-  "dataSource": "Jolpica-F1 Historical World Championship Database",
+  "dataSource": "Jolpica-F1 & F1DB Historical World Championship Database",
   "calendarRef": "data/calendars/1956.json",
   "totalRounds": 8,
   "totalConstructors": 8,
@@ -35,7 +35,7 @@
     "fullName": "Juan Fangio",
     "constructorId": "ferrari",
     "constructorName": "Ferrari",
-    "permanentNumber": 3,
+    "permanentNumber": 1,
     "points": 30.0
   },
   "worldConstructorsChampion": {
@@ -51,7 +51,7 @@
       "engineSupplier": "Ferrari",
       "chassisCode": "FERR-56",
       "constructorPoints": 77.5,
-      "seasonWins": 0,
+      "seasonWins": 5,
       "proportionalPerformanceIndex": 1.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 14417920,
@@ -59,15 +59,15 @@
       "accentLiveryHex": 16777215,
       "drivers": [
         {
-          "driverId": "fangio",
-          "fullName": "Juan Fangio",
-          "carNumber": 3,
+          "driverId": "juan_manuel_fangio",
+          "fullName": "Juan Manuel Fangio",
+          "carNumber": 1,
           "driverPoints": 30.0
         },
         {
           "driverId": "collins",
           "fullName": "Peter Collins",
-          "carNumber": 7,
+          "carNumber": 2,
           "driverPoints": 25.0
         }
       ],
@@ -81,7 +81,7 @@
       "engineSupplier": "Maserati",
       "chassisCode": "MASE-56",
       "constructorPoints": 71.0,
-      "seasonWins": 0,
+      "seasonWins": 2,
       "proportionalPerformanceIndex": 0.99297,
       "rookieOfferProbabilityWeight": 0.1293,
       "primaryLiveryHex": 12062474,
@@ -91,13 +91,13 @@
         {
           "driverId": "moss",
           "fullName": "Stirling Moss",
-          "carNumber": 5,
+          "carNumber": 7,
           "driverPoints": 27.0
         },
         {
           "driverId": "behra",
           "fullName": "Jean Behra",
-          "carNumber": 9,
+          "carNumber": 4,
           "driverPoints": 22.0
         }
       ],
@@ -108,7 +108,7 @@
       "championshipPosition": 3,
       "constructorId": "connaught",
       "constructorName": "Connaught",
-      "engineSupplier": "Connaught",
+      "engineSupplier": "Alta",
       "chassisCode": "CONN-56",
       "constructorPoints": 5.0,
       "seasonWins": 0,
@@ -121,14 +121,14 @@
         {
           "driverId": "fairman",
           "fullName": "Jack Fairman",
-          "carNumber": 21,
+          "carNumber": 6,
           "driverPoints": 5.0
         },
         {
-          "driverId": "scotti",
-          "fullName": "Piero Scotti",
-          "carNumber": 21,
-          "driverPoints": 0.0
+          "driverId": "flockhart",
+          "fullName": "Ron Flockhart",
+          "carNumber": 25,
+          "driverPoints": 4.0
         }
       ],
       "meritGiftCar": null,
@@ -149,15 +149,15 @@
       "accentLiveryHex": 14737632,
       "drivers": [
         {
-          "driverId": "flockhart",
-          "fullName": "Ron Flockhart",
-          "carNumber": 27,
+          "driverId": "mike_hawthorn",
+          "fullName": "Mike Hawthorn",
+          "carNumber": 10,
           "driverPoints": 4.0
         },
         {
           "driverId": "brooks",
           "fullName": "Tony Brooks",
-          "carNumber": 25,
+          "carNumber": 12,
           "driverPoints": 0.0
         }
       ],
@@ -181,13 +181,13 @@
         {
           "driverId": "schell",
           "fullName": "Harry Schell",
-          "carNumber": 35,
+          "carNumber": 16,
           "driverPoints": 3.0
         },
         {
           "driverId": "trintignant",
           "fullName": "Maurice Trintignant",
-          "carNumber": 13,
+          "carNumber": 14,
           "driverPoints": 0.0
         }
       ],
@@ -209,15 +209,15 @@
       "accentLiveryHex": 14251782,
       "drivers": [
         {
-          "driverId": "ramos",
-          "fullName": "Hernando da Silva Ramos",
-          "carNumber": 45,
+          "driverId": "hermano_da_silva_ramos",
+          "fullName": "Hermano da Silva Ramos",
+          "carNumber": 8,
           "driverPoints": 2.0
         },
         {
-          "driverId": "andre_pilette",
-          "fullName": "André Pilette",
-          "carNumber": 57,
+          "driverId": "robert_manzon",
+          "fullName": "Robert Manzon",
+          "carNumber": 15,
           "driverPoints": 0.0
         }
       ],
@@ -228,7 +228,7 @@
       "championshipPosition": 7,
       "constructorId": "cooper",
       "constructorName": "Cooper",
-      "engineSupplier": "Cooper",
+      "engineSupplier": "Bristol",
       "chassisCode": "COOP-56",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -241,13 +241,7 @@
         {
           "driverId": "gerard",
           "fullName": "Bob Gerard",
-          "carNumber": 87,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "cooper_reserve_2_1956",
-          "fullName": "Cooper Driver #2",
-          "carNumber": 15,
+          "carNumber": 26,
           "driverPoints": 0.0
         }
       ],
@@ -258,7 +252,7 @@
       "championshipPosition": 8,
       "constructorId": "emeryson",
       "constructorName": "Emeryson",
-      "engineSupplier": "Emeryson",
+      "engineSupplier": "Alta",
       "chassisCode": "EMER-56",
       "constructorPoints": 0.0,
       "seasonWins": 0,
@@ -271,13 +265,7 @@
         {
           "driverId": "emery",
           "fullName": "Paul Emery",
-          "carNumber": 55,
-          "driverPoints": 0.0
-        },
-        {
-          "driverId": "emeryson_reserve_2_1956",
-          "fullName": "Emeryson Driver #2",
-          "carNumber": 17,
+          "carNumber": 32,
           "driverPoints": 0.0
         }
       ],
