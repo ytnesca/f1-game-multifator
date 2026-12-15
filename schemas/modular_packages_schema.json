@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "project": "F1Sim1950To2026",
+  "platform_policies": {
+    "pc_desktop": {
+      "modular_download_enabled": false,
+      "full_install_by_default": true,
+      "max_storage_bytes": null,
+      "ram_streaming_page_bytes": 262144,
+      "ram_streaming_budget_bytes": 8388608
+    },
+    "mobile": {
+      "modular_download_enabled": true,
+      "default_mode": "ModularOnDemand",
+      "optional_full_offline_toggle_label_pt_br": "Baixar jogo completo",
+      "max_storage_bytes": 30000000000,
+      "ram_streaming_page_bytes": 262144,
+      "ram_streaming_budget_bytes": 2097152
+    }
+  },
+  "parallel_download_triggers": {
+    "career_birth_date_immediate": {
+      "trigger_field_index": 1,
+      "trigger_field_name": "birth_date",
+      "runs_during_remaining_16_fields": true,
+      "downloads": ["debut_season_cars_and_teams", "debut_season_round_1_to_3_circuits"]
+    },
+    "career_predictive_next_season": {
+      "triggers": ["imminent_dismissal_risk_next_race", "remaining_races_in_season_lte_2"],
+      "priority_packages": ["next_season_core_bundle", "next_season_opening_circuits"]
+    },
+    "career_previous_season_cleanup": {
+      "triggers": ["advance_to_next_season", "reserve_driver_skip_to_next_season"],
+      "preserved_save_fields": [
+        "player_race_results_p1_to_last",
+        "player_wins",
+        "player_podiums",
+        "player_points",
+        "player_awards_and_trophies",
+        "world_drivers_champion_identity"
+      ],
+      "discard_full_ai_standings_table": true
+    },
+    "step_wizard_background_prefetch": {
+      "modes": ["quick_race", "grand_prix", "championship", "time_trial"],
+      "step_1_content_selection_starts_download": true,
+      "concurrent_configuration_steps": ["weather_selection", "difficulty_selection", "session_rules"],
+      "never_downgrade_graphics_or_historical_fidelity_on_slow_network": true
+    }
+  },
+  "package_manifest_entry_schema": {
+    "required_fields": [
+      "package_id",
+      "package_kind",
+      "title_pt_br",
+      "https_url",
+      "size_bytes",
+      "sha256_hex",
+      "dependencies",
+      "safe_removal"
+    ],
+    "package_kinds": ["base_core_protected", "season_pack", "circuit_pack", "collection_vehicles_pack"],
+    "https_only": true,
+    "hash_algorithm": "SHA-256",
+    "safe_removal_rules": {
+      "base_core_protected_removable": false,
+      "active_career_season_removable": false,
+      "active_session_circuit_removable": false,
+      "dependent_packages_must_be_inactive": true
+    }
+  }
+}

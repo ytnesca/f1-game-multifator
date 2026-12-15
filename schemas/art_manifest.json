@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0.0",
+  "project": "F1Sim1950To2026",
+  "owner_branches": {
+    "contract_author": "feat/core-gemini",
+    "asset_producer": "feat/art-ui-claude",
+    "physics_and_streaming_consumer": "feat/physics-codex"
+  },
+  "storage_and_variant_targets": {
+    "pc_ultra": {
+      "disk_budget_gb": null,
+      "target_install_footprint_note": "10-20 GB+ full installation across 77 seasons without artificial size cap",
+      "ram_streaming_reader": "F1SimCore.Physics.Streaming.PagedAssetReader",
+      "lod_levels": ["LOD0", "LOD1", "LOD2"],
+      "max_triangles_per_car": {
+        "LOD0": 140000,
+        "LOD1": 65000,
+        "LOD2": 24000
+      },
+      "texture_format": "BC7_DDS_or_KTX2_UASTC",
+      "texture_resolutions": {
+        "livery_albedo": "4096x4096",
+        "orm_roughness_metallic": "2048x2048",
+        "normal_map": "2048x2048",
+        "cockpit_detail": "2048x2048"
+      },
+      "automotive_clearcoat_enabled": true
+    },
+    "mobile_modular": {
+      "max_total_disk_bytes": 30000000000,
+      "max_total_disk_gb": 30,
+      "modes": ["modular_on_demand_default", "download_full_game_optional_offline"],
+      "ram_streaming_reader": "F1SimCore.Physics.Streaming.PagedAssetReader",
+      "lod_levels": ["LOD0", "LOD1", "LOD2", "LOD3"],
+      "max_triangles_per_car": {
+        "LOD0": 38000,
+        "LOD1": 18000,
+        "LOD2": 8500,
+        "LOD3": 3200
+      },
+      "texture_format": "ASTC_6x6_or_ETC2_KTX2",
+      "texture_resolutions": {
+        "livery_albedo": "1024x1024",
+        "orm_roughness_metallic": "512x512",
+        "normal_map": "512x512",
+        "cockpit_detail": "1024x1024"
+      },
+      "max_draw_calls_per_frame": 140
+    }
+  },
+  "glb_hierarchy_standard": {
+    "format": "glTF 2.0 Binary (.glb)",
+    "coordinate_system": {
+      "up_axis": "+Y",
+      "forward_axis_godot": "-Z",
+      "scale_meters_per_unit": 1.0
+    },
+    "required_monoposto_nodes": [
+      "chassis_root",
+      "wheel_fl",
+      "wheel_fr",
+      "wheel_rl",
+      "wheel_rr",
+      "steering_wheel",
+      "wing_front",
+      "wing_rear",
+      "halo",
+      "driver_seat"
+    ],
+    "conditional_node_rules": {
+      "wing_front": "present_ as empty locator on 1950-1967 wingless cars; active articulated flap in 2026 X/Z mode",
+      "wing_rear": "present as empty locator on 1950-1967 wingless cars; articulated flap on 2011-2025 DRS and 2026 X/Z mode",
+      "halo": "visible titanium mesh from 2018-2026; empty locator on 1950-2017 chassis"
+    },
+    "required_road_and_collection_car_nodes": [
+      "chassis_root",
+      "wheel_fl",
+      "wheel_fr",
+      "wheel_rl",
+      "wheel_rr",
+      "steering_wheel",
+      "driver_seat",
+      "headlights_emissive",
+      "taillights_emissive"
+    ]
+  },
+  "annual_f1_chassis_coverage": {
+    "seasons_range": [1950, 2026],
+    "total_unique_season_specs": 77,
+    "mandatory_visual_differentiation_gates": [
+      "2004_high_nose_v10_grooved vs 2005_raised_front_wing_trimmed_diffuser vs 2008_shark_fin_aero_appendages",
+      "2022_first_gen_18in_venturi vs 2025_converged_downwash_sidepods vs 2026_narrow_1900mm_active_aero_xz_11_teams"
+    ],
+    "asset_path_pattern": "assets/models_3d/f1/{season_year}/{constructor_id}_{chassis_code}_{variant}.glb"
+  },
+  "livery_uv_mod_templates": {
+    "template_directory": "assets/mod_templates/",
+    "uv_channel_0": "non_overlapping_livery_hull_and_wings",
+    "uv_channel_1": "ambient_occlusion_and_sponsor_decals",
+    "supported_override_formats": [".png", ".webp", ".ktx2", ".dds"],
+    "standardized_zones": [
+      "nose_cone_primary",
+      "engine_cover_and_sidepods",
+      "front_wing_endplates_and_mainplane",
+      "rear_wing_flap_and_endplates",
+      "driver_number_badge",
+      "halo_sponsor_ribbon"
+    ],
+    "historical_mod_compatibility_note": "UV islands align clean rectangular sponsor zones so 1-click community .zip mods can restore historical tobacco/sponsor liveries (e.g. Senna Marlboro McLaren) without mesh edits."
+  },
+  "driver_customization_and_social_assets": {
+    "character_rigs": ["assets/characters/driver_male_base.glb", "assets/characters/driver_female_base.glb"],
+    "blendshape_groups_for_17_fields": [
+      "face_shape",
+      "eyes_shape",
+      "eyebrows_profile",
+      "nose_profile",
+      "mouth_profile",
+      "body_height_scale",
+      "body_weight_morph"
+    ],
+    "modular_attachments": ["hair_meshes", "beard_meshes", "casual_clothing_outfits", "smartphone_props", "custom_helmet_layers"]
+  },
+  "historical_helmets_store_catalog": [
+    { "helmet_id": "helmet_legend_senna", "inspired_legend": "Ayrton Senna", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_senna.glb" },
+    { "helmet_id": "helmet_legend_schumacher", "inspired_legend": "Michael Schumacher", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_schumacher.glb" },
+    { "helmet_id": "helmet_legend_alonso", "inspired_legend": "Fernando Alonso", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_alonso.glb" },
+    { "helmet_id": "helmet_legend_hamilton", "inspired_legend": "Lewis Hamilton", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_hamilton.glb" },
+    { "helmet_id": "helmet_legend_raikkonen", "inspired_legend": "Kimi Raikkonen", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_raikkonen.glb" },
+    { "helmet_id": "helmet_legend_leclerc", "inspired_legend": "Charles Leclerc", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_leclerc.glb" },
+    { "helmet_id": "helmet_legend_prost", "inspired_legend": "Alain Prost", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_prost.glb" },
+    { "helmet_id": "helmet_legend_fangio", "inspired_legend": "Juan Manuel Fangio", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_fangio.glb" },
+    { "helmet_id": "helmet_legend_lauda", "inspired_legend": "Niki Lauda", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_lauda.glb" },
+    { "helmet_id": "helmet_legend_piquet", "inspired_legend": "Nelson Piquet", "wallet": "PremiumCurrency", "asset_path": "assets/helmets_store/helmet_legend_piquet.glb" }
+  ],
+  "collection_and_exclusive_vehicles": {
+    "career_money_vehicles": [
+      {
+        "vehicle_id": "vw_golf_gti",
+        "display_name": "Volkswagen Golf GTI 2.0 Turbo (FWD)",
+        "origin_wallet": "CareerMoney",
+        "drivetrain": "FWD",
+        "allowed_modes": ["time_trial", "multiplayer_online"],
+        "leaderboard_pool": "standard_career_vehicles",
+        "asset_path": "assets/models_3d/collection_cars/vw_golf_gti.glb"
+      },
+      {
+        "vehicle_id": "stuttgart_gt_clubsport",
+        "display_name": "Stuttgart 911 Clubsport RWD",
+        "origin_wallet": "CareerMoney",
+        "drivetrain": "RWD",
+        "allowed_modes": ["time_trial", "multiplayer_online"],
+        "leaderboard_pool": "standard_career_vehicles",
+        "asset_path": "assets/models_3d/collection_cars/stuttgart_gt_clubsport.glb"
+      }
+    ],
+    "team_merit_reward_vehicles": [
+      {
+        "vehicle_id": "mercedes_w11_2020",
+        "display_name": "Mercedes-AMG F1 W11 EQ Performance (2020)",
+        "required_constructor_id": "mercedes",
+        "min_award_season": 2021,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/2020/mercedes_w11_reward.glb"
+      },
+      {
+        "vehicle_id": "ferrari_f2004_2004",
+        "display_name": "Scuderia Ferrari F2004 V10 (2004)",
+        "required_constructor_id": "ferrari",
+        "min_award_season": 2005,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/2004/ferrari_f2004_reward.glb"
+      },
+      {
+        "vehicle_id": "mclaren_mp4_4_1988",
+        "display_name": "McLaren MP4/4 Honda V6 Turbo (1988)",
+        "required_constructor_id": "mclaren",
+        "min_award_season": 1989,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/1988/mclaren_mp4_4_reward.glb"
+      }
+    ],
+    "premium_currency_exclusive_vehicles": [
+      {
+        "vehicle_id": "hyperion_valkyrie_track_pro",
+        "display_name": "Hyperion V12 AMR Track Prototype",
+        "origin_wallet": "PremiumCurrency",
+        "drivetrain": "RWD",
+        "allowed_modes": ["time_trial"],
+        "blocked_modes": ["multiplayer_online", "career", "grand_prix", "championship"],
+        "leaderboard_pool": "exclusive_premium_only",
+        "asset_path": "assets/models_3d/collection_cars/hyperion_valkyrie_track_pro.glb"
+      },
+      {
+        "vehicle_id": "milano_tipo_159_oro_edition",
+        "display_name": "Milano Tipo 159 Supercharged Oro Edition",
+        "origin_wallet": "PremiumCurrency",
+        "drivetrain": "RWD",
+        "allowed_modes": ["time_trial"],
+        "blocked_modes": ["multiplayer_online", "career", "grand_prix", "championship"],
+        "leaderboard_pool": "exclusive_premium_only",
+        "asset_path": "assets/models_3d/collection_cars/milano_tipo_159_oro_edition.glb"
+      }
+    ]
+  }
+}

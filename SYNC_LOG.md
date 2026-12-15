@@ -71,3 +71,19 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Atualizado — `SYNC_LOG.md`
 
 <!-- multi-ia sha256 289c146b5d58e6057bb03bacad331ed28fbea9ce4a206f548eac00f6d15b4f82 -->
+
+
+## 2026-12-15 11:55 UTC — FASE 0: Preparação da branch feat/core-gemini, Git LFS e 4 contratos faltantes em schemas/
+- Testes — 39/39 testes xUnit do Codex aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`) e 6/6 contratos JSON em `schemas/` validados sintaticamente.
+- Dependências para Claude — Destravada a produção em `feat/art-ui-claude` com `schemas/art_manifest.json` (hierarquia `.glb`, LODs PC Ultra 10–20 GB+ vs. Mobile ≤ 30 GB, UVs de mods, capacetes históricos e veículos) e `schemas/ui_screens.json` (16 telas obrigatórias, Menu Principal, Créditos exclusivos de Ruan Matheus Gleydson Correia de Moraes / Ruan Moraes e separação visual `CareerMoney` vs. `PremiumCurrency`).
+- Dependências para Codex — Nenhuma quebra em `src/F1SimCore.Physics/` ou `tests/F1Sim.Tests/`; `schemas/modular_packages_schema.json` e `schemas/mods_manifest_schema.json` publicados alinhados a `PagedAssetReader` e `CompetitionPolicy`.
+- Auditoria de ferramentas/MCPs — Repositório `https://github.com/ytnesca/f1-game-multifator.git` (`gh` + Git LFS 3.4.1), `.NET 8.0`, `Godot 4.3 Mono`, `gdrive` CLI (pasta `Aplicativos`) e acesso HTTP direto à API Jolpica-F1 (`https://api.jolpi.ca/ergast/f1/`) ativos e verificados. Sessão executada na VM Linux remota do Antigravity (sem MCP Desktop Remote Windows direto para `C:\Users\ytnes\F1-game-Multifato`; sincronização integral via branch remota `origin/feat/core-gemini` e Google Drive).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `.gitattributes`
+  - Criado — `schemas/art_manifest.json`
+  - Criado — `schemas/ui_screens.json`
+  - Criado — `schemas/modular_packages_schema.json`
+  - Criado — `schemas/mods_manifest_schema.json`
+  - Alterado — `ARCHITECTURE_CONTRACT.md`
+  - Atualizado — `SYNC_LOG.md`

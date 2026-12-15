@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "project": "F1Sim1950To2026",
+  "archive_format": ".zip",
+  "manifest_filename_at_root": "mod_manifest.json",
+  "install_directories": {
+    "pc": "./mods/",
+    "mobile": "user://mods/"
+  },
+  "non_destructive_overlay_rules": {
+    "never_modify_base_game_files": true,
+    "never_override_physics_performance_in_online_multiplayer": true,
+    "allow_1_click_enable_disable_uninstall": true,
+    "reject_zip_slip_path_traversal": true
+  },
+  "supported_override_targets": {
+    "team_identities": {
+      "fields": [
+        "season_year",
+        "target_constructor_id",
+        "display_constructor_name",
+        "display_chassis_name",
+        "display_engine_badge",
+        "primary_hex",
+        "secondary_hex",
+        "accent_hex",
+        "logo_texture_relpath"
+      ]
+    },
+    "liveries_and_historical_sponsors": {
+      "fields": [
+        "season_year",
+        "target_constructor_id",
+        "albedo_texture_relpath",
+        "orm_texture_relpath",
+        "sponsor_decal_texture_relpath",
+        "historical_preset_tag"
+      ],
+      "example_use_case": "Restoring 1988 Ayrton Senna McLaren MP4/4 historical Marlboro sponsor livery and badges via external community .zip"
+    },
+    "driver_and_helmet_overrides": {
+      "fields": [
+        "season_year",
+        "target_driver_id",
+        "display_driver_name",
+        "driver_number",
+        "helmet_texture_relpath"
+      ]
+    },
+    "brand_and_track_signage_overrides": {
+      "fields": [
+        "circuit_id",
+        "gantry_banner_texture_relpath",
+        "brake_board_sponsor_texture_relpath"
+      ]
+    }
+  },
+  "required_manifest_fields": [
+    "mod_id",
+    "mod_name",
+    "mod_version",
+    "author",
+    "compatible_schema_version",
+    "season_scope",
+    "sha256_files"
+  ]
+}
