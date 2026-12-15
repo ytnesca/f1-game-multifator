@@ -118,6 +118,37 @@ public sealed class SeasonProfileTests
         Assert.True(state.BaseStandingWaterMm < equilibrium);
     }
 
+    [Theory]
+    [InlineData("vegas", 15.5f, 19.5f, 0.26f, 8f, 0.011f)]
+    [InlineData("phoenix", 27f, 42f, 0.24f, 9f, 0.011f)]
+    [InlineData("baku", 24f, 37f, 0.50f, 14f, 0.010f)]
+    public void OfflineClimateMatchesDirectRainAndDrying(string circuit, float ambient, float dryTrack,
+        float humidity, float peakRain, float drainage)
+    {
+        var offline = WeatherTrackLutState.Create(WeatherCondition.HeavyRain);
+        offline.ApplyCircuitClimate(circuit);
+        Assert.Equal(ambient, offline.AmbientTempC);
+        Assert.Equal(WeatherCondition.HeavyRain, offline.Condition);
+        Assert.Equal(peakRain / 60f, offline.RainIntensityMmPerMin, 6);
+        Assert.Equal(peakRain / (3600f * drainage), offline.BaseStandingWaterMm, 6);
+
+        // Check humidity through evaporation, starting from the same water depth after rain.
+        float initialWater = offline.BaseStandingWaterMm;
+        offline.Condition = WeatherCondition.Dry;
+        offline.ApplyCircuitClimate(circuit);
+        Assert.Equal(dryTrack, offline.TrackTempC);
+        var direct = WeatherTrackLutState.Create(WeatherCondition.Dry);
+        direct.ApplyClimateParameters(ambient, dryTrack, offline.AltitudeMeters, humidity, peakRain, drainage, false);
+        offline.BaseStandingWaterMm = direct.BaseStandingWaterMm = initialWater;
+        for (int second = 0; second < 60; ++second)
+        {
+            offline.StepEnvironmentZeroAlloc(1f);
+            direct.StepEnvironmentZeroAlloc(1f);
+        }
+        Assert.True(offline.BaseStandingWaterMm < initialWater);
+        Assert.Equal(direct.BaseStandingWaterMm, offline.BaseStandingWaterMm, 6);
+    }
+
     [Fact]
     public void ClimateUsesDryTemperatureDrizzleScalingAndMinimumDrainage()
     {
