@@ -135,3 +135,25 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `F1Simulator1950To2026.sln`
   - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 12:09 UTC — FASE 4: Economia Dual isolada, Loja Ética Premium, Galeria de Troféus/W11, Mods 1-clique, Multiplayer-Ready 20p e Créditos Exclusivos
+- Testes — 53/53 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`: 39 testes do Codex 100% preservados + 14 testes cobrindo Fases 1 a 4), 6/6 schemas JSON validados por `CreditsAndSchemaContractVerifier` e build `.NET 8` limpo nos 11 projetos da solução.
+- Dependências para Claude — Prontos para ligação direta na UI (`feat/art-ui-claude`): `EthicalPremiumStoreService` (pacotes de recarga, capacetes históricos de Senna, Schumacher, Alonso, Hamilton, Räikkönen, Leclerc, Prost, Fangio, Lauda e Piquet, comemorações e selo `"Apenas Time Trial Exclusivo — Bloqueado no Multiplayer"`), `TrophiesAndTeamGiftCollectionService` (Tela 13), `ModManagerService` (importação `.zip` 1-clique na Tela 14), `SessionLobbyService` (lobby de 20 jogadores) e `OfficialCreditsMetadata` (Tela de Créditos exibindo exclusivamente **Ruan Matheus Gleydson Correia de Moraes (Ruan Moraes)** como Produtor).
+- Dependências para Codex — Isolamento econômico auditado via reflexão sem qualquer rota de conversão entre `CareerMoneyWallet` e `PremiumCurrencyVault`, `SegregatedTimeTrialLeaderboardService` e `SessionLobbyService` acoplados diretamente a `CompetitionPolicy` (`CanEnterOnline`, `TimeTrialPool`, `CanClaimW11`), e `NetworkInputPacket` (12 bytes) / `RaceStateSnapshot` compatíveis com `DriverCommandStruct` e `VehiclePhysicsState` a 120 Hz.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `src/StorePremium/F1Sim.StorePremium.csproj`
+  - Criado — `src/StorePremium/DualEconomyAndEthicalStoreService.cs`
+  - Criado — `src/TrophiesCollection/F1Sim.TrophiesCollection.csproj`
+  - Criado — `src/TrophiesCollection/TrophiesAndTeamGiftCollectionService.cs`
+  - Criado — `src/Mods/F1Sim.Mods.csproj`
+  - Criado — `src/Mods/ModManagerService.cs`
+  - Criado — `src/NetworkReady/F1Sim.NetworkReady.csproj`
+  - Criado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Criado — `src/Core/CreditsAndSchemaContractVerifier.cs`
+  - Criado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Criado — `build/verify_core_gemini_pipeline.sh`
+  - Alterado — `F1Simulator1950To2026.sln`
+  - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
+  - Atualizado — `SYNC_LOG.md`
