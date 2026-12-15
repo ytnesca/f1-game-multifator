@@ -26,15 +26,26 @@ var teams = map[string]team{
 	"feat/core-gemini": {"gemini", "Gemini Carbon High (Antigravity)", []string{
 		"src/Core/", "src/Career/", "src/ModularDownload/", "src/EconomySocial/",
 		"src/Mods/", "src/TrophiesCollection/", "src/StorePremium/", "src/NetworkReady/",
-		"data/seasons/", "data/calendars/", "build/",
+		"data/seasons/", "data/calendars/", "data/climates.json", "build/", "schemas/",
+		".gitattributes", "F1Simulator1950To2026.sln", contract,
 	}},
 	"feat/art-ui-claude": {"claude", "Claude High (Google Flow e Blender)", []string{
 		"assets/models_3d/f1/", "assets/models_3d/collection_cars/", "assets/tracks_3d/",
 		"assets/textures/", "assets/characters/", "assets/helmets_store/", "assets/mod_templates/",
 		"ui/screens/", "ui/hud/", "ui/themes/",
+		"src/F1Sim.GodotClient/Scenes/", "src/F1Sim.GodotClient/Shaders/",
+		"src/F1Sim.GodotClient/Scripts/ProceduralCarMeshGenerator.cs",
+		"src/F1Sim.GodotClient/Scripts/GodotTrackAndLutBuilder3D.cs",
 	}},
 	"feat/physics-codex": {"codex", "Codex Astra Ultra", []string{
 		"src/Physics/", "src/AI_Collision/", "src/Assists/", "src/InputMobile/", "src/Streaming/", "tests/",
+		"src/F1SimCore.Physics/",
+		"src/F1Sim.GodotClient/Scripts/TrackTouchOverlay.cs",
+		"src/F1Sim.GodotClient/Scripts/MultiSchemeInputAndCameraDirector.cs",
+		"src/F1Sim.GodotClient/Scripts/AdaptiveFrameGovernor.cs",
+		"src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Driving.cs",
+		"src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Seasons.cs",
+		"src/F1Sim.GodotClient/Scripts/SimulationBootstrap.Seasons.cs",
 	}},
 }
 
@@ -63,6 +74,7 @@ type repo struct {
 	dir, branch, head string
 	team
 	architecture, log []byte
+	logComparison     *logComparison
 }
 
 func (r repo) git(args ...string) ([]byte, error) {
@@ -72,6 +84,9 @@ func (r repo) git(args ...string) ([]byte, error) {
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
 		return nil, fmt.Errorf("git %s: %w • %s", args[0], err, bytes.TrimSpace(exit.Stderr))
+	}
+	if err == nil && r.logComparison != nil && len(args) == 2 && args[0] == "show" {
+		out = r.logComparison.forValidation(args[1], out)
 	}
 	return out, err
 }
@@ -147,7 +162,7 @@ func run(args []string) error {
 			return errors.New(usage)
 		}
 		fmt.Printf("=== %s ===\n%s\n=== %s ===\n%s\n", contract, r.architecture, logFile, r.log)
-		fmt.Printf("%s • %s • %.12s\nPastas desta branch\n  %s\n", r.name, r.branch, r.head, strings.Join(r.roots, "\n  "))
+		fmt.Printf("%s • %s • %.12s\nPastas e arquivos desta branch\n  %s\n", r.name, r.branch, r.head, strings.Join(r.roots, "\n  "))
 		if lfs, err := r.git("lfs", "version"); err == nil {
 			fmt.Printf("%s", lfs)
 		} else {

@@ -113,20 +113,39 @@ func TestMarcoPorEquipe(t *testing.T) {
 		{"feat/core-gemini", "codex", "claude", []string{
 			"src/Core/ação rápida.cs", "src/Career/a.cs", "src/ModularDownload/a.cs", "src/EconomySocial/a.cs",
 			"src/Mods/a.cs", "src/TrophiesCollection/a.cs", "src/StorePremium/a.cs", "src/NetworkReady/a.cs",
-			"data/seasons/1950.json", "data/seasons/2026.json", "data/calendars/a.json", "build/a.sh"}},
+			"data/seasons/1950.json", "data/seasons/2026.json", "data/calendars/1950.json", "data/calendars/2026.json",
+			"data/climates.json", "build/a.sh", "schemas/physics_contract.json", ".gitattributes",
+			"F1Simulator1950To2026.sln", "ARCHITECTURE_CONTRACT.md"}},
 		{"feat/art-ui-claude", "gemini", "codex", []string{
 			"assets/models_3d/f1/edição especial.txt", "assets/models_3d/collection_cars/a.txt", "assets/tracks_3d/a.txt",
 			"assets/textures/a.txt", "assets/characters/a.txt", "assets/helmets_store/a.txt", "assets/mod_templates/a.txt",
-			"ui/screens/a.txt", "ui/hud/a.txt", "ui/themes/a.txt"}},
+			"ui/screens/a.txt", "ui/hud/a.txt", "ui/themes/a.txt",
+			"src/F1Sim.GodotClient/Scenes/MainSimulation.tscn",
+			"src/F1Sim.GodotClient/Shaders/TrackWeatherLutUnified.gdshader",
+			"src/F1Sim.GodotClient/Scripts/ProceduralCarMeshGenerator.cs",
+			"src/F1Sim.GodotClient/Scripts/GodotTrackAndLutBuilder3D.cs"}},
 		{testBranch, "gemini", "claude", []string{
 			"src/Physics/força máxima.cs", "src/AI_Collision/a.cs", "src/Assists/a.cs",
-			"src/InputMobile/a.cs", "src/Streaming/a.cs", "tests/a.cs"}},
+			"src/InputMobile/a.cs", "src/Streaming/a.cs", "tests/a.cs",
+			"src/F1SimCore.Physics/Weather/WeatherLutSystem.cs",
+			"src/F1SimCore.Physics/Streaming/CompetitionPolicy.cs",
+			"src/F1Sim.GodotClient/Scripts/TrackTouchOverlay.cs",
+			"src/F1Sim.GodotClient/Scripts/MultiSchemeInputAndCameraDirector.cs",
+			"src/F1Sim.GodotClient/Scripts/AdaptiveFrameGovernor.cs",
+			"src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Driving.cs",
+			"src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Seasons.cs",
+			"src/F1Sim.GodotClient/Scripts/SimulationBootstrap.Seasons.cs"}},
 	} {
 		t.Run(tc.branch, func(t *testing.T) {
 			fixtureRepo(t, tc.branch)
 			mustRun(t, "iniciar")
 			for _, p := range tc.paths {
-				fixtureFile(t, p, "teste\n")
+				fixtureFile(t, p, "# teste\n")
+				for other, team := range teams {
+					if other != tc.branch && team.allows(p) {
+						t.Errorf("%s também permite o caminho %q de %s", other, p, tc.branch)
+					}
+				}
 			}
 			fixtureGit(t, "add", ".")
 			args := fixtureMilestone(tc.first, tc.second)
@@ -148,7 +167,11 @@ func TestMarcoPorEquipe(t *testing.T) {
 }
 
 func TestLimitesDaEquipe(t *testing.T) {
-	for _, path := range []string{"src/PhysicsExtra/a.cs", "src/F1SimCore.Physics/a.cs", "src/Core/base.cs", "ui/hud/a.txt", "fora.txt", "renomear"} {
+	for _, path := range []string{
+		"src/PhysicsExtra/a.cs", "src/F1SimCore.PhysicsExtra/a.cs", "src/Core/base.cs",
+		"src/F1Sim.GodotClient/Scripts/ProceduralCarMeshGenerator.cs", "data/climates.json",
+		"ui/hud/a.txt", "fora.txt", "renomear",
+	} {
 		t.Run(path, func(t *testing.T) {
 			fixtureRepo(t, testBranch)
 			if path == "renomear" {
@@ -163,6 +186,37 @@ func TestLimitesDaEquipe(t *testing.T) {
 				t.Fatal("o registro mudou após a rejeição")
 			}
 		})
+	}
+}
+
+func TestCalendarioForaDoIntervalo(t *testing.T) {
+	for _, name := range []string{"1949.json", "2027.json", "02026.json", "extra/2026.json"} {
+		t.Run(name, func(t *testing.T) {
+			fixtureRepo(t, "feat/core-gemini")
+			fixtureFile(t, "data/calendars/"+name, "{}\n")
+			fixtureGit(t, "add", "data")
+			expectRejection(t, fixtureMilestone("claude", "codex")...)
+		})
+	}
+}
+
+func TestCaminhosExatosETravessia(t *testing.T) {
+	// Confira os nomes brutos aqui. O Git normaliza caminhos antes de adicioná-los.
+	for _, name := range []string{
+		"data/climates.json.bak", "data/climates.json/outro", ".gitattributes.old",
+		"F1Simulator1950To2026.slnx", "ARCHITECTURE_CONTRACT.md/extra",
+		"src/F1Sim.GodotClient/Scripts/TrackTouchOverlay.cs.bak",
+		"src/F1Sim.GodotClient/Scripts/GodotTrackAndLutBuilder3D.cs/outro",
+		"src/F1Sim.GodotClient/Scripts/SimulationBootstrap.cs",
+		"src/F1SimCore.Physics/../Core/fora.cs", "src/F1Sim.GodotClient/Scenes/../Scripts/fora.cs",
+		"schemas/../tests/fora.cs", "tests/..\\src\\Core\\fora.cs", "tests/./a.cs",
+		"tests//a.cs", "tests/a.cs:extra", "/tests/a.cs", "../tests/a.cs",
+	} {
+		for branch, team := range teams {
+			if team.allows(name) {
+				t.Errorf("%s aceitou o caminho indevido %q", branch, name)
+			}
+		}
 	}
 }
 
@@ -243,5 +297,37 @@ func TestImpedeExportacaoSemMarco(t *testing.T) {
 	expectRejection(t, "pacote", "--destino", dir)
 	if files, err := os.ReadDir(dir); err != nil || len(files) > 0 {
 		t.Fatalf("pasta inesperada %v %v", files, err)
+	}
+}
+
+func TestMarcoAposTituloPreservaHistoricoEPacote(t *testing.T) {
+	fixtureRepo(t, testBranch)
+	const history = "# F1Sim\n\n## Marco anterior\n- Resultado anterior\n"
+	fixtureFile(t, testLog, history)
+	fixtureGit(t, "add", testLog)
+	fixtureCommit(t)
+	fixtureFile(t, "tests/a.cs", "teste\n")
+	fixtureGit(t, "add", "tests")
+	mustRun(t, fixtureMilestone("gemini", "claude")...)
+	entry := strings.TrimPrefix(readFixture(t, testLog), history+"\n\n")
+	top := "# F1Sim\n\n" + entry + strings.TrimPrefix(history, "# F1Sim\n")
+	for _, tampered := range []string{
+		strings.Replace(top, "Resultado anterior", "editado", 1),
+		strings.Replace(top, "# F1Sim", "# Novo título", 1),
+		strings.Replace(top, "tests/a.cs", "tests/falso.cs", 1),
+	} {
+		fixtureFile(t, testLog, tampered)
+		fixtureGit(t, "add", testLog)
+		expectRejection(t, "verificar")
+	}
+	fixtureFile(t, testLog, top)
+	fixtureGit(t, "add", testLog)
+	mustRun(t, "verificar")
+	fixtureCommit(t)
+	dir := t.TempDir()
+	mustRun(t, "pacote", "--destino", dir)
+	patch := checkZip(t, dir)
+	if !strings.Contains(patch, "## Marco anterior") {
+		t.Fatal("o patch deve manter a nova seção antes do marco anterior")
 	}
 }

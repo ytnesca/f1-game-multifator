@@ -5,11 +5,11 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os/exec"
 	"strconv"
 	"strings"
 	"unicode"
-	"unicode/utf8"
 )
 
 type change struct {
@@ -24,29 +24,72 @@ type milestone struct {
 }
 
 func (t team) allows(path string) bool {
-	if !utf8.ValidString(path) || strings.IndexFunc(path, unicode.IsControl) >= 0 ||
-		strings.ContainsAny(path, "\\\x60") {
+	// O Git usa "/" em todos os sistemas. Rejeite componentes ambíguos antes
+	// de comparar permissões, sem normalizar um caminho em outro.
+	if !fs.ValidPath(path) || strings.IndexFunc(path, unicode.IsControl) >= 0 ||
+		strings.ContainsAny(path, "\\:\x60") {
 		return false
 	}
 	for _, root := range t.roots {
-		if strings.HasPrefix(path, root) {
-			if root == "data/seasons/" {
-				name := strings.TrimPrefix(path, root)
-				if len(name) == len("1950.json") && strings.HasSuffix(name, ".json") {
-					if year, err := strconv.Atoi(name[:4]); err == nil {
-						return year >= 1950 && year <= 2026
-					}
-				}
-			}
+		if path == root {
 			return true
 		}
+		if !strings.HasSuffix(root, "/") || !strings.HasPrefix(path, root) {
+			continue
+		}
+		if root == "data/seasons/" || root == "data/calendars/" {
+			name := strings.TrimPrefix(path, root)
+			year, ok := strings.CutSuffix(name, ".json")
+			if !ok || len(year) != 4 {
+				return false
+			}
+			n, err := strconv.Atoi(year)
+			return err == nil && n >= 1950 && n <= 2026
+		}
+		return true
 	}
 	return false
 }
 
+// O registro novo pode vir logo após o título quando outra equipe já usou
+// o fim do arquivo. Só a comparação vê o formato de acréscimo esperado pelo
+// validador. A cópia exportada e o patch preservam os bytes do commit.
+type logComparison struct {
+	base, next string
+	history    []byte
+}
+
+func (c *logComparison) forValidation(ref string, data []byte) []byte {
+	if ref == c.base {
+		c.history = data
+		return data
+	}
+	if ref != c.next || c.history == nil {
+		return data
+	}
+	old, current := lf(c.history), lf(data)
+	if strings.HasPrefix(current, old) {
+		return data
+	}
+	title, history, ok := strings.Cut(old, "\n")
+	if !ok || !strings.HasPrefix(title, "# ") || !strings.HasPrefix(history, "\n## ") {
+		return data
+	}
+	// O título, todo o histórico e sua ordem precisam permanecer intactos.
+	block, ok := strings.CutPrefix(current, title+"\n\n")
+	if !ok {
+		return data
+	}
+	entry, ok := strings.CutSuffix(block, history)
+	if !ok {
+		return data
+	}
+	return []byte(old + "\n\n" + entry)
+}
+
 // A preparação compara o índice com HEAD. A exportação compara dois commits
 // fixos, sem incorporar edições locais posteriores ou o índice atual.
-func (r repo) changes(committed bool) (milestone, error) {
+func (r *repo) changes(committed bool) (milestone, error) {
 	m := milestone{base: r.head}
 	args := []string{"diff", "--raw", "-z", "--no-abbrev", "--no-renames", "--no-ext-diff", "--ignore-submodules=none"}
 	if committed {
@@ -88,7 +131,7 @@ func (r repo) changes(committed bool) (milestone, error) {
 			continue
 		}
 		if !r.allows(c.path) {
-			return m, fmt.Errorf("%q fora das pastas de %s", c.path, r.branch)
+			return m, fmt.Errorf("%q fora dos caminhos permitidos em %s", c.path, r.branch)
 		}
 		if c.status != "D" && ((c.status != "A" && c.status != "M") || (fields[1] != "100644" && fields[1] != "100755")) {
 			return m, fmt.Errorf("resolva o conflito ou verifique o tipo de arquivo de %q", c.path)
@@ -98,6 +141,15 @@ func (r repo) changes(committed bool) (milestone, error) {
 	}
 	if len(m.files) == 0 {
 		return m, errors.New("nenhuma alteração de projeto para o marco")
+	}
+	// register e validate usam cópias de repo. A comparação fica restrita a
+	// essas leituras do histórico, sem afetar writeSnapshot.
+	if m.hasLog {
+		next := ":" + logFile
+		if committed {
+			next = r.head + next
+		}
+		r.logComparison = &logComparison{base: m.base + ":" + logFile, next: next}
 	}
 	m.digest = fmt.Sprintf("%x", h.Sum(nil))
 	return m, r.checkLFS(m.files, committed)

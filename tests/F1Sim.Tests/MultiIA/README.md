@@ -15,15 +15,23 @@ Se precisar de uma nova cópia para o Codex, use `git clone --branch feat/physic
 
 ## Antes de editar
 
-Abra a branch da sua equipe e rode `multi-ia iniciar` de dentro da cópia Git. Leia integralmente os dois documentos exibidos. Confira o nome da branch, as pastas e as pendências do marco anterior. Cada equipe deve usar seu próprio checkout. Combine as mudanças de interfaces através do registro. O utilitário não troca de branch, não altera a configuração do Git e não instala hooks.
+Abra a branch da sua equipe e rode `multi-ia iniciar` de dentro da cópia Git. Leia integralmente os dois documentos exibidos. Confira o nome da branch, os caminhos permitidos e as pendências do marco anterior. Cada equipe deve usar seu próprio checkout. Combine as mudanças de interfaces através do registro. O utilitário não troca de branch, não altera a configuração do Git e não instala hooks.
 
 | Equipe e branch | Pastas exclusivas | Dependências a informar |
 | --- | --- | --- |
-| Gemini Carbon High (Antigravity) · `feat/core-gemini` | `src/Core/`, `src/Career/`, `src/ModularDownload/`, `src/EconomySocial/`, `src/Mods/`, `src/TrophiesCollection/`, `src/StorePremium/`, `src/NetworkReady/`, `data/seasons/` (1950–2026), `data/calendars/`, `build/` | `--claude` e `--codex` |
-| Claude High (Google Flow e Blender) · `feat/art-ui-claude` | `assets/models_3d/f1/`, `assets/models_3d/collection_cars/`, `assets/tracks_3d/`, `assets/textures/`, `assets/characters/`, `assets/helmets_store/`, `assets/mod_templates/`, `ui/screens/`, `ui/hud/`, `ui/themes/` | `--gemini` e `--codex` |
-| Codex Astra Ultra · `feat/physics-codex` | `src/Physics/`, `src/AI_Collision/`, `src/Assists/`, `src/InputMobile/`, `src/Streaming/`, `tests/` | `--gemini` e `--claude` |
+| Gemini Carbon High (Antigravity) · `feat/core-gemini` | `src/Core/`, `src/Career/`, `src/ModularDownload/`, `src/EconomySocial/`, `src/Mods/`, `src/TrophiesCollection/`, `src/StorePremium/`, `src/NetworkReady/`, `data/seasons/`, `data/calendars/`, `build/`, `schemas/` | `--claude` e `--codex` |
+| Claude High (Google Flow e Blender) · `feat/art-ui-claude` | `assets/models_3d/f1/`, `assets/models_3d/collection_cars/`, `assets/tracks_3d/`, `assets/textures/`, `assets/characters/`, `assets/helmets_store/`, `assets/mod_templates/`, `ui/screens/`, `ui/hud/`, `ui/themes/`, `src/F1Sim.GodotClient/Scenes/`, `src/F1Sim.GodotClient/Shaders/` | `--gemini` e `--codex` |
+| Codex Astra Ultra · `feat/physics-codex` | `src/Physics/`, `src/AI_Collision/`, `src/Assists/`, `src/InputMobile/`, `src/Streaming/`, `src/F1SimCore.Physics/`, `tests/` | `--gemini` e `--claude` |
 
-Esta lista segue o protocolo de 14/12/2026. A permissão mais ampla do contrato anterior para `src/F1SimCore.Physics/`, o cliente Godot e outras pastas de arte fica fora desta lista. O único arquivo da raiz que o comando `registrar` atualiza é `SYNC_LOG.md`.
+Nas pastas `data/seasons/` e `data/calendars/`, use arquivos anuais diretamente na pasta, de `1950.json` a `2026.json`, inclusive. Os demais caminhos terminados em `/` incluem todas as subpastas.
+
+| Equipe | Arquivos exclusivos com caminho exato |
+| --- | --- |
+| Gemini | `data/climates.json`, `.gitattributes`, `F1Simulator1950To2026.sln`, `ARCHITECTURE_CONTRACT.md` |
+| Claude | `src/F1Sim.GodotClient/Scripts/ProceduralCarMeshGenerator.cs`, `src/F1Sim.GodotClient/Scripts/GodotTrackAndLutBuilder3D.cs` |
+| Codex | `src/F1Sim.GodotClient/Scripts/TrackTouchOverlay.cs`, `src/F1Sim.GodotClient/Scripts/MultiSchemeInputAndCameraDirector.cs`, `src/F1Sim.GodotClient/Scripts/AdaptiveFrameGovernor.cs`, `src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Driving.cs`, `src/F1Sim.GodotClient/Scripts/DualHudAndModalsPtBr.Seasons.cs`, `src/F1Sim.GodotClient/Scripts/SimulationBootstrap.Seasons.cs` |
+
+As permissões de arquivo valem somente para o nome completo. Use caminhos relativos à raiz, separados por `/`, sem componentes `.`, `..` ou vazios. O único arquivo compartilhado que o comando `registrar` atualiza é `SYNC_LOG.md`.
 
 ## Ao concluir um marco
 
@@ -35,13 +43,15 @@ Nos comandos abaixo, use o caminho completo do executável se ele estiver fora d
 
 A conferência atua nos arquivos preparados pelo Git. Os demais arquivos locais ficam fora do commit e do pacote. A ferramenta trata uma renomeação como remoção e criação para validar os dois caminhos. Rejeita outras branches, alterações em pastas alheias, histórico reescrito e mudanças nos arquivos preparados após o registro. O código de saída é 0 para sucesso e 1 para falha.
 
+Se duas branches partirem da mesma base e a outra equipe já tiver acrescentado um marco ao final, você pode mover apenas o bloco recém-gerado para logo abaixo do título principal, antes da primeira seção `##`. Deixe uma linha em branco entre as seções. Preserve todo o texto anterior na ordem original. O comando `verificar` confere o registro nas duas posições e `pacote` mantém a ordem gravada no commit.
+
 Se mudar o conteúdo depois de registrar, revise `git diff HEAD -- SYNC_LOG.md`, preserve o histórico e retire somente a sua seção ainda sem commit, incluindo as linhas em branco que a antecedem. Prepare o log restaurado e os arquivos finais, depois repita o registro. Se houver alterações de outra equipe no log, integre-as antes de preparar o próximo marco.
 
 ## GitHub LFS e Google Drive
 
 A ferramenta usa as regras de atributos existentes no repositório. Nos arquivos com `filter=lfs` ela valida os ponteiros preparados com `git lfs pointer --check --strict`. Isso verifica o formato local. Para conferir os objetos use `git lfs fsck HEAD` e confira o resultado do push. Em uma nova cópia, use `git lfs pull` para receber os objetos. As equipes responsáveis pelo repositório definem quais arquivos entram no LFS.
 
-Depois do commit, execute `multi-ia pacote --destino "G:\Meu Drive\aplicativos"` ou escolha uma pasta local existente. Mantenha o ZIP fora do checkout. O comando informa o caminho e o SHA-256 e preserva arquivos anteriores com o mesmo nome. O Google Drive para computador faz a transferência se a pasta estiver sincronizada. Confira o arquivo na conta de destino. Nenhuma senha ou chave é necessária para gerar o ZIP local.
+Depois do commit, execute `multi-ia pacote --destino "F:\Meu Drive\Aplicativos"` ou escolha uma pasta local existente. Mantenha o ZIP fora do checkout. O comando informa o caminho e o SHA-256 e preserva arquivos anteriores com o mesmo nome. O Google Drive para computador faz a transferência se a pasta estiver sincronizada. Confira o arquivo na conta de destino. Nenhuma senha ou chave é necessária para gerar o ZIP local.
 
 O pacote cobre o último commit de marco da branch, com um único pai. Contém os dois documentos, instruções e `marco.patch`. O patch inclui ponteiros LFS e alterações binárias comuns. Aplique-o somente sobre a versão pai indicada pelo Git. O ZIP de marco complementa o repositório e requer a base do projeto. Evite registrar segredos nos textos do log.
 
@@ -68,7 +78,7 @@ Os testes usam repositórios temporários. O teste com ponteiro real requer Git 
 | ID | Regra | Arquivo e identificador | Validação |
 | --- | --- | --- | --- |
 | IA-01 | Leitura prévia e branch | `main.go` · `openRepo`, `contract`, `logFile` | `TestIniciarExibeOsDoisDocumentos`, `TestDocumentosEBranchObrigatorios` |
-| IA-02 | Propriedade e temporadas | `main.go` · `teams` e `scope.go` · `allows`, `changes` | `TestMarcoPorEquipe`, `TestLimitesDaEquipe`, `TestAnoForaDoIntervalo` |
+| IA-02 | Propriedade, temporadas e calendários | `main.go` · `teams` e `scope.go` · `allows`, `changes` | `TestMarcoPorEquipe`, `TestLimitesDaEquipe`, `TestAnoForaDoIntervalo`, `TestCalendarioForaDoIntervalo`, `TestCaminhosExatosETravessia` |
 | IA-03 | Registro, dependências e integridade | `log.go` · `labels`, `prefixes`, `register`, `validate` | `TestRegistroDesatualizadoOuReescrito`, `TestMudancaNoMesmoCaminhoInvalidaRegistro` |
 | IA-04 | Ponteiros LFS | `scope.go` · `checkLFS` | `TestPonteiroLFS` |
 | IA-05 | ZIP do marco e destino sincronizado | `package.go` · `export`, `writeSnapshot` | `TestPacoteUsaApenasCommitEPermiteReaplicar` |

@@ -231,4 +231,45 @@ public sealed class StreamingAndEconomyTests
         Assert.False(CompetitionPolicy.CanClaimW11(team, referenceYear + 1, false));
         Assert.True(CompetitionPolicy.CanClaimW11(team, referenceYear + 1, true));
     }
+
+    // Canonical IDs and constructor keys for the ten meritGiftCar season records.
+    [Theory]
+    [InlineData("alfa_158_1950", "alfa", 1950)]
+    [InlineData("lotus_79_1978", "team_lotus", 1978)]
+    [InlineData("mclaren_mp4_4_1988", "mclaren", 1988)]
+    [InlineData("williams_fw14b_1992", "williams", 1992)]
+    [InlineData("benetton_b195_1995", "benetton", 1995)]
+    [InlineData("ferrari_f2004_2004", "ferrari", 2004)]
+    [InlineData("renault_r25_2005", "renault", 2005)]
+    [InlineData("brawn_bgp001_2009", "brawn", 2009)]
+    [InlineData("mercedes_w11_2020", "mercedes", 2020)]
+    [InlineData("red_bull_rb19_2023", "red_bull", 2023)]
+    public void TeamGift_RequiresMeritMatchingConstructorAndLaterSeason(string modelId, string constructor, int origin)
+    {
+        Assert.EndsWith($"_{origin}", modelId);
+        int firstEligible = origin + 1;
+        string other = constructor == "ferrari" ? "mercedes" : "ferrari";
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(constructor, constructor, origin, origin - 1, true));
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(constructor, constructor, origin, origin, true));
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(constructor, other, origin, firstEligible, true));
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(constructor, constructor, origin, firstEligible, false));
+        Assert.True(CompetitionPolicy.CanClaimTeamGiftCar(constructor, constructor, origin, firstEligible, true));
+        Assert.True(CompetitionPolicy.CanClaimTeamGiftCar(constructor, constructor.ToUpperInvariant(), origin, 2026, true));
+    }
+
+    [Fact]
+    public void TeamGift_RejectsMissingIdsAndRespectsHistoricalBounds()
+    {
+        foreach (string? invalid in new[] { null, "", "  " })
+        {
+            Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(invalid!, "alfa", 1950, 1951, true));
+            Assert.False(CompetitionPolicy.CanClaimTeamGiftCar("alfa", invalid!, 1950, 1951, true));
+            Assert.False(CompetitionPolicy.CanClaimTeamGiftCar(invalid!, invalid!, 1950, 1951, true));
+        }
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar("alfa", "alfa", 1949, 1951, true));
+        Assert.False(CompetitionPolicy.CanClaimTeamGiftCar("alfa", "alfa", 1950, 2027, true));
+        Assert.True(CompetitionPolicy.CanClaimTeamGiftCar("mclaren", "McLaren", 2025, 2026, true));
+        Assert.True(CompetitionPolicy.CanClaimW11("MERCEDES", 2021, true));
+        Assert.False(CompetitionPolicy.CanClaimW11("mercedes", 2027, true));
+    }
 }

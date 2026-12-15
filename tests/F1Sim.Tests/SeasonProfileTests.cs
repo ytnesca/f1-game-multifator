@@ -75,6 +75,95 @@ public sealed class SeasonProfileTests
         Assert.True(wet < unswept);
     }
 
+    [Theory]
+    [InlineData("losail", 33f)]
+    [InlineData("yas_marina_1_1", 34.5f)]
+    public void DesertProfileClearsRainAndStandingWater(string circuit, float dryTemp)
+    {
+        var state = WeatherTrackLutState.Create(WeatherCondition.HeavyRain);
+        state.ApplyCircuitClimate(circuit);
+        Assert.Equal(WeatherCondition.Dry, state.Condition);
+        Assert.Equal(dryTemp, state.TrackTempC);
+        Assert.Equal(0f, state.RainIntensityMmPerMin);
+        Assert.Equal(0f, state.BaseStandingWaterMm);
+        for (int tick = 0; tick < 120; tick++)
+            state.StepEnvironmentZeroAlloc(1f / 120f);
+        state.SampleSectorLut(0.5f, false, out _, out float depth);
+        Assert.Equal(0f, depth);
+    }
+
+    [Theory]
+    [InlineData("interlagos_1_1", 765f)]
+    [InlineData("baku", -28f)]
+    [InlineData("vegas", 610f)]
+    [InlineData("phoenix", 331f)]
+    [InlineData("miami", 2f)]
+    [InlineData("albert_park", 10f)]
+    [InlineData("zandvoort", 3f)]
+    [InlineData("madring", 655f)]
+    [InlineData("spa", 415f)]
+    [InlineData("silverstone", 153f)]
+    [InlineData("rodriguez", 2240f)]
+    public void GeographicProfilesAcceptSignedAltitudeAndRain(string circuit, float altitude)
+    {
+        var state = WeatherTrackLutState.Create(WeatherCondition.HeavyRain, altitudeM: 0f);
+        state.ApplyCircuitClimate(circuit);
+        Assert.Equal(altitude, state.AltitudeMeters);
+        Assert.True(state.RainIntensityMmPerMin > 0f);
+        float equilibrium = state.BaseStandingWaterMm;
+        Assert.True(float.IsFinite(equilibrium) && equilibrium > 0f);
+        state.BaseStandingWaterMm = 0f;
+        state.StepEnvironmentZeroAlloc(1f);
+        Assert.Equal(state.RainIntensityMmPerMin / 60f, state.BaseStandingWaterMm, 6);
+        Assert.True(state.BaseStandingWaterMm < equilibrium);
+    }
+
+    [Fact]
+    public void ClimateUsesDryTemperatureDrizzleScalingAndMinimumDrainage()
+    {
+        var state = WeatherTrackLutState.Create(WeatherCondition.Dry);
+        state.ApplyCircuitClimate("interlagos");
+        Assert.Equal(39f, state.TrackTempC);
+        Assert.Equal(0f, state.BaseStandingWaterMm);
+        state.Condition = WeatherCondition.LightDrizzle;
+        state.ApplyClimateParameters(20f, 30f, -28f, 0.5f, 60f, 0f, false);
+        Assert.Equal(22f, state.TrackTempC);
+        Assert.Equal(0.35f, state.RainIntensityMmPerMin, 5);
+        Assert.Equal(0.35f / 0.06f, state.BaseStandingWaterMm, 5);
+        state.StepEnvironmentZeroAlloc(1f);
+        Assert.True(float.IsFinite(state.BaseStandingWaterMm));
+        state.ApplyCircuitClimate("unknown_1_1");
+        Assert.Equal(-28f, state.AltitudeMeters);
+        state.ApplyClimateParameters(26f, 41f, 4f, 0.5f, 100f, 0f, true);
+        Assert.Equal(WeatherCondition.Dry, state.Condition);
+        Assert.Equal(41f, state.TrackTempC);
+        Assert.Equal(0f, state.BaseStandingWaterMm);
+        Assert.Equal(0f, state.RainIntensityMmPerMin);
+    }
+
+    [Fact]
+    public void ClimateParametersAndWarmedCircuitLookupsAllocateZeroBytes()
+    {
+        var state = WeatherTrackLutState.Create(WeatherCondition.HeavyRain);
+        state.ApplyCircuitClimate("interlagos_1_1");
+        state.ApplyClimateParameters(25f, 38f, 765f, 0.7f, 78f, 0.0085f, true);
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 4096; ++i)
+        {
+            state.Condition = WeatherCondition.HeavyRain;
+            state.ApplyClimateParameters(25f, 38f, 765f, 0.7f, 78f, 0.0085f, (i & 1) == 0);
+            state.StepEnvironmentZeroAlloc(1f / 120f);
+        }
+        long afterParameters = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 4096; ++i)
+            state.ApplyCircuitClimate((i & 1) == 0 ? "brianza_1_1" : "interlagos_1_1");
+        long afterLookups = GC.GetAllocatedBytesForCurrentThread();
+        Assert.Equal(0L, afterParameters - start);
+        Assert.Equal(0L, afterLookups - afterParameters);
+        Assert.Equal(765f, state.AltitudeMeters);
+        Assert.Equal(1.3f, state.RainIntensityMmPerMin, 5);
+    }
+
     [Fact]
     public void GolfLaunchUsesFrontAxleAndRoadTyres()
     {
