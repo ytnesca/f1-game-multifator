@@ -30,25 +30,78 @@ public struct WeatherTrackLutState
     private float _drainagePerSecond;
     private float _evaporationPerSecond;
 
-    // Load the geographic profile only at a session/weather boundary.
+    // Parsed once at first circuit selection, outside the simulation loop.
+    private readonly record struct CircuitClimate(string Id, float AmbientC, float TrackDryC,
+        float AltitudeMeters, float Humidity01, float PeakRainMmH, float DrainagePerSecond, bool RainDisabled)
+    {
+        public static readonly CircuitClimate[] Profiles = Load();
+
+        private static CircuitClimate[] Load()
+        {
+            using var data = SeasonProfiles.ReadProfile("Climates.json");
+            var profiles = new System.Collections.Generic.List<CircuitClimate>();
+            foreach (var entry in data.RootElement.EnumerateObject())
+            {
+                var p = entry.Value;
+                profiles.Add(new CircuitClimate(entry.Name,
+                    p.GetProperty("ambient_c").GetSingle(), p.GetProperty("track_dry_c").GetSingle(),
+                    p.GetProperty("altitude_m").GetSingle(), p.GetProperty("humidity").GetSingle(),
+                    p.GetProperty("peak_rain_mm_h").GetSingle(), p.GetProperty("drainage_per_s").GetSingle(),
+                    p.GetProperty("rain_disabled").GetBoolean()));
+            }
+            return profiles.ToArray();
+        }
+    }
+
+    /// <summary>Apply a built-in profile at circuit selection. Unknown IDs keep the track's own settings.</summary>
     public void ApplyCircuitClimate(string trackId)
     {
-        string? key = trackId switch
+        ReadOnlySpan<char> id = trackId.AsSpan();
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+        if (id.EndsWith("_1_1", comparison)) id = id[..^4];
+        if (id.Equals("brianza", comparison)) id = "monza";
+        else if (id.Equals("monte_carlo", comparison)) id = "monaco";
+        else if (id.Equals("las_vegas", comparison)) id = "vegas";
+        else if (id.Equals("mexico", comparison)) id = "rodriguez";
+
+        foreach (ref readonly var p in CircuitClimate.Profiles.AsSpan())
         {
-            "brianza_1_1" => "monza",
-            "monte_carlo_1_1" => "monaco",
-            _ => null
+            if (!id.Equals(p.Id, comparison)) continue;
+            ApplyClimateParameters(p.AmbientC, p.TrackDryC, p.AltitudeMeters, p.Humidity01,
+                p.PeakRainMmH, p.DrainagePerSecond, p.RainDisabled);
+            return;
+        }
+    }
+
+    /// <summary>Apply already sampled climate data without reading files or allocating per update.</summary>
+    public void ApplyClimateParameters(float ambientC, float trackDryC, float altitudeMeters,
+        float humidity01, float peakRainMmH, float drainagePerSecond, bool rainDisabled)
+    {
+        AmbientTempC = ambientC;
+        AltitudeMeters = altitudeMeters;
+        _drainagePerSecond = MathF.Max(0.001f, drainagePerSecond);
+        float humidity = System.Math.Clamp(humidity01, 0f, 1f);
+        _evaporationPerSecond = 0.006f * (1f - humidity) * MathF.Max(0f, ambientC) / 25f;
+
+        if (rainDisabled)
+        {
+            Condition = WeatherCondition.Dry;
+            RainIntensityMmPerMin = 0f;
+            BaseStandingWaterMm = 0f;
+            TrackTempC = trackDryC;
+            Span<float> groove = SectorDryGroove01;
+            groove.Fill(1f);
+            return;
+        }
+
+        float fraction = Condition switch
+        {
+            WeatherCondition.LightDrizzle => 0.35f,
+            WeatherCondition.HeavyRain => 1f,
+            _ => 0f
         };
-        if (key == null) return;
-        using var climates = SeasonProfiles.ReadProfile("Climates.json");
-        var p = climates.RootElement.GetProperty(key);
-        AmbientTempC = p.GetProperty("ambient_c").GetSingle();
-        AltitudeMeters = p.GetProperty("altitude_m").GetSingle();
-        float rain = Condition switch { WeatherCondition.LightDrizzle => 0.35f, WeatherCondition.HeavyRain => 1f, _ => 0f };
-        if (rain > 0f) TrackTempC = AmbientTempC + 2f;
-        RainIntensityMmPerMin = rain * p.GetProperty("peak_rain_mm_h").GetSingle() / 60f;
-        _drainagePerSecond = p.GetProperty("drainage_per_s").GetSingle();
-        _evaporationPerSecond = 0.006f * (1f - p.GetProperty("humidity").GetSingle()) * AmbientTempC / 25f;
+        TrackTempC = fraction > 0f ? ambientC + 2f : trackDryC;
+        RainIntensityMmPerMin = fraction * MathF.Max(0f, peakRainMmH) / 60f;
         BaseStandingWaterMm = RainIntensityMmPerMin / (60f * _drainagePerSecond);
     }
 

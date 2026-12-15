@@ -1,5 +1,36 @@
 # SYNC LOG — F1Sim 1950–2026
 
+## 2026-12-15 13:13 UTC — Clima offline de Las Vegas, Phoenix e Baku
+- Testes — Os três novos casos falharam com os dados antigos e passaram após a correção. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 68/68 casos. Cliente Godot .NET compilado em Release sem avisos ou erros. ApexLab passou em 38/38. No Godot, validei os oito campos de cada perfil, chuva, poças e secagem durante 60 segundos. Os outros 12 perfis foram preservados.
+- Dependências para Gemini — Valores canônicos fornecidos pelo usuário para o perfil offline. Umidade e pico em mm/h são 26% e 8 em vegas, 24% e 9 em phoenix, 50% e 14 em baku. O arquivo central data/climates.json em 701f073 ainda contém os valores antigos e permanece sob responsabilidade do Gemini.
+- Dependências para Claude — Sem mudanças na interface. A chuva continua habilitada nos três circuitos.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/Physics/ApexLab/data/climates.json`
+  - Alterado — `tests/F1Sim.Tests/SeasonProfileTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 c30af282caaa7ce1516a5c557d0aa6ab1f88341b067af18751c3cede0c83d5aa -->
+
+## 2026-12-15 12:54 UTC — Auditoria de clima, dez carros-prêmio e protocolo multi-IA
+- Testes — Base 263e6dc. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 65/65 casos (39 originais e 26 novos) e em 79/79 junto a 701f073. Parâmetros climáticos e consultas após a carga inicial alocaram 0 bytes. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` terminou sem avisos ou erros. Em `tests/F1Sim.Tests/MultiIA/`, `go vet ./...` e `go test -count=1 ./...` passaram com 30 casos. ApexLab passou em 38/38. Jogo exportado verificado no Linux e via Wine. APK ARM64 assinado e alinhado, sem ensaio em aparelho físico.
+- Dependências para Gemini — Use `WeatherTrackLutState.ApplyClimateParameters` para transmitir o clima e `CompetitionPolicy.CanClaimTeamGiftCar` para os dez registros `meritGiftCar`. Em 701f073 o serviço de troféus lista seis carros e só delega o W11. Os perfis embutidos corrigem as altitudes de Baku, Las Vegas, Phoenix, Miami, Albert Park e Zandvoort. Alinhar futuramente em `data/climates.json`.
+- Dependências para Claude — Nos circuitos `losail` e `yas_marina`, mostre a condição seca resolvida pela física. Consulte os caminhos dos scripts, das cenas e dos shaders em `tests/F1Sim.Tests/MultiIA/README.md`.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Streaming/CompetitionPolicy.cs`
+  - Alterado — `src/F1SimCore.Physics/Weather/WeatherLutSystem.cs`
+  - Alterado — `src/Physics/ApexLab/data/climates.json`
+  - Alterado — `tests/F1Sim.Tests/MultiIA/README.md`
+  - Alterado — `tests/F1Sim.Tests/MultiIA/cli_test.go`
+  - Alterado — `tests/F1Sim.Tests/MultiIA/main.go`
+  - Alterado — `tests/F1Sim.Tests/MultiIA/scope.go`
+  - Alterado — `tests/F1Sim.Tests/SeasonProfileTests.cs`
+  - Alterado — `tests/F1Sim.Tests/StreamingAndEconomyTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 01adef106277f1fe937b529cc4bacefc10a571889a992c5353475705728b01cb -->
+
 ## 2026-12-12 — Bootstrap do Repositório e Contratos Iniciais
 - **Origem copiada:** `F1Sim1950To2026-SourceAndData` (Godot .NET + `F1SimCore.Physics` + `F1Sim.Tests` + `data/`).
 - **Arquivos criados:**
