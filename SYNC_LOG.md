@@ -119,3 +119,19 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `F1Simulator1950To2026.sln`
   - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-15 12:06 UTC — FASE 3: Modo Carreira profundo (17 campos c/ Data de Nascimento 1º), papéis, empresários, P&D realista e economia salarial
+- Testes — 49/49 testes xUnit aprovados (`dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release`, 39 testes do Codex + 4 Fase 1 + 3 Fase 2 + 3 testes integrados da Fase 3).
+- Dependências para Claude — `PilotCreationBuilder` (17 campos iniciando obrigatoriamente pela Data de Nascimento), `DeepCareerSimulation` (papéis Titular, Testes e Reserva c/ pulo de temporada, entrevista técnica de Treinos Livres, sorteio do nº 1 e longevidade Barrichello ~20/30 temporadas) e `CareerLifeAndEconomyHub` (Editor Progressivo de Capacetes, Empresários a partir do 2º ano, vestuário, Rede Social estilo BitLife/Instagram + celulares e concessionária `CareerMoney` com Volkswagen Golf GTI) prontos para as telas 10, 11 e 12.
+- Dependências para Codex — `DeepCareerSimulation` consome diretamente `DrivingAssists` (100% livres mesmo com dificuldade travada por save), `SeasonProfiles.GolfGti` (FWD) e `CompetitionPolicy` (`DebutSeason`, `ChampionUsesNumberOne`, `CanEnterOnline`, `TimeTrialPool`).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `src/EconomySocial/F1Sim.EconomySocial.csproj`
+  - Criado — `src/EconomySocial/CareerSalaryEconomyAndSocialService.cs`
+  - Criado — `src/Career/F1Sim.Career.csproj`
+  - Criado — `src/Career/DeepCareerEngineService.cs`
+  - Criado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `F1Simulator1950To2026.sln`
+  - Alterado — `tests/F1Sim.Tests/F1Sim.Tests.csproj`
+  - Atualizado — `SYNC_LOG.md`

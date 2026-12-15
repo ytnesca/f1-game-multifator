@@ -19,6 +19,8 @@
     <ProjectReference Include="..\..\src\F1Sim.TelemetryCli\F1Sim.TelemetryCli.csproj" />
     <ProjectReference Include="..\..\src\Core\F1Sim.Core.csproj" />
     <ProjectReference Include="..\..\src\ModularDownload\F1Sim.ModularDownload.csproj" />
+    <ProjectReference Include="..\..\src\EconomySocial\F1Sim.EconomySocial.csproj" />
+    <ProjectReference Include="..\..\src\Career\F1Sim.Career.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\build\Tests\**\*.cs" LinkBase="CoreGeminiTests" />
