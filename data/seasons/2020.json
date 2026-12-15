@@ -71,12 +71,7 @@
           "driverPoints": 223.0
         }
       ],
-      "meritGiftCar": {
-        "giftCarId": "gift_mercedes_w11_2020",
-        "displayName": "Mercedes-AMG F1 W11 EQ Performance (2020)",
-        "modelOriginYear": 2020,
-        "eligibleConstructorId": "mercedes"
-      },
+      "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 0.0
     },
     {
@@ -137,9 +132,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "giftCarId": "mclaren_mp4_4_1988",
         "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
         "modelOriginYear": 1988,
+        "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
       },
       "performanceDeficitToLeaderPct": 6.072
@@ -202,9 +198,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_renault_r25_2005",
+        "giftCarId": "renault_r25_2005",
         "displayName": "Renault F1 R25 V10 (2005)",
         "modelOriginYear": 2005,
+        "minAwardSeason": 2006,
         "eligibleConstructorId": "renault"
       },
       "performanceDeficitToLeaderPct": 6.484
@@ -237,9 +234,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_ferrari_f2004_2004",
+        "giftCarId": "ferrari_f2004_2004",
         "displayName": "Scuderia Ferrari F2004 V10 (2004)",
         "modelOriginYear": 2004,
+        "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
       },
       "performanceDeficitToLeaderPct": 7.526
@@ -302,9 +300,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_alfa_158_1950",
+        "giftCarId": "alfa_158_1950",
         "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
         "modelOriginYear": 1950,
+        "minAwardSeason": 1951,
         "eligibleConstructorId": "alfa"
       },
       "performanceDeficitToLeaderPct": 10.969
@@ -367,9 +366,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_williams_fw14b_1992",
+        "giftCarId": "williams_fw14b_1992",
         "displayName": "Williams-Renault FW14B Active (1992)",
         "modelOriginYear": 1992,
+        "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
       },
       "performanceDeficitToLeaderPct": 11.5

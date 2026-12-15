@@ -71,12 +71,7 @@
           "driverPoints": 51.0
         }
       ],
-      "meritGiftCar": {
-        "giftCarId": "gift_lotus_79_1978",
-        "displayName": "Team Lotus 79 Venturi Ground Effect (1978)",
-        "modelOriginYear": 1978,
-        "eligibleConstructorId": "team_lotus"
-      },
+      "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 0.0
     },
     {

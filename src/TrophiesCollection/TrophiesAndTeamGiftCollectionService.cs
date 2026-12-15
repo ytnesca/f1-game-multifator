@@ -31,6 +31,14 @@ public sealed record TeamMeritGiftedCarRecord(
     int AwardedAfterSeasonYear,
     string MeritJustificationPtBr);
 
+public sealed record ConstructorGiftCarSpec(
+    string GiftCarId,
+    string DisplayName,
+    string RequiredConstructorId,
+    string CanonicalTeamName,
+    int ModelOriginYear,
+    int MinAwardSeason);
+
 /// <summary>
 /// Historical 3D Trophy Gallery &amp; Exclusive Team-Gifted F1 Car Collection (<c>/src/TrophiesCollection/</c>):
 /// - Trophies are strictly validated against real historical Grand Prix calendars (<see cref="HistoricalSeasonRepository"/>),
@@ -41,16 +49,19 @@ public sealed record TeamMeritGiftedCarRecord(
 /// </summary>
 public sealed class TrophiesAndTeamGiftCollectionService
 {
-    private static readonly IReadOnlyList<(string GiftCarId, string DisplayName, string RequiredConstructorId, string CanonicalTeamName, int OriginYear)>
-        OfficialConstructorGiftCatalog = new[]
-        {
-            ("mercedes_w11_2020", "Mercedes-AMG F1 W11 EQ Performance (2020)", "mercedes", "Mercedes", 2020),
-            ("ferrari_f2004_2004", "Scuderia Ferrari F2004 V10 (2004)", "ferrari", "Ferrari", 2004),
-            ("mclaren_mp4_4_1988", "McLaren-Honda MP4/4 Turbo (1988)", "mclaren", "McLaren", 1988),
-            ("williams_fw14b_1992", "Williams-Renault FW14B Active (1992)", "williams", "Williams", 1992),
-            ("red_bull_rb19_2023", "Red Bull Racing RB19 Venturi (2023)", "red_bull", "Red Bull", 2023),
-            ("alfa_158_1950", "Alfa Romeo 158 Alfetta Compressore (1950)", "alfa", "Alfa Romeo", 1950)
-        };
+    public static readonly IReadOnlyList<ConstructorGiftCarSpec> OfficialConstructorGiftCatalog = new ConstructorGiftCarSpec[]
+    {
+        new("alfa_158_1950", "Alfa Romeo 158 Alfetta Compressore (1950)", "alfa", "Alfa Romeo", 1950, 1951),
+        new("lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)", "team_lotus", "Team Lotus", 1978, 1979),
+        new("mclaren_mp4_4_1988", "McLaren-Honda MP4/4 Turbo (1988)", "mclaren", "McLaren", 1988, 1989),
+        new("williams_fw14b_1992", "Williams-Renault FW14B Active (1992)", "williams", "Williams", 1992, 1993),
+        new("benetton_b195_1995", "Benetton-Renault B195 V10 (1995)", "benetton", "Benetton", 1995, 1996),
+        new("ferrari_f2004_2004", "Scuderia Ferrari F2004 V10 (2004)", "ferrari", "Ferrari", 2004, 2005),
+        new("renault_r25_2005", "Renault F1 R25 V10 (2005)", "renault", "Renault", 2005, 2006),
+        new("brawn_bgp001_2009", "Brawn GP BGP 001 Double Diffuser (2009)", "brawn", "Brawn", 2009, 2010),
+        new("mercedes_w11_2020", "Mercedes-AMG F1 W11 EQ Performance (2020)", "mercedes", "Mercedes", 2020, 2021),
+        new("red_bull_rb19_2023", "Red Bull Racing RB19 Venturi (2023)", "red_bull", "Red Bull", 2023, 2024)
+    };
 
     private readonly HistoricalSeasonRepository _repository;
     private readonly List<HistoricalTrophyAward> _trophies = new();
@@ -110,7 +121,7 @@ public sealed class TrophiesAndTeamGiftCollectionService
         var entry = OfficialConstructorGiftCatalog.FirstOrDefault(g =>
             string.Equals(g.GiftCarId, giftCarId, StringComparison.OrdinalIgnoreCase));
 
-        if (string.IsNullOrEmpty(entry.GiftCarId))
+        if (entry is null)
         {
             denialReasonPtBr = $"Carro presenteável '{giftCarId}' não cadastrado.";
             return false;
@@ -144,10 +155,10 @@ public sealed class TrophiesAndTeamGiftCollectionService
                 denialReasonPtBr = $"Vínculo inválido: '{entry.DisplayName}' só pode ser presenteado pela construtora '{entry.CanonicalTeamName}'.";
                 return false;
             }
-            if (currentPostCompletionSeasonYear <= entry.OriginYear ||
+            if (currentPostCompletionSeasonYear < entry.MinAwardSeason ||
                 currentPostCompletionSeasonYear > HistoricalSeasonRepository.LastSeasonYear)
             {
-                denialReasonPtBr = $"Incompatibilidade temporal: '{entry.DisplayName}' só pode ser entregue após a conclusão da temporada {entry.OriginYear}.";
+                denialReasonPtBr = $"Incompatibilidade temporal: '{entry.DisplayName}' só pode ser entregue a partir da temporada {entry.MinAwardSeason} (após {entry.ModelOriginYear}).";
                 return false;
             }
         }
@@ -161,7 +172,7 @@ public sealed class TrophiesAndTeamGiftCollectionService
             entry.DisplayName,
             entry.RequiredConstructorId,
             entry.CanonicalTeamName,
-            entry.OriginYear,
+            entry.ModelOriginYear,
             currentPostCompletionSeasonYear,
             meritSummary);
 

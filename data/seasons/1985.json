@@ -162,9 +162,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_lotus_79_1978",
+        "giftCarId": "lotus_79_1978",
         "displayName": "Team Lotus 79 Venturi Ground Effect (1978)",
         "modelOriginYear": 1978,
+        "minAwardSeason": 1979,
         "eligibleConstructorId": "team_lotus"
       },
       "performanceDeficitToLeaderPct": 1.805
@@ -401,9 +402,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_alfa_158_1950",
+        "giftCarId": "alfa_158_1950",
         "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
         "modelOriginYear": 1950,
+        "minAwardSeason": 1951,
         "eligibleConstructorId": "alfa"
       },
       "performanceDeficitToLeaderPct": 11.5

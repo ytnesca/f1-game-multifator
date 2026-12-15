@@ -104,19 +104,37 @@ TEAM_COLORS: dict[str, tuple[int, int, int]] = {
     "bmw_sauber": (0xFFFFFF, 0x003399, 0xCC0000),
 }
 
-TEAM_GIFT_CARS: dict[str, tuple[int, str, str]] = {
-    "mercedes": (2020, "gift_mercedes_w11_2020", "Mercedes-AMG F1 W11 EQ Performance (2020)"),
-    "ferrari": (2004, "gift_ferrari_f2004_2004", "Scuderia Ferrari F2004 V10 (2004)"),
-    "mclaren": (1988, "gift_mclaren_mp4_4_1988", "McLaren-Honda MP4/4 Turbo (1988)"),
-    "williams": (1992, "gift_williams_fw14b_1992", "Williams-Renault FW14B Active (1992)"),
-    "red_bull": (2023, "gift_redbull_rb19_2023", "Red Bull Racing RB19 Venturi (2023)"),
-    "renault": (2005, "gift_renault_r25_2005", "Renault F1 R25 V10 (2005)"),
-    "brawn": (2009, "gift_brawn_bgp001_2009", "Brawn GP BGP 001 Double Diffuser (2009)"),
-    "alfa": (1950, "gift_alfa_158_1950", "Alfa Romeo 158 Alfetta Compressore (1950)"),
-    "team_lotus": (1978, "gift_lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)"),
-    "lotus": (1978, "gift_lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)"),
-    "benetton": (1995, "gift_benetton_b195_1995", "Benetton-Renault B195 V10 (1995)"),
+# Canonical 10 Team-Merit Reward Vehicles (100% parity with schemas/art_manifest.json & OfficialConstructorGiftCatalog)
+# Format: constructor_id -> (model_origin_year, min_award_season, canonical_vehicle_id, display_name)
+TEAM_GIFT_CARS: dict[str, tuple[int, int, str, str]] = {
+    "alfa": (1950, 1951, "alfa_158_1950", "Alfa Romeo 158 Alfetta Compressore (1950)"),
+    "team_lotus": (1978, 1979, "lotus_79_1978", "Team Lotus 79 Venturi Ground Effect (1978)"),
+    "mclaren": (1988, 1989, "mclaren_mp4_4_1988", "McLaren-Honda MP4/4 Turbo (1988)"),
+    "williams": (1992, 1993, "williams_fw14b_1992", "Williams-Renault FW14B Active (1992)"),
+    "benetton": (1995, 1996, "benetton_b195_1995", "Benetton-Renault B195 V10 (1995)"),
+    "ferrari": (2004, 2005, "ferrari_f2004_2004", "Scuderia Ferrari F2004 V10 (2004)"),
+    "renault": (2005, 2006, "renault_r25_2005", "Renault F1 R25 V10 (2005)"),
+    "brawn": (2009, 2010, "brawn_bgp001_2009", "Brawn GP BGP 001 Double Diffuser (2009)"),
+    "mercedes": (2020, 2021, "mercedes_w11_2020", "Mercedes-AMG F1 W11 EQ Performance (2020)"),
+    "red_bull": (2023, 2024, "red_bull_rb19_2023", "Red Bull Racing RB19 Venturi (2023)"),
 }
+
+
+def build_merit_gift_car(constructor_id: str, season_year: int) -> dict | None:
+    entry = TEAM_GIFT_CARS.get(constructor_id)
+    if entry is None:
+        return None
+    origin_year, min_award_season, vehicle_id, display_name = entry
+    # Strictly null whenever seasonYear <= modelOriginYear (eligible only from min_award_season onward)
+    if season_year <= origin_year or season_year < min_award_season:
+        return None
+    return {
+        "giftCarId": vehicle_id,
+        "displayName": display_name,
+        "modelOriginYear": origin_year,
+        "minAwardSeason": min_award_season,
+        "eligibleConstructorId": constructor_id,
+    }
 
 # Explicit meteorological and topographic calibration for key F1 circuits (1950-2026)
 CIRCUIT_CLIMATE_PROFILES: dict[str, dict] = {
@@ -1240,10 +1258,7 @@ def fetch_season_from_jolpica_api(year: int, races_raw: list[dict]) -> dict:
         rookie_wt = round((1.045 - perf_idx) ** 2.25 * 100.0, 4)
         pri, sec, acc = TEAM_COLORS.get(cid, (0x2A4B7C, 0xF0F2F5, 0xD97706))
         drvs = list(team_drivers.get(cid, []))
-        gift_spec = None
-        if cid in TEAM_GIFT_CARS and year >= TEAM_GIFT_CARS[cid][0]:
-            gy, gid, gname = TEAM_GIFT_CARS[cid]
-            gift_spec = {"giftCarId": gid, "displayName": gname, "modelOriginYear": gy, "eligibleConstructorId": cid}
+        gift_spec = build_merit_gift_car(cid, year)
         constructors_out.append({
             "championshipPosition": pos_idx,
             "constructorId": cid,
@@ -1535,6 +1550,7 @@ def main(argv: list[str] | None = None) -> None:
             c_copy["proportionalPerformanceIndex"] = perf_idx
             c_copy["performanceDeficitToLeaderPct"] = round((1.0 - perf_idx) * 100.0, 3)
             c_copy["rookieOfferProbabilityWeight"] = rookie_wt
+            c_copy["meritGiftCar"] = build_merit_gift_car(c_copy["constructorId"], year)
             enriched_constructors.append(c_copy)
 
         if year == 2026:

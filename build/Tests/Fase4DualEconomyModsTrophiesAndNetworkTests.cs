@@ -122,6 +122,78 @@ public sealed class Fase4DualEconomyModsTrophiesAndNetworkTests
             seasonsCompletedWithTeam: 2, winsWithTeam: 6, wonWorldTitleWithTeam: true, out var w11, out _));
         Assert.NotNull(w11);
         Assert.Equal("Mercedes", w11!.AwardingConstructorName);
+
+        // Lote 3: Strict 10/10 parity of team-merit reward vehicles across:
+        // (1) OfficialConstructorGiftCatalog, (2) schemas/art_manifest.json -> team_merit_reward_vehicles, (3) data/seasons/*.json
+        var expected10 = new (string VehicleId, string ConstructorId, int OriginYear, int MinAwardSeason)[]
+        {
+            ("alfa_158_1950", "alfa", 1950, 1951),
+            ("lotus_79_1978", "team_lotus", 1978, 1979),
+            ("mclaren_mp4_4_1988", "mclaren", 1988, 1989),
+            ("williams_fw14b_1992", "williams", 1992, 1993),
+            ("benetton_b195_1995", "benetton", 1995, 1996),
+            ("ferrari_f2004_2004", "ferrari", 2004, 2005),
+            ("renault_r25_2005", "renault", 2005, 2006),
+            ("brawn_bgp001_2009", "brawn", 2009, 2010),
+            ("mercedes_w11_2020", "mercedes", 2020, 2021),
+            ("red_bull_rb19_2023", "red_bull", 2023, 2024)
+        };
+
+        // 1. OfficialConstructorGiftCatalog == exact 10
+        Assert.Equal(10, TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog.Count);
+        foreach (var exp in expected10)
+        {
+            var cat = Assert.Single(TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog,
+                x => x.GiftCarId.Equals(exp.VehicleId, StringComparison.Ordinal));
+            Assert.False(cat.GiftCarId.StartsWith("gift_", StringComparison.OrdinalIgnoreCase));
+            Assert.Equal(exp.ConstructorId, cat.RequiredConstructorId);
+            Assert.Equal(exp.OriginYear, cat.ModelOriginYear);
+            Assert.Equal(exp.MinAwardSeason, cat.MinAwardSeason);
+
+            // Runtime boundary rule: denied at OriginYear, granted at MinAwardSeason with valid team & merit
+            Assert.False(collection.TryEvaluateAndGrantTeamGiftCar(
+                exp.VehicleId, exp.ConstructorId, exp.OriginYear, false, 2, 5, true, out _, out _));
+            Assert.True(collection.TryEvaluateAndGrantTeamGiftCar(
+                exp.VehicleId, exp.ConstructorId, exp.MinAwardSeason, false, 2, 5, true, out var awarded, out _));
+            Assert.NotNull(awarded);
+            Assert.Equal(exp.VehicleId, awarded!.GiftCarId);
+        }
+
+        // 2. schemas/art_manifest.json -> team_merit_reward_vehicles == exact 10
+        using var artDoc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(RepoRoot, "schemas", "art_manifest.json")));
+        var artRewards = artDoc.RootElement
+            .GetProperty("collection_and_exclusive_vehicles")
+            .GetProperty("team_merit_reward_vehicles")
+            .EnumerateArray()
+            .ToList();
+        Assert.Equal(10, artRewards.Count);
+        foreach (var exp in expected10)
+        {
+            var node = Assert.Single(artRewards, n => n.GetProperty("vehicle_id").GetString() == exp.VehicleId);
+            Assert.Equal(exp.ConstructorId, node.GetProperty("required_constructor_id").GetString());
+            Assert.Equal(exp.OriginYear, node.GetProperty("model_origin_year").GetInt32());
+            Assert.Equal(exp.MinAwardSeason, node.GetProperty("min_award_season").GetInt32());
+            Assert.True(node.GetProperty("requires_merit").GetBoolean());
+        }
+
+        // 3. data/seasons/*.json boundary parity (originYear => null, minAwardSeason => canonical ID when team raced)
+        foreach (var exp in expected10)
+        {
+            var originCtor = repo.GetSeason(exp.OriginYear).Constructors
+                .Single(c => c.ConstructorId.Equals(exp.ConstructorId, StringComparison.Ordinal));
+            Assert.Null(originCtor.MeritGiftCar);
+
+            var nextCtor = repo.GetSeason(exp.MinAwardSeason).Constructors
+                .FirstOrDefault(c => c.ConstructorId.Equals(exp.ConstructorId, StringComparison.Ordinal));
+            if (nextCtor is not null)
+            {
+                Assert.NotNull(nextCtor.MeritGiftCar);
+                Assert.Equal(exp.VehicleId, nextCtor.MeritGiftCar!.GiftCarId);
+                Assert.Equal(exp.OriginYear, nextCtor.MeritGiftCar.ModelOriginYear);
+                Assert.Equal(exp.MinAwardSeason, nextCtor.MeritGiftCar.MinAwardSeason);
+                Assert.Equal(exp.ConstructorId, nextCtor.MeritGiftCar.EligibleConstructorId);
+            }
+        }
     }
 
     [Fact]
@@ -217,6 +289,18 @@ public sealed class Fase4DualEconomyModsTrophiesAndNetworkTests
         var credits = OfficialCreditsMetadata.GetAuthorizedCreditsLines();
         Assert.Single(credits);
         Assert.Contains("Ruan Matheus Gleydson Correia de Moraes (Ruan Moraes)", credits[0]);
+
+        // Lote 3: Explicit absence of fixed typos across schemas/ui_screens.json and schemas/art_manifest.json
+        string uiSchemaText = File.ReadAllText(Path.Combine(RepoRoot, "schemas", "ui_screens.json"));
+        foreach (string typo in new[] { " Creditos Premium", "salarios", "patrocinios", "conversao", "Opcoes", "Trofeus", "premiacoes", "Assistencias" })
+            Assert.DoesNotContain(typo, uiSchemaText, StringComparison.Ordinal);
+        foreach (string accented in new[] { "Créditos Premium", "salários", "patrocínios", "conversão", "Opções", "Troféus", "premiações", "Assistências" })
+            Assert.Contains(accented, uiSchemaText, StringComparison.Ordinal);
+
+        string artSchemaText = File.ReadAllText(Path.Combine(RepoRoot, "schemas", "art_manifest.json"));
+        Assert.DoesNotContain("present_ as empty locator", artSchemaText, StringComparison.Ordinal);
+        Assert.Contains("present as empty locator", artSchemaText, StringComparison.Ordinal);
+        Assert.DoesNotContain("gift_", artSchemaText, StringComparison.Ordinal);
 
         // 20-player Cross-Platform Lobby (Mobile + PC): blocks PremiumCurrency vehicles, admits Golf GTI (CareerMoney) up to 20 players
         var lobby = new SessionLobbyService("lobby_golf_cup", 2026, "interlagos", OnlineLobbyVehicleClass.CareerCollectionVehicles);

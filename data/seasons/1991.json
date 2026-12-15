@@ -72,9 +72,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "giftCarId": "mclaren_mp4_4_1988",
         "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
         "modelOriginYear": 1988,
+        "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
       },
       "performanceDeficitToLeaderPct": 0.0
@@ -317,9 +318,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_lotus_79_1978",
+        "giftCarId": "lotus_79_1978",
         "displayName": "Team Lotus 79 Venturi Ground Effect (1978)",
         "modelOriginYear": 1978,
+        "minAwardSeason": 1979,
         "eligibleConstructorId": "team_lotus"
       },
       "performanceDeficitToLeaderPct": 10.773

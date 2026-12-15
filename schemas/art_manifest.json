@@ -156,28 +156,94 @@
     ],
     "team_merit_reward_vehicles": [
       {
-        "vehicle_id": "mercedes_w11_2020",
-        "display_name": "Mercedes-AMG F1 W11 EQ Performance (2020)",
-        "required_constructor_id": "mercedes",
-        "min_award_season": 2021,
+        "vehicle_id": "alfa_158_1950",
+        "display_name": "Alfa Romeo 158 Alfetta Compressore (1950)",
+        "required_constructor_id": "alfa",
+        "model_origin_year": 1950,
+        "min_award_season": 1951,
         "requires_merit": true,
-        "asset_path": "assets/models_3d/f1/2020/mercedes_w11_reward.glb"
+        "asset_path": "assets/models_3d/f1/1950/alfa_158_reward.glb"
+      },
+      {
+        "vehicle_id": "lotus_79_1978",
+        "display_name": "Team Lotus 79 Venturi Ground Effect (1978)",
+        "required_constructor_id": "team_lotus",
+        "model_origin_year": 1978,
+        "min_award_season": 1979,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/1978/lotus_79_reward.glb"
+      },
+      {
+        "vehicle_id": "mclaren_mp4_4_1988",
+        "display_name": "McLaren-Honda MP4/4 Turbo (1988)",
+        "required_constructor_id": "mclaren",
+        "model_origin_year": 1988,
+        "min_award_season": 1989,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/1988/mclaren_mp4_4_reward.glb"
+      },
+      {
+        "vehicle_id": "williams_fw14b_1992",
+        "display_name": "Williams-Renault FW14B Active (1992)",
+        "required_constructor_id": "williams",
+        "model_origin_year": 1992,
+        "min_award_season": 1993,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/1992/williams_fw14b_reward.glb"
+      },
+      {
+        "vehicle_id": "benetton_b195_1995",
+        "display_name": "Benetton-Renault B195 V10 (1995)",
+        "required_constructor_id": "benetton",
+        "model_origin_year": 1995,
+        "min_award_season": 1996,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/1995/benetton_b195_reward.glb"
       },
       {
         "vehicle_id": "ferrari_f2004_2004",
         "display_name": "Scuderia Ferrari F2004 V10 (2004)",
         "required_constructor_id": "ferrari",
+        "model_origin_year": 2004,
         "min_award_season": 2005,
         "requires_merit": true,
         "asset_path": "assets/models_3d/f1/2004/ferrari_f2004_reward.glb"
       },
       {
-        "vehicle_id": "mclaren_mp4_4_1988",
-        "display_name": "McLaren MP4/4 Honda V6 Turbo (1988)",
-        "required_constructor_id": "mclaren",
-        "min_award_season": 1989,
+        "vehicle_id": "renault_r25_2005",
+        "display_name": "Renault F1 R25 V10 (2005)",
+        "required_constructor_id": "renault",
+        "model_origin_year": 2005,
+        "min_award_season": 2006,
         "requires_merit": true,
-        "asset_path": "assets/models_3d/f1/1988/mclaren_mp4_4_reward.glb"
+        "asset_path": "assets/models_3d/f1/2005/renault_r25_reward.glb"
+      },
+      {
+        "vehicle_id": "brawn_bgp001_2009",
+        "display_name": "Brawn GP BGP 001 Double Diffuser (2009)",
+        "required_constructor_id": "brawn",
+        "model_origin_year": 2009,
+        "min_award_season": 2010,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/2009/brawn_bgp001_reward.glb"
+      },
+      {
+        "vehicle_id": "mercedes_w11_2020",
+        "display_name": "Mercedes-AMG F1 W11 EQ Performance (2020)",
+        "required_constructor_id": "mercedes",
+        "model_origin_year": 2020,
+        "min_award_season": 2021,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/2020/mercedes_w11_reward.glb"
+      },
+      {
+        "vehicle_id": "red_bull_rb19_2023",
+        "display_name": "Red Bull Racing RB19 Venturi (2023)",
+        "required_constructor_id": "red_bull",
+        "model_origin_year": 2023,
+        "min_award_season": 2024,
+        "requires_merit": true,
+        "asset_path": "assets/models_3d/f1/2023/red_bull_rb19_reward.glb"
       }
     ],
     "premium_currency_exclusive_vehicles": [

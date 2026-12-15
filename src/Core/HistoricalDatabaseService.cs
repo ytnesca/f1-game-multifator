@@ -61,6 +61,7 @@ public sealed class MeritGiftCarSpecDto
     [JsonPropertyName("giftCarId")] public string GiftCarId { get; set; } = string.Empty;
     [JsonPropertyName("displayName")] public string DisplayName { get; set; } = string.Empty;
     [JsonPropertyName("modelOriginYear")] public int ModelOriginYear { get; set; }
+    [JsonPropertyName("minAwardSeason")] public int MinAwardSeason { get; set; }
     [JsonPropertyName("eligibleConstructorId")] public string EligibleConstructorId { get; set; } = string.Empty;
 }
 

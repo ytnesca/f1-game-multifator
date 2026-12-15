@@ -71,12 +71,7 @@
           "driverPoints": 77.0
         }
       ],
-      "meritGiftCar": {
-        "giftCarId": "gift_brawn_bgp001_2009",
-        "displayName": "Brawn GP BGP 001 Double Diffuser (2009)",
-        "modelOriginYear": 2009,
-        "eligibleConstructorId": "brawn"
-      },
+      "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 0.0
     },
     {
@@ -137,9 +132,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "giftCarId": "mclaren_mp4_4_1988",
         "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
         "modelOriginYear": 1988,
+        "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
       },
       "performanceDeficitToLeaderPct": 5.418
@@ -172,9 +168,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_ferrari_f2004_2004",
+        "giftCarId": "ferrari_f2004_2004",
         "displayName": "Scuderia Ferrari F2004 V10 (2004)",
         "modelOriginYear": 2004,
+        "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
       },
       "performanceDeficitToLeaderPct": 5.48
@@ -267,9 +264,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_williams_fw14b_1992",
+        "giftCarId": "williams_fw14b_1992",
         "displayName": "Williams-Renault FW14B Active (1992)",
         "modelOriginYear": 1992,
+        "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
       },
       "performanceDeficitToLeaderPct": 7.883
@@ -302,9 +300,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_renault_r25_2005",
+        "giftCarId": "renault_r25_2005",
         "displayName": "Renault F1 R25 V10 (2005)",
         "modelOriginYear": 2005,
+        "minAwardSeason": 2006,
         "eligibleConstructorId": "renault"
       },
       "performanceDeficitToLeaderPct": 8.549

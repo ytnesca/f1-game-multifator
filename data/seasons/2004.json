@@ -71,12 +71,7 @@
           "driverPoints": 114.0
         }
       ],
-      "meritGiftCar": {
-        "giftCarId": "gift_ferrari_f2004_2004",
-        "displayName": "Scuderia Ferrari F2004 V10 (2004)",
-        "modelOriginYear": 2004,
-        "eligibleConstructorId": "ferrari"
-      },
+      "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 0.0
     },
     {
@@ -167,9 +162,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_williams_fw14b_1992",
+        "giftCarId": "williams_fw14b_1992",
         "displayName": "Williams-Renault FW14B Active (1992)",
         "modelOriginYear": 1992,
+        "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
       },
       "performanceDeficitToLeaderPct": 6.257
@@ -202,9 +198,10 @@
         }
       ],
       "meritGiftCar": {
-        "giftCarId": "gift_mclaren_mp4_4_1988",
+        "giftCarId": "mclaren_mp4_4_1988",
         "displayName": "McLaren-Honda MP4/4 Turbo (1988)",
         "modelOriginYear": 1988,
+        "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
       },
       "performanceDeficitToLeaderPct": 7.1

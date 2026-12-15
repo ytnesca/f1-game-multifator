@@ -77,9 +77,20 @@ public sealed class Fase1HistoricalDatabaseTests
                     Assert.True(seenCarNumbers.Add(drv.CarNumber),
                         $"Duplicate carNumber #{drv.CarNumber} in season {year} ({ctor.ConstructorName} / {drv.FullName}).");
                 }
+
+                // Lote 3: Canonical meritGiftCar without 'gift_' prefix and strictly null whenever seasonYear <= modelOriginYear.
+                if (ctor.MeritGiftCar is not null)
+                {
+                    Assert.False(ctor.MeritGiftCar.GiftCarId.StartsWith("gift_", StringComparison.OrdinalIgnoreCase),
+                        $"Season {year} {ctor.ConstructorId} still carries legacy 'gift_' prefix: {ctor.MeritGiftCar.GiftCarId}.");
+                    Assert.True(year > ctor.MeritGiftCar.ModelOriginYear,
+                        $"Season {year} {ctor.ConstructorId} meritGiftCar '{ctor.MeritGiftCar.GiftCarId}' must be null when seasonYear <= modelOriginYear ({ctor.MeritGiftCar.ModelOriginYear}).");
+                    Assert.Equal(ctor.MeritGiftCar.ModelOriginYear + 1, ctor.MeritGiftCar.MinAwardSeason);
+                    Assert.Equal(ctor.ConstructorId, ctor.MeritGiftCar.EligibleConstructorId);
+                }
             }
 
-            // Lote 2: Real 1950–1957 constructor wins (champions must not have 0 wins).
+            // Lote 2 & Lote 3: Real 1950–1957 constructor wins (champions must not have 0 wins).
             if (year <= 1957)
             {
                 Assert.True(season.Constructors[0].SeasonWins > 0,
@@ -88,6 +99,16 @@ public sealed class Fase1HistoricalDatabaseTests
 
             totalGps += calendar.TotalRounds;
         }
+
+        // Exact 1950–1957 historical champion/leader wins sanity verification
+        Assert.Equal(6, repo.GetSeason(1950).Constructors.Single(c => c.ConstructorId == "alfa").SeasonWins);
+        Assert.Equal(4, repo.GetSeason(1951).Constructors.Single(c => c.ConstructorId == "alfa").SeasonWins);
+        Assert.Equal(7, repo.GetSeason(1952).Constructors.Single(c => c.ConstructorId == "ferrari").SeasonWins);
+        Assert.Equal(7, repo.GetSeason(1953).Constructors.Single(c => c.ConstructorId == "ferrari").SeasonWins);
+        Assert.Equal(4, repo.GetSeason(1954).Constructors.Single(c => c.ConstructorId == "mercedes").SeasonWins);
+        Assert.Equal(5, repo.GetSeason(1955).Constructors.Single(c => c.ConstructorId == "mercedes").SeasonWins);
+        Assert.Equal(5, repo.GetSeason(1956).Constructors.Single(c => c.ConstructorId == "ferrari").SeasonWins);
+        Assert.Equal(4, repo.GetSeason(1957).Constructors.Single(c => c.ConstructorId == "maserati").SeasonWins);
 
         Assert.True(totalGps >= 1150, $"Expected > 1150 historical Grands Prix across 1950–2026, got {totalGps}.");
     }

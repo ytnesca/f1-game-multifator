@@ -188,3 +188,18 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `data/calendars/1950.json` .. `data/calendars/2026.json` (77 arquivos)
   - Atualizado — `SYNC_LOG.md`
 
+
+## 2026-12-15 22:31 UTC — LOTE 3 (Fechamento `feat/core-gemini`): Paridade 10/10 dos carros-prêmio sem prefixo `gift_`, suíte xUnit ampliada e build Release limpo (0 avisos/erros)
+- Testes — `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **53/53 testes verdes** (`Failed: 0, Skipped: 0`), cobrindo: 0 `carNumber` duplicados nas 77 temporadas, motores reais (2004/2022/2025 e 102 equipes não-fábrica corrigidas), `seasonWins > 0` exatos em 1950–1957, 0 `"Driver #"` / `"_reserve_"`, climas/altitudes calibrados (`vegas`/`phoenix`/`baku`/`miami`/`albert_park`/`zandvoort` + demais 9 circuitos), paridade 10/10 dos carros-prêmio em `data/seasons/*.json`, `schemas/art_manifest.json` e `OfficialConstructorGiftCatalog` (`meritGiftCar: null` sempre que `seasonYear <= modelOriginYear`), e ausência dos typos em `schemas/ui_screens.json` e `schemas/art_manifest.json`.
+- Dependências para Claude — `schemas/art_manifest.json` (`team_merit_reward_vehicles`) agora lista os 10 veículos canônicos sem prefixo `gift_` (`alfa_158_1950`, `lotus_79_1978`, `mclaren_mp4_4_1988`, `williams_fw14b_1992`, `benetton_b195_1995`, `ferrari_f2004_2004`, `renault_r25_2005`, `brawn_bgp001_2009`, `mercedes_w11_2020`, `red_bull_rb19_2023`) com `required_constructor_id`, `model_origin_year`, `min_award_season` e `asset_path` padronizados para a Tela 13 (`TrophyGalleryAndCollection`).
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/MultiIA/`; `TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog` expõe os 10 `ConstructorGiftCarSpec` alinhados a `CompetitionPolicy.CanClaimW11`, e todos os 39 testes do Codex seguem 100% verdes. Branch `feat/core-gemini` finalizada e sincronizada no bundle `f1-game-multifator-feat-core-gemini.bundle` em Google Drive (`Aplicativos`).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `schemas/art_manifest.json`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/TrophiesCollection/TrophiesAndTeamGiftCollectionService.cs`
+  - Alterado — `data/seasons/1950.json` .. `data/seasons/2026.json` (53 arquivos com `meritGiftCar` padronizado)
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`

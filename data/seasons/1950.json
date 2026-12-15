@@ -71,12 +71,7 @@
           "driverPoints": 24.0
         }
       ],
-      "meritGiftCar": {
-        "giftCarId": "gift_alfa_158_1950",
-        "displayName": "Alfa Romeo 158 Alfetta Compressore (1950)",
-        "modelOriginYear": 1950,
-        "eligibleConstructorId": "alfa"
-      },
+      "meritGiftCar": null,
       "performanceDeficitToLeaderPct": 0.0
     },
     {
