@@ -159,28 +159,28 @@ CIRCUIT_CLIMATE_PROFILES: dict[str, dict] = {
         "base_rain_prob": 0.010, "drizzle_share": 0.85, "rain_disabled": False,
     },
     "vegas": {
-        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 14.5, "track_dry_c": 18.5,
-        "humidity": 0.30, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 15.5, "track_dry_c": 19.5,
+        "humidity": 0.26, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.011, "ponding_factor": 1.8,
         "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
     },
     "las_vegas": {
-        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 29.5, "track_dry_c": 42.0,
-        "humidity": 0.24, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 15.5, "track_dry_c": 19.5,
+        "humidity": 0.26, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.011, "ponding_factor": 1.8,
         "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
     },
     "caesars_palace": {
-        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 29.5, "track_dry_c": 42.0,
-        "humidity": 0.24, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.010, "ponding_factor": 1.8,
+        "zone": "mojave_arid_desert", "altitude_m": 610, "ambient_c": 15.5, "track_dry_c": 19.5,
+        "humidity": 0.26, "peak_rain_mm_h": 8.0, "drainage_per_s": 0.011, "ponding_factor": 1.8,
         "base_rain_prob": 0.025, "drizzle_share": 0.82, "rain_disabled": False, "max_monthly_cap": 0.035,
     },
     "phoenix": {
-        "zone": "sonoran_arid_desert", "altitude_m": 331, "ambient_c": 33.5, "track_dry_c": 48.0,
-        "humidity": 0.22, "peak_rain_mm_h": 9.0, "drainage_per_s": 0.010, "ponding_factor": 1.7,
+        "zone": "sonoran_arid_desert", "altitude_m": 331, "ambient_c": 27.0, "track_dry_c": 42.0,
+        "humidity": 0.24, "peak_rain_mm_h": 9.0, "drainage_per_s": 0.011, "ponding_factor": 1.8,
         "base_rain_prob": 0.024, "drizzle_share": 0.80, "rain_disabled": False, "max_monthly_cap": 0.035,
     },
     "baku": {
-        "zone": "caspian_semi_arid_depression", "altitude_m": -28, "ambient_c": 24.5, "track_dry_c": 38.5,
-        "humidity": 0.54, "peak_rain_mm_h": 18.0, "drainage_per_s": 0.0095, "ponding_factor": 2.2,
+        "zone": "caspian_semi_arid_depression", "altitude_m": -28, "ambient_c": 24.0, "track_dry_c": 37.0,
+        "humidity": 0.50, "peak_rain_mm_h": 14.0, "drainage_per_s": 0.010, "ponding_factor": 2.1,
         "base_rain_prob": 0.052, "drizzle_share": 0.78, "rain_disabled": False, "max_monthly_cap": 0.065,
     },
     "miami": {

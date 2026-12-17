@@ -385,7 +385,8 @@ public sealed class HistoricalSeasonRepository
 
     /// <summary>
     /// Samples geographic &amp; seasonal weather for a Grand Prix and initializes <see cref="WeatherTrackLutState"/>
-    /// with authentic ambient temperature, altitude, standing water film, and desert rain lockouts.
+    /// via <see cref="WeatherTrackLutState.ApplyClimateParameters"/> with authentic ambient temperature, altitude,
+    /// humidity-driven evaporation, drainage, standing water film, and desert rain lockouts.
     /// </summary>
     public WeatherTrackLutState SampleGeographicWeatherForGrandPrix(
         string circuitId,
@@ -421,18 +422,25 @@ public sealed class HistoricalSeasonRepository
         }
 
         var state = WeatherTrackLutState.Create(condition, climate.AmbientC, climate.TrackDryC, climate.AltitudeM);
-        if (condition == WeatherCondition.Dry)
-        {
-            state.RainIntensityMmPerMin = 0f;
-            state.BaseStandingWaterMm = 0f;
-        }
-        else
-        {
-            float intensityScale = condition == WeatherCondition.LightDrizzle ? 0.35f : 1.0f;
-            state.RainIntensityMmPerMin = intensityScale * climate.PeakRainMmH / 60f;
-            state.BaseStandingWaterMm = state.RainIntensityMmPerMin / Math.Max(0.06f, 60f * climate.DrainagePerS);
-        }
+        ApplyCircuitClimateToPhysics(circuitId, ref state);
         return state;
+    }
+
+    /// <summary>
+    /// Applies the full geographic climate profile from <c>data/climates.json</c> (75+ historical circuits and aliases)
+    /// directly onto <see cref="WeatherTrackLutState"/> via <see cref="WeatherTrackLutState.ApplyClimateParameters"/>.
+    /// </summary>
+    public void ApplyCircuitClimateToPhysics(string circuitId, ref WeatherTrackLutState state)
+    {
+        var climate = GetCircuitClimate(circuitId);
+        state.ApplyClimateParameters(
+            climate.AmbientC,
+            climate.TrackDryC,
+            climate.AltitudeM,
+            climate.Humidity,
+            climate.PeakRainMmH,
+            climate.DrainagePerS,
+            climate.RainDisabled);
     }
 
     private T ReadJsonViaPagedAssetReader<T>(string fullPath) where T : class

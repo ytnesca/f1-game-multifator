@@ -349,4 +349,101 @@ public sealed class Fase4DualEconomyModsTrophiesAndNetworkTests
         Assert.Equal(20, snapshot.Vehicles.Length);
         Assert.Equal(14_400u, snapshot.AuthoritativeTick120Hz);
     }
+
+    [Fact]
+    public void TeamGiftDelegation_MatchesCanClaimTeamGiftCar_AndSnapshotReplicatesDamagePartsAndFailures()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+        var collection = new TrophiesAndTeamGiftCollectionService(repo);
+
+        // 1. All 10 canonical reward vehicles delegate identically to CompetitionPolicy.CanClaimTeamGiftCar
+        Assert.Equal(10, TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog.Count);
+        foreach (var entry in TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog)
+        {
+            string wrongTeam = entry.RequiredConstructorId == "ferrari" ? "mercedes" : "ferrari";
+
+            var cases = new (string DriverTeam, int SeasonYear, bool Dismissed, int Wins, bool Title)[]
+            {
+                (entry.RequiredConstructorId, entry.ModelOriginYear, false, 5, true),       // Origin year -> denied
+                (entry.RequiredConstructorId, entry.MinAwardSeason, false, 5, true),        // Valid -> granted
+                (wrongTeam, entry.MinAwardSeason, false, 5, true),                          // Wrong constructor -> denied
+                (entry.RequiredConstructorId, entry.MinAwardSeason, true, 5, true),         // Dismissed -> denied
+                (entry.RequiredConstructorId, entry.MinAwardSeason, false, 0, false),       // No merit -> denied
+                (entry.RequiredConstructorId, 2027, false, 5, true)                         // Beyond 2026 -> denied
+            };
+
+            foreach (var c in cases)
+            {
+                bool hasMerit = !c.Dismissed && (c.Title || c.Wins >= 3);
+                bool policyExpected = CompetitionPolicy.CanClaimTeamGiftCar(
+                    entry.RequiredConstructorId,
+                    c.DriverTeam,
+                    entry.ModelOriginYear,
+                    c.SeasonYear,
+                    hasMerit);
+
+                bool granted = collection.TryEvaluateAndGrantTeamGiftCar(
+                    entry.GiftCarId,
+                    c.DriverTeam,
+                    c.SeasonYear,
+                    c.Dismissed,
+                    seasonsCompletedWithTeam: 2,
+                    winsWithTeam: c.Wins,
+                    wonWorldTitleWithTeam: c.Title,
+                    out var record,
+                    out string denialReason);
+
+                Assert.Equal(policyExpected, granted);
+                if (granted)
+                {
+                    Assert.NotNull(record);
+                    Assert.Equal(entry.GiftCarId, record!.GiftCarId);
+                    Assert.True(string.IsNullOrEmpty(denialReason));
+                }
+                else
+                {
+                    Assert.Null(record);
+                    Assert.False(string.IsNullOrWhiteSpace(denialReason));
+                }
+            }
+        }
+
+        // 2. ReplicatedVehiclePose keeps Pack = 1 sequential layout and RaceStateSnapshot replicates damage, detached parts, failures, DNF, and debris burst
+        var layoutAttr = typeof(ReplicatedVehiclePose).StructLayoutAttribute;
+        Assert.NotNull(layoutAttr);
+        Assert.Equal(System.Runtime.InteropServices.LayoutKind.Sequential, layoutAttr!.Value);
+        Assert.Equal(1, layoutAttr.Pack);
+
+        var spec = SeasonProfiles.GolfGti().BakeToZeroAllocStruct();
+        var setup = GarageSetupStruct.CreateDefault(spec);
+        var grid = new VehiclePhysicsState[2];
+        grid[0] = VehiclePhysicsState.Create(0, 0, spec, true, setup, AssistSettingsStruct.ProAuthentic);
+        grid[1] = VehiclePhysicsState.Create(1, 0, spec, false, setup, AssistSettingsStruct.ProAuthentic);
+
+        grid[0].CollisionDamage01 = 0.72f;
+        grid[0].Damage.FrontWingDetached = true;
+        grid[0].Damage.RearWingDetached = true;
+        grid[0].Damage.WheelDetachedMask = 0b0101; // FL (bit 0) + RL (bit 2) -> bits 2 & 4 in BrokenPartsFlags
+        grid[0].Damage.DebrisBurstCounter = 4;
+        grid[0].Components.ActiveFailureFlags = MechanicalFailureFlags.IceBlownTerminal | MechanicalFailureFlags.RadiatorLeak;
+        grid[0].IsRetiredDnf = true;
+
+        var snapshot = RaceStateSnapshot.CaptureDeterministic(tick120Hz: 7_200u, seasonYear: 2026, circuitId: "monza", grid);
+        Assert.Equal(2, snapshot.Vehicles.Length);
+
+        var damaged = snapshot.Vehicles[0];
+        Assert.Equal(0.72f, damaged.CollisionDamage01, 4);
+        byte expectedBrokenMask = (byte)((1 << 0) | (1 << 1) | (0b0101 << 2)); // 0x17
+        Assert.Equal(expectedBrokenMask, damaged.BrokenPartsFlags);
+        Assert.Equal((uint)(MechanicalFailureFlags.IceBlownTerminal | MechanicalFailureFlags.RadiatorLeak), damaged.ActiveFailureFlags);
+        Assert.Equal((byte)1, damaged.IsRetiredDnf);
+        Assert.Equal(4, damaged.DebrisBurstCounter);
+
+        var healthy = snapshot.Vehicles[1];
+        Assert.Equal(0f, healthy.CollisionDamage01);
+        Assert.Equal((byte)0, healthy.BrokenPartsFlags);
+        Assert.Equal(0u, healthy.ActiveFailureFlags);
+        Assert.Equal((byte)0, healthy.IsRetiredDnf);
+        Assert.Equal(0, healthy.DebrisBurstCounter);
+    }
 }

@@ -178,6 +178,339 @@ public sealed record FreePracticeEngineerDebriefResult(
     float NewEffectiveTeamPerformanceIndex,
     int EstimatedNewGridRank);
 
+public enum PowertrainPoolComponentKind : byte
+{
+    Ice = 0,
+    Turbocharger = 1,
+    MguK = 2,
+    MguH = 3,
+    EnergyStoreBattery = 4,
+    Gearbox = 5,
+    Hydraulics = 6,
+    Radiator = 7
+}
+
+public sealed record PowertrainReplacementResult(
+    PowertrainPoolComponentKind Component,
+    int NewUnitNumberUsed,
+    int SeasonFreeQuota,
+    int GridPenaltyPositions,
+    bool ExceededSeasonPoolQuota,
+    string SummaryPtBr);
+
+/// <summary>
+/// Persists mechanical component wear, deterministic failure identity (<see cref="FailureSeed"/>, <see cref="CarId"/>,
+/// <see cref="FailureTick"/>), localized chassis damage, and powertrain runtime state across Grands Prix within a
+/// career season (as well as mid-session save/resume) with era-authentic component pool quotas and grid penalties.
+/// </summary>
+public sealed class CareerPowertrainPoolState
+{
+    private readonly Dictionary<PowertrainPoolComponentKind, int> _unitsUsed = new();
+    private bool _baselineAppliedToCurrentRace;
+    private ComponentHealthState _appliedBaseline;
+
+    public int SeasonYear { get; private set; }
+    public int CarId { get; set; }
+    public uint FailureSeed { get; set; }
+    public uint FailureTick { get; set; }
+    public ComponentHealthState Components { get; set; }
+    public VehicleDamageState LastSessionDamage { get; set; }
+    public PowertrainRuntimeStruct LastSessionPowertrain { get; set; }
+    public bool HasInProgressSessionSnapshot { get; private set; }
+    public int PendingNextRaceGridPenaltyPositions { get; private set; }
+    public IReadOnlyDictionary<PowertrainPoolComponentKind, int> UnitsUsedThisSeason => _unitsUsed;
+
+    public CareerPowertrainPoolState(int seasonYear, int carId, uint failureSeed)
+    {
+        ResetForNewSeason(seasonYear, carId, failureSeed);
+    }
+
+    public void ResetForNewSeason(int seasonYear, int carId, uint failureSeed)
+    {
+        SeasonYear = seasonYear;
+        CarId = carId;
+        FailureSeed = failureSeed == 0u ? 0xF1_2026u : failureSeed;
+        FailureTick = 0u;
+        Components = default;
+        LastSessionDamage = new VehicleDamageState { ChassisIntegrity01 = 1f };
+        LastSessionPowertrain = default;
+        HasInProgressSessionSnapshot = false;
+        PendingNextRaceGridPenaltyPositions = 0;
+        _baselineAppliedToCurrentRace = false;
+        _appliedBaseline = default;
+
+        _unitsUsed.Clear();
+        foreach (PowertrainPoolComponentKind kind in Enum.GetValues<PowertrainPoolComponentKind>())
+            _unitsUsed[kind] = 1;
+    }
+
+    /// <summary>
+    /// Era-authentic FIA annual free allocation per component:
+    /// - Pre-2004: unlimited (no annual pool cap, 0 grid penalty).
+    /// - 2004–2008: single/two-weekend engine rule era.
+    /// - 2009–2013: 8-engine allocation era.
+    /// - 2014–2026: modern hybrid PU &amp; gearbox pool era (+10 first excess PU, +5 gearbox/subsequent).
+    /// </summary>
+    public static int GetAnnualFreeQuota(int seasonYear, PowertrainPoolComponentKind component)
+    {
+        if (seasonYear < 2004)
+            return int.MaxValue;
+
+        if (seasonYear <= 2008)
+        {
+            return component switch
+            {
+                PowertrainPoolComponentKind.Ice => 9,
+                PowertrainPoolComponentKind.Gearbox => 6,
+                _ => 8
+            };
+        }
+
+        if (seasonYear <= 2013)
+        {
+            return component switch
+            {
+                PowertrainPoolComponentKind.Ice => 8,
+                PowertrainPoolComponentKind.Gearbox => 5,
+                PowertrainPoolComponentKind.MguK => 6,
+                PowertrainPoolComponentKind.EnergyStoreBattery => 6,
+                _ => 8
+            };
+        }
+
+        if (seasonYear <= 2017)
+        {
+            return component switch
+            {
+                PowertrainPoolComponentKind.Ice => seasonYear == 2014 ? 5 : 4,
+                PowertrainPoolComponentKind.Turbocharger => seasonYear == 2014 ? 5 : 4,
+                PowertrainPoolComponentKind.MguK => seasonYear == 2014 ? 5 : 4,
+                PowertrainPoolComponentKind.MguH => seasonYear == 2014 ? 5 : 4,
+                PowertrainPoolComponentKind.EnergyStoreBattery => seasonYear == 2014 ? 5 : 4,
+                PowertrainPoolComponentKind.Gearbox => 5,
+                _ => 6
+            };
+        }
+
+        if (seasonYear <= 2023)
+        {
+            return component switch
+            {
+                PowertrainPoolComponentKind.Ice => 3,
+                PowertrainPoolComponentKind.Turbocharger => 3,
+                PowertrainPoolComponentKind.MguK => 3,
+                PowertrainPoolComponentKind.MguH => 3,
+                PowertrainPoolComponentKind.EnergyStoreBattery => 2,
+                PowertrainPoolComponentKind.Gearbox => seasonYear >= 2022 ? 4 : 5,
+                _ => 6
+            };
+        }
+
+        // 2024–2026 modern hybrid pool (2026 drops MGU-H)
+        return component switch
+        {
+            PowertrainPoolComponentKind.Ice => 4,
+            PowertrainPoolComponentKind.Turbocharger => 4,
+            PowertrainPoolComponentKind.MguK => 4,
+            PowertrainPoolComponentKind.MguH => seasonYear >= 2026 ? int.MaxValue : 4,
+            PowertrainPoolComponentKind.EnergyStoreBattery => 2,
+            PowertrainPoolComponentKind.Gearbox => 4,
+            _ => 6
+        };
+    }
+
+    public void CaptureMidSessionSnapshot(in VehiclePhysicsState car)
+    {
+        CarId = car.CarId;
+        if (car.FailureSeed != 0u) FailureSeed = car.FailureSeed;
+        FailureTick = car.FailureTick;
+        Components = car.Components;
+        LastSessionDamage = car.Damage;
+        LastSessionPowertrain = car.Powertrain;
+        HasInProgressSessionSnapshot = true;
+    }
+
+    public void ApplyToCar(ref VehiclePhysicsState car, bool resumeMidSession = false)
+    {
+        car.CarId = CarId;
+        car.FailureSeed = FailureSeed;
+        car.FailureTick = FailureTick;
+
+        ComponentHealthState applied = Components;
+        if (resumeMidSession && HasInProgressSessionSnapshot)
+        {
+            car.Components = applied;
+            car.Damage = LastSessionDamage;
+            car.Powertrain = LastSessionPowertrain;
+        }
+        else
+        {
+            // Fresh race weekend starts with new tires/brakes while retaining accumulated PU/chassis component wear
+            applied.BrakeWear01 = default;
+            applied.BrakeFailureMask = 0;
+            applied.TirePunctureMask = 0;
+            applied.ActiveFailureFlags &= ~(MechanicalFailureFlags.BrakeFailure |
+                                            MechanicalFailureFlags.TirePuncture |
+                                            MechanicalFailureFlags.IceOverheatingDerate);
+            car.Components = applied;
+            car.Damage = new VehicleDamageState { ChassisIntegrity01 = 1f };
+            car.CollisionDamage01 = 0f;
+            car.IsRetiredDnf = applied.Has(MechanicalFailureFlags.IceBlownTerminal | MechanicalFailureFlags.GearboxStuckTerminal);
+            car.FailureSeverity01 = car.IsRetiredDnf ? 1f : 0f;
+        }
+
+        _appliedBaseline = applied;
+        _baselineAppliedToCurrentRace = true;
+    }
+
+    public void AccumulatePostRaceState(
+        in ComponentHealthState raceEndComponents,
+        uint? failureSeed,
+        int? carId,
+        uint? failureTick,
+        in VehicleDamageState finalDamage,
+        in PowertrainRuntimeStruct finalPowertrain)
+    {
+        if (carId.HasValue) CarId = carId.Value;
+        if (failureSeed.HasValue && failureSeed.Value != 0u) FailureSeed = failureSeed.Value;
+        if (failureTick.HasValue && failureTick.Value > FailureTick) FailureTick = failureTick.Value;
+
+        LastSessionDamage = finalDamage;
+        LastSessionPowertrain = finalPowertrain;
+        HasInProgressSessionSnapshot = false;
+
+        ComponentHealthState cur = Components;
+        if (_baselineAppliedToCurrentRace)
+        {
+            cur.IceWear01 = MathF.Min(1f, cur.IceWear01 + MathF.Max(0f, raceEndComponents.IceWear01 - _appliedBaseline.IceWear01));
+            cur.TurboWear01 = MathF.Min(1f, cur.TurboWear01 + MathF.Max(0f, raceEndComponents.TurboWear01 - _appliedBaseline.TurboWear01));
+            cur.MguKWear01 = MathF.Min(1f, cur.MguKWear01 + MathF.Max(0f, raceEndComponents.MguKWear01 - _appliedBaseline.MguKWear01));
+            cur.MguHWear01 = MathF.Min(1f, cur.MguHWear01 + MathF.Max(0f, raceEndComponents.MguHWear01 - _appliedBaseline.MguHWear01));
+            cur.BatteryWear01 = MathF.Min(1f, cur.BatteryWear01 + MathF.Max(0f, raceEndComponents.BatteryWear01 - _appliedBaseline.BatteryWear01));
+            cur.GearboxWear01 = MathF.Min(1f, cur.GearboxWear01 + MathF.Max(0f, raceEndComponents.GearboxWear01 - _appliedBaseline.GearboxWear01));
+            cur.HydraulicsWear01 = MathF.Min(1f, cur.HydraulicsWear01 + MathF.Max(0f, raceEndComponents.HydraulicsWear01 - _appliedBaseline.HydraulicsWear01));
+            cur.RadiatorWear01 = MathF.Min(1f, cur.RadiatorWear01 + MathF.Max(0f, raceEndComponents.RadiatorWear01 - _appliedBaseline.RadiatorWear01));
+            _baselineAppliedToCurrentRace = false;
+        }
+        else
+        {
+            cur.IceWear01 = MathF.Min(1f, cur.IceWear01 + MathF.Max(0f, raceEndComponents.IceWear01));
+            cur.TurboWear01 = MathF.Min(1f, cur.TurboWear01 + MathF.Max(0f, raceEndComponents.TurboWear01));
+            cur.MguKWear01 = MathF.Min(1f, cur.MguKWear01 + MathF.Max(0f, raceEndComponents.MguKWear01));
+            cur.MguHWear01 = MathF.Min(1f, cur.MguHWear01 + MathF.Max(0f, raceEndComponents.MguHWear01));
+            cur.BatteryWear01 = MathF.Min(1f, cur.BatteryWear01 + MathF.Max(0f, raceEndComponents.BatteryWear01));
+            cur.GearboxWear01 = MathF.Min(1f, cur.GearboxWear01 + MathF.Max(0f, raceEndComponents.GearboxWear01));
+            cur.HydraulicsWear01 = MathF.Min(1f, cur.HydraulicsWear01 + MathF.Max(0f, raceEndComponents.HydraulicsWear01));
+            cur.RadiatorWear01 = MathF.Min(1f, cur.RadiatorWear01 + MathF.Max(0f, raceEndComponents.RadiatorWear01));
+        }
+
+        cur.BrakeWear01 = raceEndComponents.BrakeWear01;
+        cur.BrakeFailureMask = raceEndComponents.BrakeFailureMask;
+        cur.TirePunctureMask = raceEndComponents.TirePunctureMask;
+
+        // Retain persistent mechanical flags (re-evaluate wear thresholds + carry active hardware faults)
+        MechanicalFailureFlags flags = raceEndComponents.ActiveFailureFlags &
+            ~(MechanicalFailureFlags.BrakeFailure | MechanicalFailureFlags.TirePuncture | MechanicalFailureFlags.IceOverheatingDerate);
+        if (cur.IceWear01 >= 0.78f) flags |= MechanicalFailureFlags.IceCylinderMisfire;
+        if (cur.IceWear01 >= 1.0f) flags |= MechanicalFailureFlags.IceBlownTerminal;
+        if (cur.TurboWear01 >= 0.85f || cur.MguHWear01 >= 0.90f) flags |= MechanicalFailureFlags.TurboLagOrWasteGateFault;
+        if (cur.MguKWear01 >= 0.92f || cur.BatteryWear01 >= 0.95f) flags |= MechanicalFailureFlags.ErsMguKOffline;
+        if (cur.GearboxWear01 >= 0.80f) flags |= MechanicalFailureFlags.GearboxMissingGears;
+        if (cur.GearboxWear01 >= 1.0f) flags |= MechanicalFailureFlags.GearboxStuckTerminal;
+        if (cur.HydraulicsWear01 >= 0.70f) flags |= MechanicalFailureFlags.HydraulicSteeringHeavy;
+        if (cur.RadiatorWear01 >= 0.60f) flags |= MechanicalFailureFlags.RadiatorLeak;
+        cur.ActiveFailureFlags = flags;
+
+        Components = cur;
+    }
+
+    public PowertrainReplacementResult ReplaceComponent(PowertrainPoolComponentKind component)
+    {
+        ComponentHealthState cur = Components;
+        switch (component)
+        {
+            case PowertrainPoolComponentKind.Ice:
+                cur.IceWear01 = 0f;
+                cur.ActiveFailureFlags &= ~(MechanicalFailureFlags.IceCylinderMisfire |
+                                            MechanicalFailureFlags.IceBlownTerminal |
+                                            MechanicalFailureFlags.IceOverheatingDerate);
+                break;
+            case PowertrainPoolComponentKind.Turbocharger:
+                cur.TurboWear01 = 0f;
+                if (cur.MguHWear01 < 0.90f)
+                    cur.ActiveFailureFlags &= ~MechanicalFailureFlags.TurboLagOrWasteGateFault;
+                break;
+            case PowertrainPoolComponentKind.MguK:
+                cur.MguKWear01 = 0f;
+                if (cur.BatteryWear01 < 0.95f)
+                    cur.ActiveFailureFlags &= ~MechanicalFailureFlags.ErsMguKOffline;
+                break;
+            case PowertrainPoolComponentKind.MguH:
+                cur.MguHWear01 = 0f;
+                if (cur.TurboWear01 < 0.85f)
+                    cur.ActiveFailureFlags &= ~MechanicalFailureFlags.TurboLagOrWasteGateFault;
+                break;
+            case PowertrainPoolComponentKind.EnergyStoreBattery:
+                cur.BatteryWear01 = 0f;
+                if (cur.MguKWear01 < 0.92f)
+                    cur.ActiveFailureFlags &= ~MechanicalFailureFlags.ErsMguKOffline;
+                break;
+            case PowertrainPoolComponentKind.Gearbox:
+                cur.GearboxWear01 = 0f;
+                cur.ActiveFailureFlags &= ~(MechanicalFailureFlags.GearboxMissingGears |
+                                            MechanicalFailureFlags.GearboxStuckTerminal);
+                break;
+            case PowertrainPoolComponentKind.Hydraulics:
+                cur.HydraulicsWear01 = 0f;
+                cur.ActiveFailureFlags &= ~(MechanicalFailureFlags.HydraulicSteeringHeavy |
+                                            MechanicalFailureFlags.DrsOrActiveAeroStuck);
+                break;
+            case PowertrainPoolComponentKind.Radiator:
+                cur.RadiatorWear01 = 0f;
+                cur.ActiveFailureFlags &= ~MechanicalFailureFlags.RadiatorLeak;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(component));
+        }
+
+        Components = cur;
+
+        int newUnit = _unitsUsed.GetValueOrDefault(component, 1) + 1;
+        _unitsUsed[component] = newUnit;
+
+        int quota = GetAnnualFreeQuota(SeasonYear, component);
+        bool exceeded = SeasonYear >= 2004 && newUnit > quota;
+        int gridPenalty = 0;
+        if (exceeded)
+        {
+            bool isMajorPowerUnit = component is PowertrainPoolComponentKind.Ice
+                or PowertrainPoolComponentKind.Turbocharger
+                or PowertrainPoolComponentKind.MguK
+                or PowertrainPoolComponentKind.MguH
+                or PowertrainPoolComponentKind.EnergyStoreBattery;
+
+            // FIA modern era rule: +10 positions for 1st extra major PU element, +5 for gearbox/aux or subsequent elements
+            gridPenalty = (isMajorPowerUnit && newUnit == quota + 1) ? 10 : 5;
+            PendingNextRaceGridPenaltyPositions += gridPenalty;
+        }
+
+        string summary = exceeded
+            ? $"Troca de {component} (unidade #{newUnit}/{quota} da temporada {SeasonYear}): punição de +{gridPenalty} posições no grid."
+            : (SeasonYear < 2004
+                ? $"Troca de {component} (unidade #{newUnit} em {SeasonYear}, era sem limite de pool): 0 posições de punição."
+                : $"Troca de {component} dentro da cota anual (unidade #{newUnit}/{quota} em {SeasonYear}): 0 posições de punição.");
+
+        return new PowertrainReplacementResult(component, newUnit, quota, gridPenalty, exceeded, summary);
+    }
+
+    public int ConsumePendingGridPenaltyForRaceStart()
+    {
+        int penalty = PendingNextRaceGridPenaltyPositions;
+        PendingNextRaceGridPenaltyPositions = 0;
+        return penalty;
+    }
+}
+
 /// <summary>
 /// Deep Career Mode Engine (<c>/src/Career/</c>):
 /// - Silent inverse-strength rookie team draw + locked difficulty (with free driving assists)
@@ -185,6 +518,7 @@ public sealed record FreePracticeEngineerDebriefResult(
 /// - Titular, Test Driver (telemetry test programs), and Reserve Driver (1-click skip to next season)
 /// - Dynamic multi-year 2–4 season top-team contracts vs. Year-1 dismissal &amp; career termination
 /// - Annual reigning World Champion Number #1 internal draw (<see cref="CompetitionPolicy.ChampionUsesNumberOne"/>)
+/// - Persistent seasonal component pool, wear/failure continuity, DNF accounting, and era-authentic grid penalties
 /// - Free Practice Technical Interview with realistic chassis R&amp;D ceiling (worst car caps around ~P5; P3/P4 can reach #1).
 /// </summary>
 public sealed class DeepCareerSimulation
@@ -222,12 +556,16 @@ public sealed class DeepCareerSimulation
     public int CurrentSeasonWins { get; private set; }
     public int CurrentSeasonPodiums { get; private set; }
     public float CurrentSeasonPoints { get; private set; }
+    public int CurrentSeasonDnfs { get; private set; }
+    public int CurrentSeasonMechanicalDnfs { get; private set; }
+    public float CurrentSeasonReliabilityImpactScore { get; private set; }
     public int TestDriverProgramsCompletedThisSeason { get; private set; }
     public bool ReigningChampionUsesNumberOneThisSeason { get; private set; }
     public bool ImminentDismissalRiskNextRace { get; private set; }
     public bool IsCareerEnded { get; private set; }
     public string CareerEndReasonPtBr { get; private set; } = string.Empty;
 
+    public CareerPowertrainPoolState PowertrainPool { get; }
     public CareerLifeAndEconomyHub LifeAndEconomy { get; }
     public IReadOnlyList<int> CurrentSeasonFinishPositions => _currentSeasonFinishPositions;
 
@@ -251,6 +589,9 @@ public sealed class DeepCareerSimulation
         DebutAge = builder.SilentDebutAge;
         DebutSeasonYear = builder.SilentDebutSeasonYear;
         CurrentSeasonYear = builder.SilentDebutSeasonYear;
+
+        uint initialFailureSeed = unchecked((uint)(0xF1_000000u ^ (builder.SilentDebutSeasonYear * 0x9E3779B1u) ^ ((uint)builder.PermanentRaceNumber * 0x85EBCA6Bu)));
+        PowertrainPool = new CareerPowertrainPoolState(builder.SilentDebutSeasonYear, carId: 0, failureSeed: initialFailureSeed);
 
         LifeAndEconomy = new CareerLifeAndEconomyHub(new CareerMoneyWallet(initialSigningAdvance: 20_000));
         ApplySignedContract(signedDebutContract);
@@ -468,6 +809,135 @@ public sealed class DeepCareerSimulation
     }
 
     /// <summary>
+    /// Records a Grand Prix result directly from the final <see cref="VehiclePhysicsState"/>:
+    /// persists seasonal component wear, deterministic failure identity (<c>FailureSeed</c>/<c>CarId</c>/<c>FailureTick</c>),
+    /// damage and powertrain runtime state, and handles terminal mechanical/crash DNFs without misclassifying them as pure pace slowness.
+    /// </summary>
+    public void RecordGrandPrixClassification(
+        int finishingPosition,
+        int remainingRacesInSeason,
+        in VehiclePhysicsState finalCarState,
+        string? trophyIdIfPodium = null)
+    {
+        RecordGrandPrixWithReliabilityInternal(
+            finishingPosition,
+            remainingRacesInSeason,
+            in finalCarState.Components,
+            finalCarState.IsRetiredDnf,
+            finalCarState.FailureSeverity01,
+            trophyIdIfPodium,
+            finalCarState.FailureSeed,
+            finalCarState.CarId,
+            finalCarState.FailureTick,
+            in finalCarState.Damage,
+            in finalCarState.Powertrain);
+    }
+
+    /// <summary>
+    /// Records a Grand Prix result from explicit component wear, DNF flag, and failure severity telemetry.
+    /// </summary>
+    public void RecordGrandPrixClassification(
+        int finishingPosition,
+        int remainingRacesInSeason,
+        in ComponentHealthState finalComponents,
+        bool isRetiredDnf,
+        float failureSeverity01,
+        string? trophyIdIfPodium = null)
+    {
+        VehicleDamageState defaultDamage = new() { ChassisIntegrity01 = isRetiredDnf ? 0f : 1f };
+        PowertrainRuntimeStruct defaultPowertrain = default;
+        RecordGrandPrixWithReliabilityInternal(
+            finishingPosition,
+            remainingRacesInSeason,
+            in finalComponents,
+            isRetiredDnf,
+            failureSeverity01,
+            trophyIdIfPodium,
+            failureSeed: null,
+            carId: null,
+            failureTick: null,
+            in defaultDamage,
+            in defaultPowertrain);
+    }
+
+    /// <summary>
+    /// Replaces a worn or failed component in the seasonal powertrain/chassis pool, resetting its wear to 0 for
+    /// the next race and applying era-authentic FIA grid penalties (0 pre-2004; +10/+5 on modern quota overflow).
+    /// </summary>
+    public PowertrainReplacementResult ReplacePowertrainComponent(PowertrainPoolComponentKind component)
+    {
+        EnsureCareerActive();
+        return PowertrainPool.ReplaceComponent(component);
+    }
+
+    /// <summary>
+    /// Captures live session damage, component wear, seed/tick, and powertrain runtime state for mid-session resume.
+    /// </summary>
+    public void CaptureSessionReliabilitySnapshot(in VehiclePhysicsState currentCarState)
+    {
+        EnsureCareerActive();
+        PowertrainPool.CaptureMidSessionSnapshot(in currentCarState);
+    }
+
+    /// <summary>
+    /// Restores persisted <see cref="ComponentHealthState"/>, <c>FailureSeed</c>, <c>CarId</c>, and <c>FailureTick</c>
+    /// onto the car before starting the next Grand Prix (or resumes full damage &amp; powertrain state mid-session).
+    /// </summary>
+    public void ApplyPersistedComponentsToCar(ref VehiclePhysicsState car, bool resumeMidSession = false)
+    {
+        EnsureCareerActive();
+        PowertrainPool.ApplyToCar(ref car, resumeMidSession);
+    }
+
+    private void RecordGrandPrixWithReliabilityInternal(
+        int finishingPosition,
+        int remainingRacesInSeason,
+        in ComponentHealthState finalComponents,
+        bool isRetiredDnf,
+        float failureSeverity01,
+        string? trophyIdIfPodium,
+        uint? failureSeed,
+        int? carId,
+        uint? failureTick,
+        in VehicleDamageState finalDamage,
+        in PowertrainRuntimeStruct finalPowertrain)
+    {
+        EnsureCareerActive();
+        if (CurrentRole != DriverContractRole.Titular)
+            throw new InvalidOperationException("Apenas Pilotos Titulares disputam classificação oficial de Grande Prêmio.");
+
+        PowertrainPool.AccumulatePostRaceState(
+            in finalComponents,
+            failureSeed,
+            carId,
+            failureTick,
+            in finalDamage,
+            in finalPowertrain);
+
+        float clampedSeverity = Math.Clamp(failureSeverity01, 0f, 1f);
+        if (isRetiredDnf)
+        {
+            CurrentSeasonDnfs++;
+            if (finalComponents.ActiveFailureFlags != MechanicalFailureFlags.None || !finalDamage.IsTerminalFailure)
+                CurrentSeasonMechanicalDnfs++;
+
+            // Proportional reliability impact without recording a fake P21 slowness finish -> never triggers pure-pace auto-dismissal alone!
+            CurrentSeasonReliabilityImpactScore += MathF.Max(0.25f, clampedSeverity);
+
+            _downloadManager?.EvaluatePredictiveCareerPreDownload(
+                CurrentSeasonYear,
+                remainingRacesInSeason,
+                ImminentDismissalRiskNextRace);
+            return;
+        }
+
+        if (clampedSeverity > 0f)
+            CurrentSeasonReliabilityImpactScore += clampedSeverity * 0.5f;
+
+        RecordGrandPrixClassification(finishingPosition, remainingRacesInSeason, trophyIdIfPodium);
+    }
+
+    /// <summary>
     /// Concludes the current season: pays salary + commercial sponsorship, checks Year-1 dismissal or
     /// Barrichello (~20 avg / 30 max seasons) retirement, executes the World Champion #1 lottery,
     /// cleans up previous season Mobile assets, and generates dynamic 1–4 year contract proposals.
@@ -565,10 +1035,16 @@ public sealed class DeepCareerSimulation
         CurrentSeasonWins = 0;
         CurrentSeasonPodiums = 0;
         CurrentSeasonPoints = 0f;
+        CurrentSeasonDnfs = 0;
+        CurrentSeasonMechanicalDnfs = 0;
+        CurrentSeasonReliabilityImpactScore = 0f;
         TestDriverProgramsCompletedThisSeason = 0;
         ImminentDismissalRiskNextRace = false;
         _currentSeasonFinishPositions.Clear();
         _currentSeasonTrophies.Clear();
+
+        uint nextSeasonSeed = unchecked(PowertrainPool.FailureSeed ^ (uint)(nextYear * 0x9E3779B1u) ^ drawSeed);
+        PowertrainPool.ResetForNewSeason(nextYear, PowertrainPool.CarId, nextSeasonSeed);
 
         ContractSeasonsRemaining = Math.Max(0, ContractSeasonsRemaining - 1);
         offers = BuildNextSeasonContractProposals(nextYear, exceptionalSeason);

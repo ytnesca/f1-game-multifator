@@ -100,6 +100,13 @@ public readonly struct ReplicatedVehiclePose
     public float SplineDistanceMeters { get; init; }
     public float EngineRpm { get; init; }
     public sbyte Gear { get; init; }
+    public float CollisionDamage01 { get; init; }
+    /// <summary>bit 0 = FrontWingDetached, bit 1 = RearWingDetached, bits 2..5 = WheelDetachedMask (FL, FR, RL, RR).</summary>
+    public byte BrokenPartsFlags { get; init; }
+    public uint ActiveFailureFlags { get; init; }
+    /// <summary>0 = active, 1 = retired DNF.</summary>
+    public byte IsRetiredDnf { get; init; }
+    public int DebrisBurstCounter { get; init; }
 }
 
 /// <summary>
@@ -123,6 +130,11 @@ public sealed class RaceStateSnapshot
         for (int i = 0; i < count; i++)
         {
             ref readonly VehiclePhysicsState v = ref grid[i];
+            byte brokenPartsFlags = (byte)(
+                (v.Damage.FrontWingDetached ? 1 : 0) |
+                (v.Damage.RearWingDetached ? (1 << 1) : 0) |
+                ((v.Damage.WheelDetachedMask & 0x0F) << 2));
+
             poses[i] = new ReplicatedVehiclePose
             {
                 PlayerSlot = (byte)i,
@@ -131,7 +143,12 @@ public sealed class RaceStateSnapshot
                 LinearVelocityWorld = v.LinearVelocityWorld,
                 SplineDistanceMeters = v.SplineDistanceM,
                 EngineRpm = v.Powertrain.EngineRpm,
-                Gear = (sbyte)v.Powertrain.CurrentGear
+                Gear = (sbyte)v.Powertrain.CurrentGear,
+                CollisionDamage01 = v.CollisionDamage01,
+                BrokenPartsFlags = brokenPartsFlags,
+                ActiveFailureFlags = (uint)v.Components.ActiveFailureFlags,
+                IsRetiredDnf = v.IsRetiredDnf ? (byte)1 : (byte)0,
+                DebrisBurstCounter = v.Damage.DebrisBurstCounter
             };
         }
 

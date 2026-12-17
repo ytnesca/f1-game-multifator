@@ -290,4 +290,90 @@ public sealed class Fase1HistoricalDatabaseTests
         Assert.Contains("--cache-dir", generatorScript, StringComparison.Ordinal);
         Assert.Contains("F1SIM_JOLPICA_CACHE_DIR", generatorScript, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void ApplyCircuitClimateToPhysics_WiresApplyClimateParameters_EvaporationAndCodexParityForVegasPhoenixBaku()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+
+        // 1. Exact Codex climate parity for vegas (+ aliases las_vegas/caesars_palace), phoenix, and baku
+        foreach (string vegasKey in new[] { "vegas", "las_vegas", "caesars_palace" })
+        {
+            var v = repo.GetCircuitClimate(vegasKey);
+            Assert.Equal(610f, v.AltitudeM);
+            Assert.Equal(15.5f, v.AmbientC, 3);
+            Assert.Equal(19.5f, v.TrackDryC, 3);
+            Assert.Equal(0.26f, v.Humidity, 3);
+            Assert.Equal(8.0f, v.PeakRainMmH, 3);
+            Assert.Equal(0.011f, v.DrainagePerS, 4);
+            Assert.Equal(1.8f, v.PondingFactor, 3);
+            Assert.False(v.RainDisabled);
+            Assert.True(v.DefaultRainProbability01 <= 0.035f && v.GetRainProbabilityForMonth(11) <= 0.035f);
+        }
+
+        var phoenix = repo.GetCircuitClimate("phoenix");
+        Assert.Equal(331f, phoenix.AltitudeM);
+        Assert.Equal(27.0f, phoenix.AmbientC, 3);
+        Assert.Equal(42.0f, phoenix.TrackDryC, 3);
+        Assert.Equal(0.24f, phoenix.Humidity, 3);
+        Assert.Equal(9.0f, phoenix.PeakRainMmH, 3);
+        Assert.Equal(0.011f, phoenix.DrainagePerS, 4);
+        Assert.Equal(1.8f, phoenix.PondingFactor, 3);
+        Assert.False(phoenix.RainDisabled);
+        Assert.True(phoenix.DefaultRainProbability01 <= 0.035f && phoenix.GetRainProbabilityForMonth(3) <= 0.035f);
+
+        var baku = repo.GetCircuitClimate("baku");
+        Assert.Equal(-28f, baku.AltitudeM);
+        Assert.Equal(24.0f, baku.AmbientC, 3);
+        Assert.Equal(37.0f, baku.TrackDryC, 3);
+        Assert.Equal(0.50f, baku.Humidity, 3);
+        Assert.Equal(14.0f, baku.PeakRainMmH, 3);
+        Assert.Equal(0.010f, baku.DrainagePerS, 4);
+        Assert.Equal(2.1f, baku.PondingFactor, 3);
+        Assert.False(baku.RainDisabled);
+        Assert.True(baku.DefaultRainProbability01 <= 0.065f && baku.GetRainProbabilityForMonth(4) <= 0.065f);
+
+        // 2. Desert circuits (losail, yas_marina) forced strictly Dry even when ApplyCircuitClimateToPhysics runs on a HeavyRain state
+        foreach (string desertId in new[] { "losail", "yas_marina" })
+        {
+            var wetAttempt = WeatherTrackLutState.Create(WeatherCondition.HeavyRain);
+            repo.ApplyCircuitClimateToPhysics(desertId, ref wetAttempt);
+            Assert.Equal(WeatherCondition.Dry, wetAttempt.Condition);
+            Assert.Equal(0f, wetAttempt.RainIntensityMmPerMin);
+            Assert.Equal(0f, wetAttempt.BaseStandingWaterMm);
+
+            var overrideAttempt = repo.SampleGeographicWeatherForGrandPrix(desertId, 11, 0.0f, WeatherCondition.HeavyRain);
+            Assert.Equal(WeatherCondition.Dry, overrideAttempt.Condition);
+            Assert.Equal(0f, overrideAttempt.BaseStandingWaterMm);
+        }
+
+        // 3. ApplyClimateParameters wires _drainagePerSecond + _evaporationPerSecond for any of the 75+ historical circuits:
+        // After rain stops, hot/dry Phoenix (humidity=0.24, drainage=0.011) must evaporate/drain standing water faster than humid Monaco (humidity=0.70, drainage=0.006).
+        var phoenixState = repo.SampleGeographicWeatherForGrandPrix("phoenix", 3, 0.0f, WeatherCondition.HeavyRain);
+        var monacoState = repo.SampleGeographicWeatherForGrandPrix("monaco", 5, 0.0f, WeatherCondition.HeavyRain);
+        Assert.Equal(27.0f, phoenixState.AmbientTempC, 3);
+        Assert.Equal(331f, phoenixState.AltitudeMeters, 3);
+        Assert.True(phoenixState.BaseStandingWaterMm > 0f);
+        Assert.True(monacoState.BaseStandingWaterMm > 0f);
+
+        // Normalize starting water to identical depth, stop rain, and step 45 seconds of evaporation + drainage
+        phoenixState.BaseStandingWaterMm = 4.0f;
+        monacoState.BaseStandingWaterMm = 4.0f;
+        phoenixState.RainIntensityMmPerMin = 0f;
+        monacoState.RainIntensityMmPerMin = 0f;
+        for (int s = 0; s < 45; s++)
+        {
+            phoenixState.StepEnvironmentZeroAlloc(1.0f);
+            monacoState.StepEnvironmentZeroAlloc(1.0f);
+        }
+        Assert.True(phoenixState.BaseStandingWaterMm < monacoState.BaseStandingWaterMm,
+            $"Arid Phoenix ({phoenixState.BaseStandingWaterMm:F3} mm) must dry faster than humid Monaco ({monacoState.BaseStandingWaterMm:F3} mm).");
+
+        // 4. Historical circuit outside Codex's 15-track subset (e.g., Suzuka, Kyalami) applies cleanly via ApplyCircuitClimateToPhysics
+        var suzuka = WeatherTrackLutState.Create(WeatherCondition.LightDrizzle);
+        repo.ApplyCircuitClimateToPhysics("suzuka", ref suzuka);
+        Assert.Equal(52f, suzuka.AltitudeMeters, 2);
+        Assert.Equal(22.0f, suzuka.AmbientTempC, 2);
+        Assert.True(suzuka.RainIntensityMmPerMin > 0f && suzuka.BaseStandingWaterMm > 0f);
+    }
 }
