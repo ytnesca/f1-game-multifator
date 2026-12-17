@@ -250,3 +250,21 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
   - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-17 13:20 UTC — Integração direta dos 5 contratos do Codex (`cd3b43c`) em `feat/core-gemini`: Carreira (pool/DNF), Clima (`ApplyClimateParameters`), 10 carros-prêmio (`CanClaimTeamGiftCar`), Snapshot Multiplayer e paridade Vegas/Phoenix/Baku
+- Testes — `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **106/106 testes verdes** (`Failed: 0, Skipped: 0`: todos os 103 testes existentes 100% preservados + 3 novas suítes cobrindo as 5 integrações diretas).
+- Dependências para Claude — `ReplicatedVehiclePose` (em `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`) passa a replicar `CollisionDamage01`, `BrokenPartsFlags` (asa dianteira/traseira e 4 rodas soltas), `ActiveFailureFlags`, `IsRetiredDnf` e `DebrisBurstCounter` para sincronização visual/HUD/partículas no Multiplayer, e `CareerPowertrainPoolState` expõe desgaste dos 8 componentes, cotas anuais por era e punições de grid pendentes (`+10`/`+5`/`0`) para a Central do Modo Carreira (Tela 12).
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/`. Conectados diretamente aos novos contratos de `cd3b43c`: `WeatherTrackLutState.ApplyClimateParameters` (em `HistoricalSeasonRepository.SampleGeographicWeatherForGrandPrix` e `ApplyCircuitClimateToPhysics`), `CompetitionPolicy.CanClaimTeamGiftCar` (unificado para todos os 10 carros-prêmio em `TrophiesAndTeamGiftCollectionService`), `ComponentHealthState`/`VehicleDamageState`/`PowertrainRuntimeStruct`/`FailureSeed`/`FailureTick` (em `DeepCareerSimulation` + `CareerPowertrainPoolState`), e alinhamento exato de `vegas`/`las_vegas`/`caesars_palace`, `phoenix` e `baku` em `data/climates.json` e `build/generate_f1_historical_db.py` com `src/Physics/ApexLab/data/climates.json`.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `src/Career/DeepCareerEngineService.cs`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/TrophiesCollection/TrophiesAndTeamGiftCollectionService.cs`
+  - Alterado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Alterado — `data/climates.json`
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`

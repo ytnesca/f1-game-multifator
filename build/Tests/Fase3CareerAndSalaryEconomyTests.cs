@@ -204,4 +204,154 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         }
         Assert.Equal(DeepCareerSimulation.MaxCareerSeasonsHardCeiling, legendCareer.CompletedSeasonsCount);
     }
+
+    [Fact]
+    public void CareerReliabilityPool_PersistsWearAndDnf_AppliesEraGridPenalties_AndResetsOnSeasonRollover()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+
+        // 1. Modern era (2025 debut): wear accumulates across GPs, mechanical DNF awards 0 pts without triggering pure-slowness auto-dismissal,
+        //    replacing worn/failed parts resets wear and computes +10/+5 grid penalties beyond quota, and season rollover resets the pool.
+        var modernBuilder = CreateCompletedPilot(new DateOnly(2005, 5, 14), draw: 2u, permanentNumber: 27); // 2025
+        Assert.Equal(2025, modernBuilder.SilentDebutSeasonYear);
+        var career = DeepCareerSimulation.StartNewCareer(
+            repo, modernBuilder, CareerDifficultyLevel.Hard, DrivingAssists.Defaults(false), 11u,
+            explicitInitialRole: DriverContractRole.Titular);
+
+        var eraCatalog = F1SimCore.Physics.Config.EraCatalog.LoadFromFile(
+            System.IO.Path.Combine(DataDir, "eras", "eras_1950_2026.json"));
+        var carSpec = repo.BuildAnnualConstructorCarConfig(eraCatalog, 2025, career.CurrentConstructorId).BakeToZeroAllocStruct();
+        var setup = F1SimCore.Physics.Config.GarageSetupStruct.CreateDefault(carSpec);
+
+        // Race 1: Apply initial pool, accumulate real wear across all 8 components, finish P4 (12 pts)
+        var gp1Car = VehiclePhysicsState.Create(carId: 7, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        career.PowertrainPool.CarId = 7;
+        career.PowertrainPool.FailureSeed = 0xCAFE_2025u;
+        career.ApplyPersistedComponentsToCar(ref gp1Car);
+
+        gp1Car.FailureTick = 14_400u;
+        gp1Car.Components.IceWear01 = 0.34f;
+        gp1Car.Components.TurboWear01 = 0.28f;
+        gp1Car.Components.MguKWear01 = 0.22f;
+        gp1Car.Components.MguHWear01 = 0.19f;
+        gp1Car.Components.BatteryWear01 = 0.16f;
+        gp1Car.Components.GearboxWear01 = 0.31f;
+        gp1Car.Components.HydraulicsWear01 = 0.21f;
+        gp1Car.Components.RadiatorWear01 = 0.14f;
+        gp1Car.Powertrain.CoolantTempC = 109.5f;
+        gp1Car.Damage.FrontWingLeftDamage01 = 0.25f;
+
+        // Mid-session save/resume snapshot preserves Damage + Powertrain + Components + Seed/Tick
+        career.CaptureSessionReliabilitySnapshot(in gp1Car);
+        var resumedCar = VehiclePhysicsState.Create(carId: 0, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        career.ApplyPersistedComponentsToCar(ref resumedCar, resumeMidSession: true);
+        Assert.Equal(7, resumedCar.CarId);
+        Assert.Equal(0xCAFE_2025u, resumedCar.FailureSeed);
+        Assert.Equal(14_400u, resumedCar.FailureTick);
+        Assert.Equal(0.34f, resumedCar.Components.IceWear01, 4);
+        Assert.Equal(0.25f, resumedCar.Damage.FrontWingLeftDamage01, 4);
+        Assert.Equal(109.5f, resumedCar.Powertrain.CoolantTempC, 3);
+
+        career.RecordGrandPrixClassification(finishingPosition: 4, remainingRacesInSeason: 20, in gp1Car);
+        Assert.Equal(12f, career.CurrentSeasonPoints);
+        Assert.Equal(0, career.CurrentSeasonDnfs);
+
+        // Race 2: ApplyPersistedComponentsToCar restores GP1 wear + seed + carId + tick; then engine blows terminally (DNF)
+        var gp2Car = VehiclePhysicsState.Create(carId: 0, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        career.ApplyPersistedComponentsToCar(ref gp2Car);
+        Assert.Equal(7, gp2Car.CarId);
+        Assert.Equal(0xCAFE_2025u, gp2Car.FailureSeed);
+        Assert.Equal(14_400u, gp2Car.FailureTick);
+        Assert.Equal(0.34f, gp2Car.Components.IceWear01, 4);
+        Assert.Equal(0.31f, gp2Car.Components.GearboxWear01, 4);
+        Assert.Equal(0.14f, gp2Car.Components.RadiatorWear01, 4);
+
+        gp2Car.FailureTick = 28_800u;
+        gp2Car.Components.IceWear01 = 1.0f;
+        gp2Car.Components.GearboxWear01 = 0.62f;
+        gp2Car.Components.ActiveFailureFlags |= MechanicalFailureFlags.IceBlownTerminal;
+        gp2Car.IsRetiredDnf = true;
+        gp2Car.FailureSeverity01 = 1.0f;
+
+        career.RecordGrandPrixClassification(finishingPosition: 1, remainingRacesInSeason: 19, in gp2Car, trophyIdIfPodium: "invalid_dnf_trophy");
+        Assert.Equal(1, career.CurrentSeasonDnfs);
+        Assert.Equal(1, career.CurrentSeasonMechanicalDnfs);
+        Assert.Equal(12f, career.CurrentSeasonPoints); // DNF grants 0 points
+        Assert.Equal(0, career.CurrentSeasonWins);
+        Assert.Equal(0, career.CurrentSeasonPodiums);
+        Assert.True(career.CurrentSeasonReliabilityImpactScore >= 1.0f);
+        Assert.Equal(0.62f, career.PowertrainPool.Components.GearboxWear01, 4);
+        Assert.Equal(1.0f, career.PowertrainPool.Components.IceWear01, 4);
+        Assert.False(career.ImminentDismissalRiskNextRace);
+
+        // Repeated mechanical DNFs via explicit ComponentHealthState overload never fabricate pure-slowness P21 pace dismissal
+        for (int i = 0; i < 4; i++)
+        {
+            var dnfComponents = new ComponentHealthState
+            {
+                IceWear01 = 0.05f,
+                HydraulicsWear01 = 0.10f,
+                ActiveFailureFlags = MechanicalFailureFlags.HydraulicSteeringHeavy
+            };
+            career.RecordGrandPrixClassification(
+                finishingPosition: 20,
+                remainingRacesInSeason: 15 - i,
+                in dnfComponents,
+                isRetiredDnf: true,
+                failureSeverity01: 0.75f);
+        }
+        Assert.Equal(5, career.CurrentSeasonDnfs);
+        Assert.False(career.ImminentDismissalRiskNextRace);
+        Assert.True(career.PowertrainPool.Components.HydraulicsWear01 > 0.55f);
+
+        // Component replacement in 2025 (ICE quota = 4, Gearbox quota = 4):
+        // Units #2, #3, #4 within quota => 0 grid penalty; ICE wear & IceBlownTerminal reset to 0!
+        var ice2 = career.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice);
+        Assert.Equal(0, ice2.GridPenaltyPositions);
+        Assert.False(ice2.ExceededSeasonPoolQuota);
+        Assert.Equal(0f, career.PowertrainPool.Components.IceWear01);
+        Assert.False(career.PowertrainPool.Components.Has(MechanicalFailureFlags.IceBlownTerminal));
+
+        Assert.Equal(0, career.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice).GridPenaltyPositions); // #3
+        Assert.Equal(0, career.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice).GridPenaltyPositions); // #4
+        var ice5 = career.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice); // #5 -> 1st excess = +10
+        Assert.True(ice5.ExceededSeasonPoolQuota);
+        Assert.Equal(10, ice5.GridPenaltyPositions);
+        var ice6 = career.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice); // #6 -> subsequent excess = +5
+        Assert.True(ice6.ExceededSeasonPoolQuota);
+        Assert.Equal(5, ice6.GridPenaltyPositions);
+        Assert.Equal(15, career.PowertrainPool.PendingNextRaceGridPenaltyPositions);
+
+        // Applying persisted components to Race 3 car restores fresh ICE (wear 0, not DNF) while keeping worn gearbox
+        var gp3Car = VehiclePhysicsState.Create(carId: 0, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        career.ApplyPersistedComponentsToCar(ref gp3Car);
+        Assert.Equal(0f, gp3Car.Components.IceWear01);
+        Assert.False(gp3Car.IsRetiredDnf);
+        Assert.Equal(0.62f, gp3Car.Components.GearboxWear01, 4);
+
+        // Season rollover (2025 -> 2026) resets PowertrainPool, units used, grid penalties, and DNF counters
+        Assert.True(career.ConcludeSeasonAndNegotiate(false, 3u, out _));
+        Assert.Equal(2026, career.CurrentSeasonYear);
+        Assert.Equal(0, career.CurrentSeasonDnfs);
+        Assert.Equal(0, career.CurrentSeasonMechanicalDnfs);
+        Assert.Equal(0f, career.CurrentSeasonReliabilityImpactScore);
+        Assert.Equal(0f, career.PowertrainPool.Components.GearboxWear01);
+        Assert.Equal(0u, career.PowertrainPool.FailureTick);
+        Assert.Equal(0, career.PowertrainPool.PendingNextRaceGridPenaltyPositions);
+        Assert.Equal(1, career.PowertrainPool.UnitsUsedThisSeason[PowertrainPoolComponentKind.Ice]);
+
+        // 2. Pre-2004 classic era (e.g. 1988): unlimited pool => 0 grid penalty even after 6 engine changes
+        var classicBuilder = CreateCompletedPilot(new DateOnly(1968, 3, 21), draw: 2u, permanentNumber: 12); // 1988
+        Assert.Equal(1988, classicBuilder.SilentDebutSeasonYear);
+        var classicCareer = DeepCareerSimulation.StartNewCareer(
+            repo, classicBuilder, CareerDifficultyLevel.Hard, DrivingAssists.Defaults(false), 7u,
+            explicitInitialRole: DriverContractRole.Titular);
+        for (int swap = 0; swap < 6; swap++)
+        {
+            var r = classicCareer.ReplacePowertrainComponent(PowertrainPoolComponentKind.Ice);
+            Assert.Equal(0, r.GridPenaltyPositions);
+            Assert.False(r.ExceededSeasonPoolQuota);
+        }
+        Assert.Equal(0, classicCareer.PowertrainPool.PendingNextRaceGridPenaltyPositions);
+    }
 }

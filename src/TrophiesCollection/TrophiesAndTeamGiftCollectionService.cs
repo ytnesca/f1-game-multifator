@@ -130,37 +130,29 @@ public sealed class TrophiesAndTeamGiftCollectionService
         bool hasMerit = !wasDismissedForPoorPerformance &&
                         (wonWorldTitleWithTeam || winsWithTeam >= 3 || (seasonsCompletedWithTeam >= 2 && winsWithTeam >= 1));
 
-        // Delegate W11 directly to Codex's CompetitionPolicy.CanClaimW11 for 100% single-source truth!
-        if (string.Equals(entry.GiftCarId, "mercedes_w11_2020", StringComparison.OrdinalIgnoreCase))
-        {
-            string normalizedTeam = string.Equals(driverConstructorId, "mercedes", StringComparison.OrdinalIgnoreCase)
-                ? "Mercedes"
-                : driverConstructorId;
+        // Delegate ALL 10 canonical team-merit reward vehicles uniformly to Codex's CompetitionPolicy.CanClaimTeamGiftCar
+        bool eligible = CompetitionPolicy.CanClaimTeamGiftCar(
+            entry.RequiredConstructorId,
+            driverConstructorId,
+            entry.ModelOriginYear,
+            currentPostCompletionSeasonYear,
+            hasMerit);
 
-            if (!CompetitionPolicy.CanClaimW11(normalizedTeam, currentPostCompletionSeasonYear, hasMerit))
-            {
-                denialReasonPtBr = "Inelegível para Mercedes W11: exige equipe Mercedes, temporada concluída após 2020 (>= 2021) e mérito esportivo real sem demissão.";
-                return false;
-            }
-        }
-        else
+        if (!eligible)
         {
             if (!hasMerit)
             {
                 denialReasonPtBr = "Mérito insuficiente ou piloto demitido por mau desempenho.";
-                return false;
             }
-            if (!string.Equals(driverConstructorId, entry.RequiredConstructorId, StringComparison.OrdinalIgnoreCase))
+            else if (!string.Equals(driverConstructorId, entry.RequiredConstructorId, StringComparison.OrdinalIgnoreCase))
             {
                 denialReasonPtBr = $"Vínculo inválido: '{entry.DisplayName}' só pode ser presenteado pela construtora '{entry.CanonicalTeamName}'.";
-                return false;
             }
-            if (currentPostCompletionSeasonYear < entry.MinAwardSeason ||
-                currentPostCompletionSeasonYear > HistoricalSeasonRepository.LastSeasonYear)
+            else
             {
                 denialReasonPtBr = $"Incompatibilidade temporal: '{entry.DisplayName}' só pode ser entregue a partir da temporada {entry.MinAwardSeason} (após {entry.ModelOriginYear}).";
-                return false;
             }
+            return false;
         }
 
         string meritSummary = wonWorldTitleWithTeam
