@@ -119,6 +119,9 @@ public struct SplineBakedPoint
     public Vec3 RightVec;
     public Vec3 NormalVec;
     public float TrackWidthM;
+    // Positive centreline-to-barrier distances along -RightVec and +RightVec.
+    public float BarrierOffsetLeftM;
+    public float BarrierOffsetRightM;
     public float BankingRad;
     public float RacingLineLateralM;
     public float SignedCurvatureInvM;
@@ -195,6 +198,7 @@ public sealed class SeparatedTrackMeshes
 /// </summary>
 public struct TrackBakedLookup
 {
+    internal const float KerbWidthM = 1.15f;
     public float TotalLengthMeters;
     public float SampleStepMeters;
     public bool IsFlatProvingGround;
@@ -246,7 +250,9 @@ public struct TrackBakedLookup
                 ForwardTangent = Vec3.Forward,
                 RightVec = Vec3.Right,
                 NormalVec = Vec3.Up,
-                TrackWidthM = 24f
+                TrackWidthM = 24f,
+                BarrierOffsetLeftM = float.PositiveInfinity,
+                BarrierOffsetRightM = float.PositiveInfinity
             };
             return;
         }
@@ -269,6 +275,8 @@ public struct TrackBakedLookup
             RightVec = Vec3.Lerp(in a.RightVec, in b.RightVec, t).Normalized(),
             NormalVec = Vec3.Lerp(in a.NormalVec, in b.NormalVec, t).Normalized(),
             TrackWidthM = DetMath.Lerp(a.TrackWidthM, b.TrackWidthM, t),
+            BarrierOffsetLeftM = DetMath.Lerp(a.BarrierOffsetLeftM, b.BarrierOffsetLeftM, t),
+            BarrierOffsetRightM = DetMath.Lerp(a.BarrierOffsetRightM, b.BarrierOffsetRightM, t),
             BankingRad = DetMath.Lerp(a.BankingRad, b.BankingRad, t),
             RacingLineLateralM = DetMath.Lerp(a.RacingLineLateralM, b.RacingLineLateralM, t),
             SignedCurvatureInvM = DetMath.Lerp(a.SignedCurvatureInvM, b.SignedCurvatureInvM, t),
@@ -338,7 +346,6 @@ public struct TrackBakedLookup
         float halfW = 0.5f * pt.TrackWidthM;
         float groundY = pt.CenterPos.Y + latM * pt.RightVec.Y;
         float absLat = MathF.Abs(latM);
-        const float kerbWidthM = 1.15f;
 
         float normU = pt.DistanceM / TotalLengthMeters;
         bool onIdealLine = MathF.Abs(latM - pt.RacingLineLateralM) <= 1.85f && absLat <= halfW;
@@ -371,14 +378,14 @@ public struct TrackBakedLookup
                 muMult = 1.00f;
             }
         }
-        else if (absLat <= halfW + kerbWidthM)
+        else if (absLat <= halfW + KerbWidthM)
         {
             KerbKind kSide = latM < 0f ? pt.LeftKerb : pt.RightKerb;
             if (kSide != KerbKind.None)
             {
                 surf = SurfaceKind.Kerb3D;
                 kerb = kSide;
-                float uKerb = (absLat - halfW) / kerbWidthM;
+                float uKerb = (absLat - halfW) / KerbWidthM;
                 kerbBump = EvaluateKerbHeightM(kSide, pt.DistanceM, uKerb);
                 groundY += kerbBump;
                 muMult = localWaterMm > 0.4f ? 0.68f : (kSide == KerbKind.HighSausage ? 0.82f : 0.91f); // Wet painted kerbs are slippery!
@@ -582,6 +589,12 @@ public static class TrackSplineCompiler
             runs[s] = a < 0.5f ? rawRun[cur] : rawRun[(cur + 1) % rawCount];
         }
 
+        // In the absence of surveyed barriers use the mesh runoff for permanent
+        // circuits and a narrow verge between the kerb and urban guard rails.
+        bool urban = def.ProfileCategoryPtBr.Contains("urbano", StringComparison.OrdinalIgnoreCase)
+            || def.TrackId.StartsWith("monte_carlo", StringComparison.OrdinalIgnoreCase)
+            || def.TrackId.StartsWith("monaco", StringComparison.OrdinalIgnoreCase);
+        float vergeM = TrackBakedLookup.KerbWidthM + (urban ? 0.65f : 5.5f);
         var samples = new SplineBakedPoint[sampleCount];
         for (int i = 0; i < sampleCount; i++)
         {
@@ -609,6 +622,8 @@ public static class TrackSplineCompiler
                 RightVec = bankR,
                 NormalVec = bankN,
                 TrackWidthM = widths[i],
+                BarrierOffsetLeftM = 0.5f * widths[i] + vergeM,
+                BarrierOffsetRightM = 0.5f * widths[i] + vergeM,
                 BankingRad = banks[i],
                 RacingLineLateralM = lines[i] * (0.5f * widths[i]),
                 SignedCurvatureInvM = curv,
@@ -691,18 +706,17 @@ public static class TrackSplineCompiler
         int n = track.Samples.Length;
         if (n < 4) return res;
 
-        const float kerbW = 1.15f;
-        const float runoffW = 5.5f;
+        const float kerbW = TrackBakedLookup.KerbWidthM;
 
         // 1. High-density collision mesh (stride = 1, 1.25m metric precision!)
         for (int r = 0; r <= n; r++)
         {
             ref readonly SplineBakedPoint pt = ref track.Samples[r % n];
             float hw = 0.5f * pt.TrackWidthM;
-            res.CollisionVertices.Add(pt.CenterPos - pt.RightVec * (hw + kerbW + runoffW));
+            res.CollisionVertices.Add(pt.CenterPos - pt.RightVec * pt.BarrierOffsetLeftM);
             res.CollisionVertices.Add(pt.CenterPos - pt.RightVec * hw);
             res.CollisionVertices.Add(pt.CenterPos + pt.RightVec * hw);
-            res.CollisionVertices.Add(pt.CenterPos + pt.RightVec * (hw + kerbW + runoffW));
+            res.CollisionVertices.Add(pt.CenterPos + pt.RightVec * pt.BarrierOffsetRightM);
         }
         for (int r = 0; r < n; r++)
         {
@@ -723,7 +737,7 @@ public static class TrackSplineCompiler
             float hw = 0.5f * pt.TrackWidthM;
             float uSpline01 = pt.DistanceM / track.TotalLengthMeters;
 
-            float[] offs = { -(hw + kerbW + runoffW), -(hw + kerbW), -hw, 0f, hw, hw + kerbW, hw + kerbW + runoffW };
+            float[] offs = { -pt.BarrierOffsetLeftM, -(hw + kerbW), -hw, 0f, hw, hw + kerbW, pt.BarrierOffsetRightM };
             float[] bumps =
             {
                 0f, TrackBakedLookup.EvaluateKerbHeightM(pt.LeftKerb, pt.DistanceM, 0.5f), 0f, 0f, 0f,

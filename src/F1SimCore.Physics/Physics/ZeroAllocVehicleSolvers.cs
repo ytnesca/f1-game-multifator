@@ -134,6 +134,12 @@ public struct PowertrainRuntimeStruct
     public bool ManualOverride2026Active;
     public float OilPressureBar;
     public float CoolantTempC;
+    public float OilTempC;
+    public float IntakeAirTempC;
+    public float ErsTempC;
+    public float DirtyAirHeatFactor01;
+    public float ThermalPowerScale01;
+    public float CoolingEfficiency01;
 }
 
 /// <summary>
@@ -156,6 +162,26 @@ public static class ZeroAllocVehicleSolvers
         float totalMassKg,
         float dt,
         Span<WheelCornerStruct> wheels,
+        out SuspensionStepOutput output) =>
+        SolveSuspensionAntiKerb(in era, in setup, in track, in weather, in chassisPos, in chassisRot,
+            in chassisVel, rollRad, prevFrontBrakeLongN, prevRearDriveLongN, totalMassKg, dt,
+            wheels, default, out output);
+
+    public static void SolveSuspensionAntiKerb(
+        in EraBakedConfig era,
+        in GarageSetupStruct setup,
+        in TrackBakedLookup track,
+        in WeatherTrackLutState weather,
+        in Vec3 chassisPos,
+        in Quat chassisRot,
+        in Vec3 chassisVel,
+        float rollRad,
+        float prevFrontBrakeLongN,
+        float prevRearDriveLongN,
+        float totalMassKg,
+        float dt,
+        Span<WheelCornerStruct> wheels,
+        in VehicleDamageState damage,
         out SuspensionStepOutput output)
     {
         Vec3 bodyUp = chassisRot.Rotate(in Vec3.Up);
@@ -216,7 +242,7 @@ public static class ZeroAllocVehicleSolvers
             }
 
             float rawComp = (restClearance + w.ActivePreloadM) - clearanceM;
-            if (rawComp > 0f)
+            if (rawComp > 0f && (damage.WheelDetachedMask & (1 << i)) == 0)
             {
                 w.IsGrounded = true;
                 // Anti-Bug Sausage Kerb Penetration Cap: limits instantaneous single-substep wheel step jump
@@ -241,7 +267,8 @@ public static class ZeroAllocVehicleSolvers
             // Dynamic Camber Gain under suspension compression & chassis roll (Milliken & Milliken double-wishbone kinematics)
             float baseCamber = isFront ? era.StaticCamberFrontRad : era.StaticCamberRearRad;
             float sideSign = (i == 0 || i == 2) ? -1f : 1f; // Left = -1, Right = +1
-            w.DynamicCamberRad = baseCamber - 0.55f * w.CompressionM + sideSign * 0.52f * rollRad;
+            w.DynamicCamberRad = baseCamber - 0.55f * w.CompressionM + sideSign * 0.52f * rollRad
+                + damage.SuspensionDamage01[i] * 0.16f;
         }
 
         float frontArbScale = setup.ArbBalanceFront / 0.50f;
@@ -262,7 +289,7 @@ public static class ZeroAllocVehicleSolvers
             }
 
             bool isFront = i < 2;
-            float k = isFront ? frontK : rearK;
+            float k = (isFront ? frontK : rearK) * (1f - 0.35f * damage.SuspensionDamage01[i]);
             float springF = k * w.CompressionM;
 
             // Progressive Anti-Launch Elastomer Bump-Stop (hysteretic: absorbs bump energy, returns only 30% on rebound!)
@@ -549,11 +576,36 @@ public static class ZeroAllocVehicleSolvers
         bool brakingOrHighCornering,
         float altitudeM,
         float ambientTempC,
+        out AeroStepOutput aero) =>
+        SolveEraAerodynamics(in era, in setup, prevVenturiSeparated, fwdSpeedMps, latSpeedMps,
+            frontRideHM, rearRideHM, maxKerbBumpM, pitchRad, rollRad, throttle01, engineRpm, gapAheadSec,
+            wakeAlign01, drsPermitted, modeX2026Permitted, brakingOrHighCornering, altitudeM, ambientTempC,
+            default, out aero);
+
+    public static void SolveEraAerodynamics(
+        in EraBakedConfig era,
+        in GarageSetupStruct setup,
+        bool prevVenturiSeparated,
+        float fwdSpeedMps,
+        float latSpeedMps,
+        float frontRideHM,
+        float rearRideHM,
+        float maxKerbBumpM,
+        float pitchRad,
+        float rollRad,
+        float throttle01,
+        float engineRpm,
+        float gapAheadSec,
+        float wakeAlign01,
+        bool drsPermitted,
+        bool modeX2026Permitted,
+        bool brakingOrHighCornering,
+        float altitudeM,
+        float ambientTempC,
+        in VehicleDamageState damage,
         out AeroStepOutput aero)
     {
-        float tempK = ambientTempC + 273.15f;
-        float pressPa = 101325f * MathF.Pow(1f - 2.25577e-5f * System.Math.Clamp(altitudeM, -100f, 4000f), 5.25588f);
-        float rho = pressPa / (287.058f * tempK);
+        float rho = AirDensityKgM3(altitudeM, ambientTempC);
         float q = 0.5f * rho * (fwdSpeedMps * fwdSpeedMps + 0.35f * latSpeedMps * latSpeedMps);
 
         float avgRH = 0.45f * frontRideHM + 0.55f * rearRideHM;
@@ -565,7 +617,8 @@ public static class ZeroAllocVehicleSolvers
         if (era.GroundEffectPeakMultiplier > 1.01f && (era.BaseClFront + era.BaseClRear) > 0.05f)
         {
             float hOpt = MathF.Max(0.015f, era.OptimalRideHeightM);
-            float hChoke = MathF.Max(0.006f, era.GroundEffectChokeHeightM);
+            // A torn diffuser stalls at higher clearance.
+            float hChoke = MathF.Max(0.006f, era.GroundEffectChokeHeightM) + damage.FloorDiffuserDamage01 * 0.008f;
             float hReattach = hChoke + 0.0055f; // Boundary-layer reattachment hysteresis gap (+5.5 mm)
             float effectiveThroatH = era.PorpoisingSensitivity > 0.45f ? rearRideHM : MathF.Min(avgRH, rearRideHM);
 
@@ -603,6 +656,7 @@ public static class ZeroAllocVehicleSolvers
             }
         }
 
+        geMult *= 1f - 0.45f * damage.FloorDiffuserDamage01;
         float yawRad = fwdSpeedMps > 3f ? MathF.Atan2(MathF.Abs(latSpeedMps), fwdSpeedMps) : 0f;
         float yawEff = System.Math.Clamp(1f - 0.55f * MathF.Sin(yawRad), 0.65f, 1f);
         float rollEff = System.Math.Clamp(1f - 1.4f * MathF.Abs(rollRad), 0.80f, 1f);
@@ -623,7 +677,7 @@ public static class ZeroAllocVehicleSolvers
         if (era.Has2026ActiveAeroXZ)
         {
             clF *= setup.ActiveAeroZBalance2026;
-            if (modeX2026Permitted && !brakingOrHighCornering)
+            if (modeX2026Permitted && !brakingOrHighCornering && !damage.RearWingBlocked)
             {
                 mode26 = ActiveAero2026Mode.ModeX_StraightLowDrag;
                 cd *= (1f - era.ModeXCdReductionFraction);
@@ -631,12 +685,19 @@ public static class ZeroAllocVehicleSolvers
                 clR *= (1f - era.ModeXClReductionFraction);
             }
         }
-        else if (era.HasDrs && drsPermitted && !brakingOrHighCornering)
+        else if (era.HasDrs && drsPermitted && !brakingOrHighCornering && !damage.RearWingBlocked)
         {
             drs = true;
             cd = MathF.Max(0.30f, cd - era.DrsCdReduction);
             clR = MathF.Max(0.15f, clR - era.DrsClRearReduction);
         }
+
+        float frontLoss = damage.FrontWingDamage01;
+        float rearLoss = damage.RearWingDetached ? 1f : damage.RearWingDamage01;
+        clF *= 1f - 0.72f * frontLoss;
+        clR *= 1f - 0.66f * rearLoss;
+        cd += 0.09f * frontLoss + 0.12f * rearLoss + 0.045f * damage.FloorDiffuserDamage01
+            + 0.06f * (damage.SidepodLeftDamage01 + damage.SidepodRightDamage01);
 
         float dirtyLoss = 0f, tow = 0f;
         if (gapAheadSec > 0.01f && gapAheadSec < 2.0f && fwdSpeedMps > 22f)
@@ -670,6 +731,60 @@ public static class ZeroAllocVehicleSolvers
         };
     }
 
+    private static float AirDensityKgM3(float altitudeM, float ambientTempC)
+    {
+        float tempK = ambientTempC + 273.15f;
+        float pressPa = 101325f * MathF.Pow(1f - 2.25577e-5f * System.Math.Clamp(altitudeM, -100f, 4000f), 5.25588f);
+        return pressPa / (287.058f * tempK);
+    }
+
+    // Lumped heat balance. Flow and thermal time constants are simulation
+    // estimates, with nominal heat rejection at 185 km/h and 24 °C, sea level.
+    private static void SolvePowertrainTemperatures(
+        in EraBakedConfig era, ref PowertrainRuntimeStruct pt,
+        in VehicleDamageState damage, in ComponentHealthState components,
+        float speedKph, float load, float gapAheadSec, float dirtyAirLoss01, float wakeAlign01,
+        float altitudeM, float ambientTempC, bool stopped, float dt)
+    {
+        float wake = 0f;
+        if (gapAheadSec > 0f && gapAheadSec < 1.8f && wakeAlign01 > 0.15f)
+        {
+            // The hot exhaust plume also reaches cars with little aerodynamic wake loss.
+            float proximity = 1f - gapAheadSec / 1.8f;
+            float alignment = DetMath.InverseLerp(0.15f, 1f, wakeAlign01);
+            wake = MathF.Min(1f, proximity * alignment * (1f + dirtyAirLoss01));
+        }
+        pt.DirtyAirHeatFactor01 = wake;
+        pt.IntakeAirTempC = DetMath.Lerp(pt.IntakeAirTempC, ambientTempC + 18f * wake, dt / 1.2f);
+
+        float relativeDensity = AirDensityKgM3(altitudeM, ambientTempC) / 1.184f;
+        float airFlow = MathF.Min(1f, (0.40f + 0.60f * MathF.Min(1f, speedKph / 185f)) * relativeDensity);
+        float radiatorLoss = MathF.Max(damage.SidepodLeftDamage01, damage.SidepodRightDamage01);
+        if (components.Has(MechanicalFailureFlags.RadiatorLeak))
+            radiatorLoss = 1f;
+        pt.CoolingEfficiency01 = airFlow * (1f - 0.38f * wake) * (1f - 0.55f * radiatorLoss);
+
+        // The radiator carries about 70% of the modeled heat transfer. The rest
+        // exits through other paths (block, oil cooler). The thermostat caps
+        // cooling at light load. A derated engine generates less waste heat.
+        float conductance = 0.30f + 0.70f * pt.CoolingEfficiency01;
+        load *= (0.8f + 0.2f * pt.EngineRpm / era.MaxRpm) * (0.65f + 0.35f * pt.ThermalPowerScale01);
+        float coolantTarget = stopped ? ambientTempC : MathF.Max(91f, pt.IntakeAirTempC + (28f + 46f * load) / conductance);
+        pt.CoolantTempC = DetMath.Lerp(pt.CoolantTempC, coolantTarget, dt * conductance / 14f);
+        float oilTarget = stopped ? ambientTempC : pt.CoolantTempC + 15f + 3f * load;
+        pt.OilTempC = DetMath.Lerp(pt.OilTempC, oilTarget, dt / 18f);
+        if (era.HasKers || era.HasErsHybrid || era.Has2026Hybrid5050)
+        {
+            float ratedKw = era.HasKers ? era.KersPowerKw : era.MguKPowerKw;
+            float electricalLoad = MathF.Abs(pt.ElectricPowerKw) / MathF.Max(1f, ratedKw);
+            float ersTarget = stopped ? ambientTempC : pt.IntakeAirTempC + (12f + 22f * load + 11f * electricalLoad) / conductance;
+            pt.ErsTempC = DetMath.Lerp(pt.ErsTempC, ersTarget, dt / 12f);
+        }
+
+        float excessC = MathF.Max(pt.CoolantTempC - 112f, pt.OilTempC - 128f);
+        pt.ThermalPowerScale01 = DetMath.Lerp(1f, 0.68f, excessC / 26f);
+    }
+
     public static void SolvePowertrainAndBrakes(
         in EraBakedConfig era,
         in GarageSetupStruct setup,
@@ -692,15 +807,64 @@ public static class ZeroAllocVehicleSolvers
         out float driveTorqueRL,
         out float driveTorqueRR,
         out FloatArray4 brakeTorquesOut)
+        => SolvePowertrainAndBrakes(in era, in setup, ref pt, ref mechClutchGearWear01, out antiStallActive,
+            autoGearboxAssisted, throttle01, brake01, manualClutchDisengage01, in absScales, tcScale01,
+            overtakeHeld, gapAheadSec, pitLimiterOn, speedMps, wheels, ambientTempC, dt,
+            0f, 0f, 0f, default, default, false, 0u, out driveTorqueRL, out driveTorqueRR, out brakeTorquesOut);
+
+    public static void SolvePowertrainAndBrakes(
+        in EraBakedConfig era,
+        in GarageSetupStruct setup,
+        ref PowertrainRuntimeStruct pt,
+        ref float mechClutchGearWear01,
+        out bool antiStallActive,
+        bool autoGearboxAssisted,
+        float throttle01,
+        float brake01,
+        float manualClutchDisengage01,
+        in FloatArray4 absScales,
+        float tcScale01,
+        bool overtakeHeld,
+        float gapAheadSec,
+        bool pitLimiterOn,
+        float speedMps,
+        Span<WheelCornerStruct> wheels,
+        float ambientTempC,
+        float dt,
+        float dirtyAirLoss01,
+        float wakeAlign01,
+        float altitudeM,
+        in VehicleDamageState damage,
+        in ComponentHealthState components,
+        bool isRetiredDnf,
+        uint tick,
+        out float driveTorqueRL,
+        out float driveTorqueRR,
+        out FloatArray4 brakeTorquesOut)
     {
+        isRetiredDnf |= damage.IsTerminalFailure || damage.WheelDetachedMask != 0 ||
+            components.Has(MechanicalFailureFlags.IceBlownTerminal | MechanicalFailureFlags.GearboxStuckTerminal);
         float speedKph = speedMps * 3.6f;
         float throt = System.Math.Clamp(throttle01, 0f, 1f);
         float brk = System.Math.Clamp(brake01, 0f, 1f);
 
         if (pitLimiterOn && speedKph > 79.5f)
             throt = System.Math.Clamp(throt * (1f - 0.85f * (speedKph - 79.5f)), 0f, 0.18f);
-        if (pt.FuelRemainingKg <= 0.001f)
+        if (pt.FuelRemainingKg <= 0.001f || isRetiredDnf)
             throt = 0f;
+
+        if (isRetiredDnf)
+        {
+            pt.PendingGear = pt.CurrentGear;
+            pt.ShiftCutTimerSec = 0f;
+        }
+        else if (components.Has(MechanicalFailureFlags.GearboxMissingGears))
+        {
+            // Also catch a failure that occurs during a shift to the top ratio.
+            int lastGear = System.Math.Max(1, era.ForwardGearCount - 1);
+            pt.CurrentGear = System.Math.Min(pt.CurrentGear, lastGear);
+            pt.PendingGear = System.Math.Min(pt.PendingGear, lastGear);
+        }
 
         bool shiftingCut = false;
         if (pt.ShiftCutTimerSec > 0f)
@@ -737,7 +901,12 @@ public static class ZeroAllocVehicleSolvers
         float userClutchEngage = 1f - System.Math.Clamp(manualClutchDisengage01, 0f, 1f);
         float launchThreshRpm = era.IdleRpm * 1.28f;
 
-        if (MathF.Abs(totalRatio) < 1e-4f || shiftingCut || userClutchEngage < 0.05f)
+        if (isRetiredDnf)
+        {
+            pt.ClutchEngagement01 = 0f;
+            pt.EngineRpm = MathF.Max(0f, pt.EngineRpm - era.MaxRpm * dt);
+        }
+        else if (MathF.Abs(totalRatio) < 1e-4f || shiftingCut || userClutchEngage < 0.05f)
         {
             pt.ClutchEngagement01 = 0f;
             float freeRpm = era.IdleRpm + throt * (era.MaxRpm - era.IdleRpm) * 0.72f;
@@ -770,13 +939,22 @@ public static class ZeroAllocVehicleSolvers
             pt.EngineRpm = DetMath.Lerp(pt.EngineRpm, wheelDrivenRpm, blend);
         }
 
-        pt.EngineRpm = System.Math.Clamp(pt.EngineRpm, era.IdleRpm * 0.85f, era.MaxRpm * 1.03f);
+        if (!isRetiredDnf)
+            pt.EngineRpm = System.Math.Clamp(pt.EngineRpm, era.IdleRpm * 0.85f, era.MaxRpm * 1.03f);
 
         float baseTorque = DetMath.EvaluateTorqueCurve(in era.TorqueCurve, era.TorqueCurveCount, pt.EngineRpm);
         float boostMult = 1f;
         if (era.IsTurbocharged)
         {
-            if (era.HasMguH)
+            if (isRetiredDnf || components.Has(MechanicalFailureFlags.TurboLagOrWasteGateFault))
+            {
+                // On fixed-boost MGU-H cars Min == Default (the setup limit).
+                // A failed wastegate also loses at least 25% of gauge pressure.
+                float limpBoostBar = 1f + 0.75f * (era.DefaultBoostBar - 1f);
+                pt.CurrentBoostBar = MathF.Min(era.MinBoostBar, limpBoostBar);
+                boostMult = pt.CurrentBoostBar / MathF.Max(0.5f, era.DefaultBoostBar);
+            }
+            else if (era.HasMguH)
             {
                 pt.CurrentBoostBar = setup.TurboBoostBar;
                 boostMult = setup.TurboBoostBar / MathF.Max(0.5f, era.DefaultBoostBar);
@@ -802,14 +980,21 @@ public static class ZeroAllocVehicleSolvers
             ? System.Math.Clamp(1f - (pt.EngineRpm - era.MaxRpm) / (era.MaxRpm * 0.015f), 0f, 1f)
             : 1f;
 
+        float boostFuel = era.IsTurbocharged ? MathF.Pow(MathF.Max(1f, pt.CurrentBoostBar / MathF.Max(1f, era.DefaultBoostBar)), 1.35f) : 1f;
+        SolvePowertrainTemperatures(in era, ref pt, in damage, in components, speedKph, throt * boostFuel,
+            gapAheadSec, dirtyAirLoss01, wakeAlign01, altitudeM, ambientTempC, isRetiredDnf, dt);
+
+        float intakeDensityRatio = (273.15f + ambientTempC) / (273.15f + MathF.Max(ambientTempC, pt.IntakeAirTempC));
         float wearPowerLoss = 1f - 0.22f * mechClutchGearWear01;
-        float iceDriveNm = baseTorque * boostMult * throt * revLim * wearPowerLoss;
+        float iceDriveNm = baseTorque * boostMult * throt * revLim * wearPowerLoss * intakeDensityRatio * pt.ThermalPowerScale01;
+        if (components.Has(MechanicalFailureFlags.IceCylinderMisfire))
+            iceDriveNm *= (tick & 8u) == 0 ? 0.75f : 0.82f;
         float iceBrakeNm = (1f - throt) * era.EngineBrakingTorqueNm * (pt.EngineRpm / era.MaxRpm);
         // Engine braking only reaches the wheels on overrun. While slipping
         // against a faster engine, a starting clutch cannot pull the car backward.
         if (wheelDrivenRpm < launchThreshRpm && wheelDrivenRpm < pt.EngineRpm)
             iceBrakeNm = 0f;
-        float netIceNm = shiftingCut ? 0f : (iceDriveNm - iceBrakeNm);
+        float netIceNm = shiftingCut || isRetiredDnf ? 0f : (iceDriveNm - iceBrakeNm);
 
         float engOmega = MathF.Max(100f, pt.EngineRpm * DetMath.RpmToRadS);
         pt.IcePowerKw = (MathF.Max(0f, netIceNm) * engOmega) * 0.001f;
@@ -819,11 +1004,13 @@ public static class ZeroAllocVehicleSolvers
         pt.ElectricPowerKw = 0f;
         pt.ManualOverride2026Active = false;
 
-        if (era.HasKers)
+        bool electricEnabled = !isRetiredDnf && !components.Has(MechanicalFailureFlags.ErsMguKOffline);
+        float electricScale = DetMath.Lerp(1f, 0.40f, (pt.ErsTempC - 80f) / 26f);
+        if (electricEnabled && era.HasKers)
         {
             if (overtakeHeld && throt > 0.55f && !shiftingCut && pt.BatteryEnergyKj > 0.5f && pt.KersUsedThisLapKj < era.KersMaxEnergyPerLapKj)
             {
-                float kw = era.KersPowerKw;
+                float kw = era.KersPowerKw * electricScale;
                 pt.BatteryEnergyKj = MathF.Max(0f, pt.BatteryEnergyKj - kw * dt);
                 pt.KersUsedThisLapKj += kw * dt;
                 pt.ElectricPowerKw = kw;
@@ -836,7 +1023,7 @@ public static class ZeroAllocVehicleSolvers
                 pt.ElectricPowerKw = -harv;
             }
         }
-        else if (era.Has2026Hybrid5050)
+        else if (electricEnabled && era.Has2026Hybrid5050)
         {
             bool mom = era.Has2026ManualOverride && overtakeHeld && gapAheadSec > 0.01f && gapAheadSec <= 1.0f;
             float modeScale = setup.ErsMode switch
@@ -859,7 +1046,7 @@ public static class ZeroAllocVehicleSolvers
                 {
                     taper = speedKph <= 290f ? 1f : System.Math.Clamp(1f - (speedKph - 290f) / 55f, 0f, 1f);
                 }
-                float kw = era.MguKPowerKw * modeScale * throt * taper;
+                float kw = era.MguKPowerKw * modeScale * throt * taper * electricScale;
                 pt.BatteryEnergyKj = MathF.Max(0f, pt.BatteryEnergyKj - kw * dt);
                 pt.ElectricPowerKw = kw;
                 elecNm = (kw * 1000f) / engOmega;
@@ -871,7 +1058,7 @@ public static class ZeroAllocVehicleSolvers
                 pt.ElectricPowerKw = -regen;
             }
         }
-        else if (era.HasErsHybrid)
+        else if (electricEnabled && era.HasErsHybrid)
         {
             float modeScale = setup.ErsMode switch
             {
@@ -883,7 +1070,7 @@ public static class ZeroAllocVehicleSolvers
 
             if (throt > 0.20f && !shiftingCut && pt.BatteryEnergyKj > 1f)
             {
-                float kw = era.MguKPowerKw * modeScale * throt;
+                float kw = era.MguKPowerKw * modeScale * throt * electricScale;
                 float draw = era.HasMguH ? 0.65f : 1.0f;
                 pt.BatteryEnergyKj = MathF.Max(0f, pt.BatteryEnergyKj - kw * draw * dt);
                 pt.ElectricPowerKw = kw;
@@ -897,17 +1084,16 @@ public static class ZeroAllocVehicleSolvers
             }
         }
 
-        float boostFuel = era.IsTurbocharged ? MathF.Pow(MathF.Max(1f, pt.CurrentBoostBar / MathF.Max(1f, era.DefaultBoostBar)), 1.35f) : 1f;
         float fuelRate = (era.BaseFuelBurnKgPerMinFullThrottle / 60f) * (0.08f + 0.92f * throt) * (pt.EngineRpm / era.MaxRpm) * boostFuel;
-        pt.FuelRemainingKg = MathF.Max(0f, pt.FuelRemainingKg - fuelRate * dt);
-        pt.OilPressureBar = 2.1f + 4.8f * (pt.EngineRpm / era.MaxRpm);
-        pt.CoolantTempC += ((78f + 26f * throt * boostFuel - 0.09f * speedKph) - pt.CoolantTempC) * MathF.Min(1f, 0.08f * dt);
+        if (!isRetiredDnf)
+            pt.FuelRemainingKg = MathF.Max(0f, pt.FuelRemainingKg - fuelRate * dt);
+        pt.OilPressureBar = isRetiredDnf ? 0f : 2.1f + 4.8f * (pt.EngineRpm / era.MaxRpm);
 
         float axleTorque = (netIceNm + elecNm) * System.Math.Clamp(tcScale01, 0f, 1f) * totalRatio * (pt.ClutchEngagement01 > 0.05f ? MathF.Max(0.35f, pt.ClutchEngagement01) : 0f);
         float omegaDiff = wheels[driven].OmegaRadS - wheels[driven + 1].OmegaRadS;
         float ramp = axleTorque >= 0f ? setup.DiffPowerLock : setup.DiffCoastLock;
         float maxLock = setup.DiffPreloadNm + ramp * MathF.Abs(axleTorque) * 0.5f;
-        float visc = System.Math.Clamp(omegaDiff * 145f, -maxLock, maxLock);
+        float visc = isRetiredDnf ? 0f : System.Math.Clamp(omegaDiff * 145f, -maxLock, maxLock);
 
         driveTorqueRL = 0.5f * axleTorque - visc;
         driveTorqueRR = 0.5f * axleTorque + visc;
@@ -950,6 +1136,9 @@ public static class ZeroAllocVehicleSolvers
                 eff *= System.Math.Clamp(1f - 0.55f * ((w.BrakeTempC - era.BrakeFadeStartTempC) / span), minF, 1f);
             }
 
+            if (components.Has(MechanicalFailureFlags.BrakeFailure) &&
+                (components.BrakeFailureMask == 0 ? isF : (components.BrakeFailureMask & (1 << i)) != 0))
+                eff *= 0.08f;
             w.BrakeEfficiency01 = eff;
             float finalB = rawB * eff;
             bOut[i] = finalB;
