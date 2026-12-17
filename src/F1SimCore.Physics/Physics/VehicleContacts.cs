@@ -1,6 +1,7 @@
 using System;
 using F1SimCore.Physics.Config;
 using F1SimCore.Physics.Math;
+using F1SimCore.Physics.Track;
 
 namespace F1SimCore.Physics.Physics;
 
@@ -11,6 +12,7 @@ namespace F1SimCore.Physics.Physics;
 public static class VehicleContacts
 {
     private const float Restitution = 0.14f;
+    private const float BarrierRestitution = 0.18f;
     private const float Friction = 0.35f;
     private const float PenetrationSlopM = 0.001f;
 
@@ -18,6 +20,7 @@ public static class VehicleContacts
     {
         public readonly Vec3 Offset, Right, Up, Forward, Half, InverseInertia;
         public readonly float InverseMass, Radius;
+        public readonly bool HasWings, FrontRadiator, FrontGearbox;
 
         public Body(in VehiclePhysicsState car, in EraBakedConfig era)
         {
@@ -25,6 +28,9 @@ public static class VehicleContacts
             Up = car.Orientation.Rotate(Vec3.Up);
             Forward = car.Orientation.Rotate(Vec3.Forward);
             InverseMass = 1f / (era.DryMassKg + car.Powertrain.FuelRemainingKg);
+            HasWings = era.YearStart >= 1968 && !era.FrontWheelDrive;
+            FrontRadiator = era.FrontWheelDrive || era.YearStart < 1968;
+            FrontGearbox = era.FrontWheelDrive;
             InverseInertia = new Vec3(1f / MathF.Max(120f, era.InertiaPitchKgM2),
                 1f / MathF.Max(150f, era.InertiaYawKgM2), 1f / MathF.Max(65f, era.InertiaRollKgM2));
 
@@ -94,6 +100,83 @@ public static class VehicleContacts
             if (ResolvePair(ref cars[i], ref cars[j], in a, in b, delta)) hits++;
         }
         return hits;
+    }
+
+    /// <returns>Number of closing wall impacts, excluding resting penetration.</returns>
+    public static int ResolveTrackBarriers(Span<VehiclePhysicsState> cars,
+        ReadOnlySpan<EraBakedConfig> eras, in TrackBakedLookup track)
+    {
+        if (track.IsFlatProvingGround || track.Samples.Length == 0) return 0;
+        int hits = 0;
+        foreach (ref var car in cars)
+        {
+            Body body = new(in car, in eras[car.EraIndex]);
+            if (ResolveBarrier(ref car, in body, in track)) hits++;
+        }
+        return hits;
+    }
+
+    private static bool ResolveBarrier(ref VehiclePhysicsState car, in Body body, in TrackBakedLookup track)
+    {
+        // The last substep projected the centre onto the spline. Sample each
+        // corner at its own longitudinal position to follow changes in width,
+        // curvature and banking without a global nearest-point search.
+        track.EvaluateAtDistance(car.SplineDistanceM, out var centre);
+        Vec3 offset = car.Position - centre.CenterPos + body.Offset;
+        float lateral = Vec3.Dot(offset, centre.RightVec);
+        if (MathF.Min(centre.BarrierOffsetLeftM + lateral, centre.BarrierOffsetRightM - lateral)
+            > body.Radius + 1f) return false;
+
+        Vec3 lever = default, outward = default;
+        float shift = 0f, weight = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            Vec3 corner = body.Right * ((i & 1) == 0 ? -body.Half.X : body.Half.X)
+                + body.Forward * (i < 2 ? body.Half.Z : -body.Half.Z);
+            float along = Vec3.Dot(offset + corner, centre.ForwardTangent);
+            track.EvaluateAtDistance(centre.DistanceM + along, out var pt);
+            Vec3 arm = body.Offset + corner;
+            float signed = Vec3.Dot(car.Position - pt.CenterPos + arm, pt.RightVec);
+            float wall = signed < 0f ? pt.BarrierOffsetLeftM : pt.BarrierOffsetRightM;
+            float penetration = MathF.Abs(signed) - wall;
+            if (wall <= 0f || penetration <= 0f) continue;
+
+            // Estimate the centre of pressure of a compliant barrier. A flat
+            // head-on hit must not spin the car about an arbitrary corner.
+            lever += arm * penetration;
+            outward += pt.RightVec * MathF.CopySign(penetration, signed);
+            weight += penetration;
+
+            // A single purely lateral translation keeps all four longitudinal
+            // samples valid. Correct for the different normals in tight bends.
+            float depth = penetration / MathF.Max(0.1f, Vec3.Dot(centre.RightVec, pt.RightVec));
+            if (depth > MathF.Abs(shift)) shift = MathF.CopySign(depth, signed);
+        }
+        if (weight <= 0f) return false;
+        car.Position -= centre.RightVec * (shift + MathF.CopySign(PenetrationSlopM, shift));
+        lever /= weight;
+        outward = outward.Normalized();
+        float closing = Vec3.Dot(VelocityAt(in car, lever), outward);
+        if (closing <= 0f) return false;
+
+        float impulse = (1f + BarrierRestitution) * closing / Response(in car, in body, lever, outward);
+        Apply(ref car, in body, lever, -outward * impulse);
+        float dissipatedJ = 0.5f * impulse * closing * (1f - BarrierRestitution);
+
+        Vec3 velocity = VelocityAt(in car, lever);
+        Vec3 tangent = velocity - outward * Vec3.Dot(velocity, outward);
+        float slip = tangent.Length;
+        if (slip > 1e-4f)
+        {
+            tangent /= slip;
+            float k = Response(in car, in body, lever, tangent);
+            float scrape = MathF.Min(Friction * impulse, slip / k);
+            Apply(ref car, in body, lever, -tangent * scrape);
+            // A small fraction of the sliding work abrades the bodywork.
+            dissipatedJ += 0.10f * scrape * (slip - 0.5f * k * scrape);
+        }
+        AfterImpact(ref car, in body, lever, outward, impulse, dissipatedJ);
+        return true;
     }
 
     private static bool ResolvePair(ref VehiclePhysicsState first, ref VehiclePhysicsState second,
@@ -177,8 +260,8 @@ public static class VehicleContacts
         }
 
         float dissipatedJ = 0.5f * impulse * closing * (1f - Restitution);
-        AfterImpact(ref first, in a, dissipatedJ);
-        AfterImpact(ref second, in b, dissipatedJ);
+        AfterImpact(ref first, in a, ra, normal, impulse, dissipatedJ * 0.5f);
+        AfterImpact(ref second, in b, rb, -normal, impulse, dissipatedJ * 0.5f);
         return true;
     }
 
@@ -197,18 +280,88 @@ public static class VehicleContacts
         car.AngularVelocityBody += body.AngularDelta(car.Orientation.InverseRotate(Vec3.Cross(lever, impulse)));
     }
 
-    private static void AfterImpact(ref VehiclePhysicsState car, in Body body, float dissipatedJ)
+    private static void AfterImpact(ref VehiclePhysicsState car, in Body body, Vec3 lever, Vec3 outward,
+        float impulse, float dissipatedJ)
     {
         Vec3 local = car.Orientation.InverseRotate(car.LinearVelocityWorld);
         car.ForwardSpeedMps = local.Z;
         car.LateralSpeedMps = local.X;
         car.VerticalHeaveVelMps = local.Y;
-        // Ignore very light rubs. Split normal impact energy evenly, then scale
-        // severity by mass. Damage reduces available drive on subsequent ticks.
-        float joulesPerKg = 0.5f * dissipatedJ * body.InverseMass;
+        float joulesPerKg = dissipatedJ * body.InverseMass;
         if (joulesPerKg < 0.25f) return;
         car.Sporting.NotifyCollisionExemption();
-        car.CollisionDamage01 = MathF.Min(1f, car.CollisionDamage01 + joulesPerKg / 180f);
         car.CollisionRecoverySec = MathF.Max(car.CollisionRecoverySec, MathF.Min(1f, 0.15f + joulesPerKg / 60f));
+        if (car.DamageMode == DamageSimulationMode.Off) return;
+        if (car.DamageMode == DamageSimulationMode.Reduced) joulesPerKg *= 0.4f;
+
+        ref VehicleDamageState d = ref car.Damage;
+        ref ComponentHealthState c = ref car.Components;
+        d.LastImpactLocalDir = car.Orientation.InverseRotate(lever).Normalized();
+        d.LastImpactImpulseNs = impulse;
+
+        // Locate the patch relative to the envelope, not the offset centre of
+        // mass. Resolve corner strikes into the two adjacent crush zones.
+        Vec3 patch = car.Orientation.InverseRotate(lever - body.Offset);
+        Vec3 normal = car.Orientation.InverseRotate(outward);
+        float x = System.Math.Clamp(patch.X / body.Half.X, -1f, 1f);
+        float z = System.Math.Clamp(patch.Z / body.Half.Z, -1f, 1f);
+        // Ignore the solver's millimetre of contact slop when selecting which
+        // suspension is hit. A side hit must not also bend the opposite wheels.
+        if (MathF.Abs(x) > 0.995f) x = MathF.CopySign(1f, x);
+        if (MathF.Abs(z) > 0.995f) z = MathF.CopySign(1f, z);
+        if (MathF.Abs(x) < 0.005f) x = 0f;
+        if (MathF.Abs(z) < 0.005f) z = 0f;
+        float side = joulesPerKg * MathF.Abs(x) * (0.20f + 0.80f * MathF.Abs(normal.X));
+        float end = joulesPerKg * MathF.Abs(z) * (0.30f + 0.70f * MathF.Abs(normal.Z));
+        float front = z > 0f ? end : 0f;
+        float rear = z < 0f ? end : 0f;
+        float left = 1f - MathF.Max(0f, x);
+        float right = 1f + MathF.Min(0f, x);
+
+        // Estimated full-damage thresholds in J/kg. Wing mounts fail before
+        // a wishbone, and the monocoque is the last line of protection.
+        if (body.HasWings)
+        {
+            d.FrontWingLeftDamage01 = MathF.Min(1f, d.FrontWingLeftDamage01 + left * front / 72f);
+            d.FrontWingRightDamage01 = MathF.Min(1f, d.FrontWingRightDamage01 + right * front / 72f);
+            if (!d.FrontWingDetached && MathF.Max(d.FrontWingLeftDamage01, d.FrontWingRightDamage01) >= 1f)
+            {
+                d.FrontWingDetached = true;
+                d.DebrisBurstCounter++;
+            }
+            d.RearWingDamage01 = MathF.Min(1f, d.RearWingDamage01 + rear / 90f);
+            if (!d.RearWingDetached && d.RearWingDamage01 >= 1f)
+            {
+                d.RearWingDetached = true;
+                d.DebrisBurstCounter++;
+            }
+        }
+        d.FloorDiffuserDamage01 = MathF.Min(1f, d.FloorDiffuserDamage01 + (rear + 0.4f * side) / 225f);
+        if (x < 0f) d.SidepodLeftDamage01 = MathF.Min(1f, d.SidepodLeftDamage01 + side / 95f);
+        else d.SidepodRightDamage01 = MathF.Min(1f, d.SidepodRightDamage01 + side / 95f);
+        d.ChassisIntegrity01 = MathF.Max(0f, d.ChassisIntegrity01 - joulesPerKg / 650f);
+
+        float radiator = body.FrontRadiator ? front : side;
+        float gearbox = body.FrontGearbox ? front : rear;
+        c.RadiatorWear01 = MathF.Min(1f, c.RadiatorWear01 + radiator / 120f);
+        c.GearboxWear01 = MathF.Min(1f, c.GearboxWear01 + gearbox / 275f);
+        c.HydraulicsWear01 = MathF.Min(1f, c.HydraulicsWear01 + (side + 0.25f * front) / 235f);
+
+        for (int i = 0; i < 4; i++)
+        {
+            float axleShare = i < 2 ? 0.5f + 0.5f * z : 0.5f - 0.5f * z;
+            float load = (side + 0.20f * end) * axleShare * ((i & 1) == 0 ? left : right);
+            ref float suspension = ref d.SuspensionDamage01[i];
+            suspension = MathF.Min(1f, suspension + load / 120f);
+            byte bit = (byte)(1 << i);
+            if (suspension > 0.65f) c.TirePunctureMask |= bit;
+            if (suspension > 0.85f && (d.WheelDetachedMask & bit) == 0)
+            {
+                d.WheelDetachedMask |= bit;
+                d.DebrisBurstCounter++;
+            }
+        }
+        car.CollisionDamage01 = MathF.Min(1f, car.CollisionDamage01 + joulesPerKg / 180f);
+        VehicleFailures.UpdateStatus(ref car);
     }
 }

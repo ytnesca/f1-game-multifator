@@ -26,9 +26,15 @@ public static class CompetitionPolicy
         return first <= last ? first + (int)(draw % (uint)(last - first + 1)) : null;
     }
 
-    // A reward is granted after completing 2020, so 2021 is its first usable season.
+    // The host supplies the constructor and origin year from the season's meritGiftCar record.
+    public static bool CanClaimTeamGiftCar(string requiredConstructorId, string driverConstructorId,
+        int modelOriginYear, int completedSeasonYear, bool hasMerit) =>
+        hasMerit && modelOriginYear >= 1950 && completedSeasonYear > modelOriginYear && completedSeasonYear <= 2026 &&
+        !string.IsNullOrWhiteSpace(requiredConstructorId) && !string.IsNullOrWhiteSpace(driverConstructorId) &&
+        string.Equals(requiredConstructorId, driverConstructorId, StringComparison.OrdinalIgnoreCase);
+
     public static bool CanClaimW11(string team, int season, bool hasMerit) =>
-        hasMerit && team == "Mercedes" && season is > 2020 and <= 2026;
+        CanClaimTeamGiftCar("mercedes", team, 2020, season, hasMerit);
 
     public static bool ChampionUsesNumberOne(uint draw) => (draw & 1) != 0;
 }
