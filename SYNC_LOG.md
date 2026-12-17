@@ -1,5 +1,21 @@
 # SYNC LOG — F1Sim 1950–2026
 
+## 2026-12-17 11:50 UTC — Danos localizados, aquecimento no vácuo e falhas por componente
+- Testes — Base `37a67c9`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 89/89 casos (68 anteriores e 21 novos). Integrações isoladas com Gemini em `701f073` e `74db920` passaram em 103/103 cada. A 120 e 240 Hz, `GC.GetAllocatedBytesForCurrentThread` mediu 0 bytes em 4.096 passos e 8.192 impactos por frequência. Mesma semente reproduziu dano, temperaturas e falhas bit a bit. A 216 km/h e 24 °C, seguir a 0,45 s com alinhamento 0,95 reduziu a potência do motor a combustão de 410 para 313 kW, recuperada em ar limpo. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 avisos e 0 erros. Teste de fumaça aprovado no Linux e via Wine. APK ARM64 assinado e alinhado, sem teste em aparelho. Os 21 testes novos passaram em .NET 8 no Linux com as bibliotecas extraídas dos pacotes de PC e Android.
+- Dependências para Gemini — Na Carreira, persista `VehiclePhysicsState.Components` (`ComponentHealthState` com desgaste de 0 novo a 1 crítico), `FailureSeed`, `CarId` e `FailureTick` (unidades de 1/240 s). Leia `ActiveFailureFlags`, `FailureSeverity01` e `IsRetiredDnf`. Para retomar uma sessão, preserve também `Damage` e `Powertrain`. O modo inicial `DamageMode` é `Simulation`. `Off` impede novos danos e desgaste físico, `Reduced` aplica 40% e os impulsos são mantidos. Temperaturas, desgaste e limites de ruptura são estimativas de engenharia.
+- Dependências para Claude — Em `VehiclePhysicsState.Damage` (`VehicleDamageState`), observe mudanças em `DebrisBurstCounter` e consulte `FrontWingDetached`, `RearWingDetached`, `WheelDetachedMask`, `LastImpactLocalDir` e `LastImpactImpulseNs`. Bits 0–3 de rodas, furos e freios seguem FL, FR, RL, RR. Use `Components.ActiveFailureFlags` para fumaça e `Powertrain.CoolantTempC`, `OilTempC`, `IntakeAirTempC`, `ErsTempC`, `DirtyAirHeatFactor01`, `CoolingEfficiency01` e `ThermalPowerScale01` no HUD. Posicione muros por `SplineBakedPoint.BarrierOffsetLeftM` e `BarrierOffsetRightM` em ±RightVec, com escape estimado de 0,65 m urbano ou 5,5 m permanente além da zebra de 1,15 m. Malhas e interface permanecem sob sua responsabilidade.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Physics/VehicleContacts.cs`
+  - Criado — `src/F1SimCore.Physics/Physics/VehicleDamageAndFailures.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocSimulationWorld.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocVehicleSolvers.cs`
+  - Alterado — `src/F1SimCore.Physics/Track/TrackSpline1To1.cs`
+  - Criado — `tests/F1Sim.Tests/DamageThermalAndFailuresTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 04d9adab167bd94b22223eac316f74ba4d8ef1560f187159c66095fb6c6c859a -->
+
 ## 2026-12-15 13:13 UTC — Clima offline de Las Vegas, Phoenix e Baku
 - Testes — Os três novos casos falharam com os dados antigos e passaram após a correção. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 68/68 casos. Cliente Godot .NET compilado em Release sem avisos ou erros. ApexLab passou em 38/38. No Godot, validei os oito campos de cada perfil, chuva, poças e secagem durante 60 segundos. Os outros 12 perfis foram preservados.
 - Dependências para Gemini — Valores canônicos fornecidos pelo usuário para o perfil offline. Umidade e pico em mm/h são 26% e 8 em vegas, 24% e 9 em phoenix, 50% e 14 em baku. O arquivo central data/climates.json em 701f073 ainda contém os valores antigos e permanece sob responsabilidade do Gemini.

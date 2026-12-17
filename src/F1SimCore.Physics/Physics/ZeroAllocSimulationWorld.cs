@@ -138,6 +138,14 @@ public struct VehiclePhysicsState
     public float CollisionDamage01;
     public float CollisionRecoverySec;
 
+    public DamageSimulationMode DamageMode;
+    public VehicleDamageState Damage;
+    public ComponentHealthState Components;
+    public uint FailureSeed;
+    public uint FailureTick; // 240 Hz timebase, including 120 Hz AI
+    public float FailureSeverity01;
+    public bool IsRetiredDnf;
+
     public float SplineDistanceM;
     public int CurrentLap;
     public float CurrentLapTimeSec;
@@ -160,6 +168,9 @@ public struct VehiclePhysicsState
         var st = new VehiclePhysicsState
         {
             CarId = carId,
+            DamageMode = DamageSimulationMode.Simulation,
+            Damage = new VehicleDamageState { ChassisIntegrity01 = 1f },
+            FailureSeed = 0xF1_2026u,
             EraIndex = eraIndex,
             IsPlayerControlled = isPlayer,
             Setup = setup,
@@ -182,7 +193,12 @@ public struct VehiclePhysicsState
                 ? era.KersMaxEnergyPerLapKj
                 : ((era.HasErsHybrid || era.Has2026Hybrid5050) ? era.BatteryCapacityKj * 0.85f : 0f),
             OilPressureBar = 5.0f,
-            CoolantTempC = 86f
+            CoolantTempC = 86f,
+            OilTempC = 98f,
+            IntakeAirTempC = 24f,
+            ErsTempC = era.HasKers || era.HasErsHybrid || era.Has2026Hybrid5050 ? 45f : 0f,
+            ThermalPowerScale01 = 1f,
+            CoolingEfficiency01 = 1f
         };
 
         float zF = (1f - era.FrontWeightDistribution) * era.WheelbaseM;
@@ -389,6 +405,7 @@ public static class ZeroAllocPhysicsWorld
         // Resolve the full field at the common 120 Hz boundary, before publishing
         // poses or recording the player's post-impact speed.
         VehicleContacts.ResolveGrid(vehicles[..cappedCount], eraCatalogBaked);
+        VehicleContacts.ResolveTrackBarriers(vehicles[..cappedCount], eraCatalogBaked, in track);
         for (int i = 0; i < cappedCount; i++)
         {
             ref VehiclePhysicsState car = ref vehicles[i];
@@ -440,8 +457,16 @@ public static class ZeroAllocPhysicsWorld
         int driven = era.FrontWheelDrive ? 0 : 2;
         float driveSlip = MathF.Max(ws[driven].SlipRatio, ws[driven + 1].SlipRatio);
 
+        VehicleFailures.Advance(ref car, in era, cmd.Throttle01, subDt);
+        if (car.IsRetiredDnf)
+        {
+            cmd.Throttle01 = 0f;
+            cmd.UpshiftEdge = cmd.DownshiftEdge = false;
+        }
+        int topGear = era.ForwardGearCount - (car.Components.Has(MechanicalFailureFlags.GearboxMissingGears) ? 1 : 0);
+
         // Manual or Auto Gear Shifts
-        if (cmd.UpshiftEdge && car.Powertrain.CurrentGear < era.ForwardGearCount && car.Powertrain.ShiftCutTimerSec <= 0f)
+        if (cmd.UpshiftEdge && car.Powertrain.CurrentGear < topGear && car.Powertrain.ShiftCutTimerSec <= 0f)
         {
             RequestShiftZeroAlloc(in era, ref car.Powertrain, car.Powertrain.CurrentGear + 1);
         }
@@ -450,10 +475,10 @@ public static class ZeroAllocPhysicsWorld
             RequestShiftZeroAlloc(in era, ref car.Powertrain, car.Powertrain.CurrentGear - 1);
         }
 
-        if (car.Assists.AutoGearbox && car.Powertrain.ShiftCutTimerSec <= 0f)
+        if (!car.IsRetiredDnf && car.Assists.AutoGearbox && car.Powertrain.ShiftCutTimerSec <= 0f)
         {
             if (car.Powertrain.CurrentGear >= 1 &&
-                car.Powertrain.CurrentGear < era.ForwardGearCount &&
+                car.Powertrain.CurrentGear < topGear &&
                 car.Powertrain.EngineRpm >= era.MaxRpm * 0.942f &&
                 cmd.Throttle01 > 0.45f &&
                 (driveSlip < 0.32f || car.Powertrain.EngineRpm >= era.MaxRpm * 0.985f))
@@ -480,7 +505,15 @@ public static class ZeroAllocPhysicsWorld
             float slipBody = MathF.Atan2(car.LateralSpeedMps, car.ForwardSpeedMps);
             steerInput = System.Math.Clamp(steerInput + slipBody * 0.55f - car.AngularVelocityBody.Y * 0.08f, -1f, 1f);
         }
-        car.SteerWheelAngleRad = steerInput * era.MaxSteerAngleRad;
+        ref readonly VehicleDamageState damage = ref car.Damage;
+        ReadOnlySpan<float> bent = damage.SuspensionDamage01;
+        float pull = 0.035f * (bent[1] - bent[0]) + 0.012f * (bent[3] - bent[2]);
+        if (!damage.FrontWingDetached)
+            pull += 0.018f * (damage.FrontWingRightDamage01 - damage.FrontWingLeftDamage01)
+                * DetMath.SmoothStep(5f, 60f, MathF.Abs(car.ForwardSpeedMps));
+        if (car.Components.Has(MechanicalFailureFlags.HydraulicSteeringHeavy)) steerInput *= 0.55f;
+        car.SteerWheelAngleRad = System.Math.Clamp(steerInput * era.MaxSteerAngleRad + pull,
+            -era.MaxSteerAngleRad, era.MaxSteerAngleRad);
 
         car.Orientation.ToEulerRad(out float pitchRad, out _, out float rollRad);
 
@@ -499,6 +532,7 @@ public static class ZeroAllocPhysicsWorld
             mass,
             subDt,
             ws,
+            in damage,
             out car.LastSuspension);
 
         // 2. Dynamic Era Aerodynamics (Venturi Suction, Skirt Stall, Porpoising Choke, Dirty Air, DRS, 2026 X/Z)
@@ -507,7 +541,8 @@ public static class ZeroAllocPhysicsWorld
         bool inModeXZone = !yellowNoAero && track.IsInActiveAeroZone(car.SplineDistanceM, is2026ModeX: true);
         bool brakingOrHighG = cmd.Brake01 > 0.10f || MathF.Abs(car.LateralG) > 1.85f || MathF.Abs(steerInput) > 0.22f;
 
-        bool aeroOpenReq = cmd.AeroLowDragRequested || (car.Assists.AutoErsAndActiveAero && !brakingOrHighG);
+        bool aeroOpenReq = !car.IsRetiredDnf && !car.Components.Has(MechanicalFailureFlags.DrsOrActiveAeroStuck)
+            && (cmd.AeroLowDragRequested || (car.Assists.AutoErsAndActiveAero && !brakingOrHighG));
         bool overtakeReq = cmd.OvertakeOrKersHeld || (car.Assists.AutoErsAndActiveAero && !brakingOrHighG && cmd.Throttle01 > 0.88f && gapAheadSec <= 1.1f);
 
         ZeroAllocVehicleSolvers.SolveEraAerodynamics(
@@ -530,6 +565,7 @@ public static class ZeroAllocPhysicsWorld
             brakingOrHighCornering: brakingOrHighG,
             weather.AltitudeMeters,
             weather.AmbientTempC,
+            in damage,
             out car.LastAero);
 
         // Update Mathematical Porpoising Oscillation Detector (Zero False Positives)
@@ -595,9 +631,17 @@ public static class ZeroAllocPhysicsWorld
             ws,
             weather.AmbientTempC,
             subDt,
+            car.LastAero.DirtyAirLoss01,
+            wakeAlign01,
+            weather.AltitudeMeters,
+            in damage,
+            in car.Components,
+            car.IsRetiredDnf,
+            car.FailureTick,
             out float driveLeft,
             out float driveRight,
             out FloatArray4 brakeTorques);
+        VehicleFailures.UpdateThermalStatus(ref car);
 
         // 4. Pacejka Tire Forces & 6-DOF Rigid Body Accumulation
         Vec3 gravWorld = new(0f, -DetMath.Gravity * mass, 0f);
@@ -634,6 +678,8 @@ public static class ZeroAllocPhysicsWorld
                 steer *= inner ? 1.08f : 0.94f;
             }
 
+            // Toe-out at the damaged corner, including rear suspension.
+            steer += ((i & 1) == 0 ? -0.06f : 0.06f) * bent[i];
             Vec3 wFwd = new(MathF.Sin(steer), 0f, MathF.Cos(steer));
             Vec3 wRight = new(MathF.Cos(steer), 0f, -MathF.Sin(steer));
             Vec3 vPatch = velLocal + Vec3.Cross(in car.AngularVelocityBody, in w.MountLocalPos);
@@ -642,6 +688,13 @@ public static class ZeroAllocPhysicsWorld
             float vzW = Vec3.Dot(in vPatch, in wFwd);
             float drvT = i == driven ? driveLeft : (i == driven + 1 ? driveRight : 0f);
 
+            // The ground sample is rebuilt on each suspension step. Scale both the
+            // force envelope and rolling torque before integrating wheel speed.
+            if ((car.Components.TirePunctureMask & (1 << i)) != 0)
+            {
+                w.LastGroundHit.FrictionMultiplier *= 0.18f;
+                w.LastGroundHit.RollingDragMultiplier *= 9f;
+            }
             ZeroAllocVehicleSolvers.SolvePacejkaThermalWheel(
                 in era,
                 in car.Setup,
