@@ -113,7 +113,7 @@ public struct DrivingAssists
             command.OvertakeOrKersHeld = straight && command.Throttle01 > 0.85f && speed > 20f;
     }
 
-    private static bool InsidePit(in VehiclePhysicsState car, in TrackBakedLookup track)
+    internal static bool InsidePit(in VehiclePhysicsState car, in TrackBakedLookup track)
     {
         float s = car.SplineDistanceM;
         if (track.IsFlatProvingGround || track.PitEntryM == track.PitExitM) return false;

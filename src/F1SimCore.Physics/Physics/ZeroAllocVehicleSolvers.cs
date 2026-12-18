@@ -68,6 +68,8 @@ public struct WheelCornerStruct
     public float Wear01;
     public float FlatSpot01;
     public float Marbles01;
+    public float Graining01;
+    public float Blistering01;
     public bool IsLockedUp;
     public bool IsAquaplaning;
 
@@ -425,7 +427,8 @@ public static class ZeroAllocVehicleSolvers
         float loadSens = System.Math.Clamp(1f - comp.LoadSensitivityFactor * loadRatio, 0.72f, 1.14f);
 
         float effTempC = 0.70f * w.SurfaceTempC + 0.30f * w.CarcassTempC;
-        float thermMult = EvaluateThermalWindow(in comp, effTempC);
+        float thermMult = EvaluateThermalWindow(in comp, effTempC)
+            * (1f - 0.12f * w.Graining01) * (1f - 0.14f * w.Blistering01);
         w.ThermalGripMult = thermMult;
 
         float idealPress = era.YearStart < 1970 ? 1.85f : (era.YearStart >= 2022 ? 1.55f : 1.38f);
@@ -433,6 +436,8 @@ public static class ZeroAllocVehicleSolvers
         float pressMult = System.Math.Clamp(1f - 0.14f * pDiff * pDiff, 0.88f, 1f);
 
         float wearMult = 1f - 0.28f * (w.Wear01 * w.Wear01);
+        if (w.Wear01 > comp.CliffStart01)
+            wearMult *= 1f - 0.45f * DetMath.SmoothStep(comp.CliffStart01, 1f, w.Wear01);
         float flatMult = 1f - 0.10f * w.FlatSpot01 * (0.5f + 0.5f * MathF.Sin(w.SpinAngleRad));
         float marbleMult = 1f - 0.14f * w.Marbles01;
 
@@ -520,6 +525,7 @@ public static class ZeroAllocVehicleSolvers
 
         // Two-Layer Thermodynamics (Surface vs. Carcass) + Water Cooling
         float frictionW = MathF.Abs(fxComb) * MathF.Abs(rimSpeed - vzLocalMps) + MathF.Abs(fyComb) * MathF.Abs(vxLocalMps);
+        UpdateTreadCondition(ref w, in comp, frictionW, nTot, travelM, dt);
         float hystW = 0.0024f * w.NormalLoadFzN * MathF.Abs(rimSpeed);
         float brakeRadW = MathF.Max(0f, (w.BrakeTempC - w.CarcassTempC) * 1.12f);
 
@@ -533,7 +539,33 @@ public static class ZeroAllocVehicleSolvers
         w.CarcassTempC = System.Math.Clamp(w.CarcassTempC + ((0.22f * frictionW + hystW + brakeRadW + condW - carcAirW) / comp.CarcassThermalMassJPerC) * dt, ambientTempC - 2f, 175f);
 
         float hotPen = w.SurfaceTempC > comp.OptTempMaxC ? 1f + 0.025f * (w.SurfaceTempC - comp.OptTempMaxC) : 1f;
-        w.Wear01 = System.Math.Clamp(w.Wear01 + (frictionW * dt * 1e-6f) * comp.WearRatePerMJ * hotPen, 0f, 1f);
+        float wear = (frictionW * dt * 1e-6f) * comp.WearRatePerMJ * hotPen * (1f + 0.75f * w.Blistering01);
+        w.Wear01 = System.Math.Clamp(w.Wear01 + wear, 0f, 1f);
+    }
+
+    private static void UpdateTreadCondition(ref WheelCornerStruct wheel, in TireCompoundSpec comp,
+        float frictionW, float normalizedSlip, float travelM, float dt)
+    {
+        // Slip work already reflects the contact load. Ignore the small losses of clean rolling.
+        float coldC = comp.OptTempMinC - 8f - wheel.SurfaceTempC;
+        if (coldC > 0f && frictionW > 500f && wheel.NormalLoadFzN > 100f)
+        {
+            float shear = MathF.Min(1f, (frictionW - 500f) / 20000f);
+            float growth = 0.12f * shear * MathF.Min(1f, coldC / 16f);
+            wheel.Graining01 = MathF.Min(1f, wheel.Graining01 + growth * dt);
+        }
+        else if (wheel.Graining01 > 0f && normalizedSlip < 0.5f && wheel.NormalLoadFzN > 100f
+            && wheel.SurfaceTempC >= comp.OptTempMinC && wheel.SurfaceTempC <= comp.OptTempMaxC)
+        {
+            // Grains scrub off with distance, never while stationary.
+            wheel.Graining01 = MathF.Max(0f, wheel.Graining01 - travelM / 900f);
+        }
+
+        // Integrate carcass heat exposure in degree-seconds. Cooling stops further
+        // blister growth, but only replacing the tyre removes existing damage.
+        float excessC = wheel.CarcassTempC - (comp.OptTempMaxC + 12f);
+        if (excessC > 0f)
+            wheel.Blistering01 = MathF.Min(1f, wheel.Blistering01 + MathF.Min(20f, excessC) * 0.002f * dt);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

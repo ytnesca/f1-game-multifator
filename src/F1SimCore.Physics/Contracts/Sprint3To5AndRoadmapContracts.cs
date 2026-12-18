@@ -63,7 +63,8 @@ public struct PitStopExecutionResult
 public interface IStrategicPitAndSafetyCarService
 {
     bool ShouldAiBoxThisLap(in VehiclePhysicsState aiCar, in EraBakedConfig era, float rainForecastMm, int lapsRemaining);
-    PitStopExecutionResult ComputeRealisticPitStopDuration(in EraBakedConfig era, in PitStopOrderStruct order, float humanErrorProbability01, uint deterministicSeed);
+    PitStopExecutionResult ComputeRealisticPitStopDuration(in EraBakedConfig era, in PitStopOrderStruct order, float humanErrorProbability01, uint deterministicSeed)
+        => PitStopExecutionSystem.ComputeRealisticPitStopDuration(in era, in order, humanErrorProbability01, deterministicSeed);
     void ManageSafetyCarQueueAndLappedWaveBy(Span<VehiclePhysicsState> grid20Cars, float safetyCarSplineM, out bool readyToRestartNextLap);
 }
 

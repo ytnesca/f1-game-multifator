@@ -1,5 +1,24 @@
 # SYNC LOG — F1Sim 1950–2026
 
+## 2026-12-18 12:31 UTC — Paradas na pista, reparo de asa, reabastecimento por temporada e degradação de pneus
+- Testes — Base `cd3b43c`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 115/115 casos (89 anteriores e 26 novos). Integração isolada com `feat/core-gemini` em `e779da1` passou em 132/132. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 erros e 0 avisos. O teste de fumaça no Godot 4.3 passou. Após o aquecimento, `GC.GetAllocatedBytesForCurrentThread` mediu 0 bytes durante a visita completa a 120 Hz (7.521 passos) e 240 Hz (15.044), além de 0 bytes em 8.192 passos de pneu por frequência. Com semente 42, os serviços básicos de 1955, 1996 e 2026 duraram 29,446 s, 9,827 s e 2,752 s. Cobertura de Brianza, Monte Carlo, Interlagos e duas paradas em corredor sem cruzar a linha de chegada.
+- Dependências para Gemini — Use o perfil anual para separar 2009 de 2010–13. `PitStopExecutionSystem.TryRequestStop` valida `PitStopOrderStruct.NextCompound` pela máscara de `EraBakedConfig` e enfileira uma ordem por carro. O alvo `RefuelTargetKg` é o total desejado, limitado ao tanque e usado apenas em 1994–2009. Para repetir a sessão preserve `VehiclePhysicsState.PitStop`, a semente, a ordem, o relógio e as condições de cada pneu. O desgaste total dispara o bit de furo no mesmo passo. O limite `TireCompoundSpec.CliffStart01` começa em 0,78.
+- Dependências para Claude — Para o HUD leia `VehiclePhysicsState.PitStop` (`PitStopRuntimeState`) com `Phase` (None, EnteringLane, StoppingInBox, Servicing, ExitingLane), `Order`, `RemainingStationarySec`, `LastResult` e `PitStopsCompleted`. Exiba `LastResult.HadWheelGunDelay` e `HumanCrewErrorDelaySec`. Por roda use `Wear01`, `Graining01` (reversível na janela ideal) e `Blistering01` (até a troca). O limitador ativo no lado dos boxes antes da vaga solicita o serviço padrão. Para escolher outro composto ou ajuste, envie a ordem antes da entrada. `FrontWingAngleDelta` altera a escala de garagem entre 0,70 e 1,35. Sem vagas individuais no mapa, a trajetória é guiada, com vagas estimadas ao redor do meio e contatos isolados até a saída. Sem alterações no cliente visual.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Config/EraPhysicsConfig.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/TireCompoundSpec.cs`
+  - Alterado — `src/F1SimCore.Physics/Contracts/Sprint3To5AndRoadmapContracts.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/DrivingAssists.cs`
+  - Criado — `src/F1SimCore.Physics/Physics/PitStopExecutionSystem.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/VehicleContacts.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocSimulationWorld.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocVehicleSolvers.cs`
+  - Criado — `tests/F1Sim.Tests/PitStopAndTireDegradationTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 ebd2a1449f82db9f2981acfff4fd1c5adc6b961422fff6a6a2ddfa392977a89c -->
+
 ## 2026-12-17 11:50 UTC — Danos localizados, aquecimento no vácuo e falhas por componente
 - Testes — Base `37a67c9`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 89/89 casos (68 anteriores e 21 novos). Integrações isoladas com Gemini em `701f073` e `74db920` passaram em 103/103 cada. A 120 e 240 Hz, `GC.GetAllocatedBytesForCurrentThread` mediu 0 bytes em 4.096 passos e 8.192 impactos por frequência. Mesma semente reproduziu dano, temperaturas e falhas bit a bit. A 216 km/h e 24 °C, seguir a 0,45 s com alinhamento 0,95 reduziu a potência do motor a combustão de 410 para 313 kW, recuperada em ar limpo. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 avisos e 0 erros. Teste de fumaça aprovado no Linux e via Wine. APK ARM64 assinado e alinhado, sem teste em aparelho. Os 21 testes novos passaram em .NET 8 no Linux com as bibliotecas extraídas dos pacotes de PC e Android.
 - Dependências para Gemini — Na Carreira, persista `VehiclePhysicsState.Components` (`ComponentHealthState` com desgaste de 0 novo a 1 crítico), `FailureSeed`, `CarId` e `FailureTick` (unidades de 1/240 s). Leia `ActiveFailureFlags`, `FailureSeverity01` e `IsRetiredDnf`. Para retomar uma sessão, preserve também `Damage` e `Powertrain`. O modo inicial `DamageMode` é `Simulation`. `Off` impede novos danos e desgaste físico, `Reduced` aplica 40% e os impulsos são mantidos. Temperaturas, desgaste e limites de ruptura são estimativas de engenharia.

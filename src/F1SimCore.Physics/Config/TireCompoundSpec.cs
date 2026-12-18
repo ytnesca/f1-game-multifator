@@ -59,6 +59,7 @@ public readonly struct TireCompoundSpec
 
     // Wear & Aquaplaning Drainage
     public readonly float WearRatePerMJ;
+    public float CliffStart01 { get; init; } = 0.78f;
     public readonly float WaterDrainageCapMm;
     public readonly float RollingResistance;
 
