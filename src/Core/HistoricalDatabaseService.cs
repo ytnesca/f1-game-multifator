@@ -311,6 +311,40 @@ public sealed class HistoricalSeasonRepository
         throw new KeyNotFoundException($"Perfil climático não encontrado para o circuito '{circuitId}'.");
     }
 
+    /// <summary>
+    /// Resolves any historical calendar <c>circuitId</c> (all 78 unique circuits across 1950–2026)
+    /// to its 1:1 track JSON filename under <c>data/tracks/</c>, keeping the 3 original base files
+    /// (<c>brianza_1_1.json</c>, <c>interlagos_1_1.json</c>, <c>monte_carlo_1_1.json</c>) intact.
+    /// </summary>
+    public static string ResolveTrackDefinitionFileName(string circuitId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(circuitId);
+        string key = circuitId.Trim().ToLowerInvariant();
+        if (key.EndsWith("_1_1", StringComparison.Ordinal))
+            return $"{key}.json";
+
+        return key switch
+        {
+            "monza" or "brianza" => "brianza_1_1.json",
+            "interlagos" => "interlagos_1_1.json",
+            "monaco" or "monte_carlo" => "monte_carlo_1_1.json",
+            "paul_ricard" => "ricard_1_1.json",
+            "caesars_palace" => "las_vegas_1_1.json",
+            _ => $"{key}_1_1.json"
+        };
+    }
+
+    /// <summary>
+    /// Returns the absolute path to the 1:1 track JSON file under <c>data/tracks/</c> for any of the 78 historical circuits.
+    /// </summary>
+    public string ResolveTrackDefinitionPath(string circuitId)
+    {
+        string path = Path.Combine(_dataDirectory, "tracks", ResolveTrackDefinitionFileName(circuitId));
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"Traçado 1:1 ausente para o circuito '{circuitId}': {path}", path);
+        return path;
+    }
+
     public void EvictInactiveSeasonsFromRam(int? activeSeasonYearToKeep = null)
     {
         if (activeSeasonYearToKeep.HasValue && _seasonCache.TryGetValue(activeSeasonYearToKeep.Value, out var keepSeason))
