@@ -15,7 +15,19 @@ public enum TireCompoundType : byte
     Hard = 5,
     Intermediate = 6,
     ExtremeWet = 7,
-    StreetPerformance = 8
+    StreetPerformance = 8,
+    // Append only. These IDs are shared with replays, network packets and the 32-bit mask.
+    GroovedSoft = 9,
+    GroovedHard = 10,
+    Supersoft = 11,
+    Ultrasoft = 12,
+    Hypersoft = 13,
+    Superhard = 14,
+    PirelliC1 = 15,
+    PirelliC2 = 16,
+    PirelliC3 = 17,
+    PirelliC4 = 18,
+    PirelliC5 = 19
 }
 
 /// <summary>
@@ -63,6 +75,11 @@ public readonly struct TireCompoundSpec
     public readonly float WaterDrainageCapMm;
     public readonly float RollingResistance;
 
+    // Dry longitudinal grooves only. Rain tread is identified separately.
+    public readonly byte GrooveCount;
+    public readonly bool IsWetWeather;
+    public readonly uint SidewallColorHex; // 0xRRGGBB, use the named role's colour for a weekend triad.
+
     public TireCompoundSpec(
         TireCompoundType id,
         float baseMuLong, float bx, float cx, float ex, float peakSlipRatio,
@@ -86,6 +103,21 @@ public readonly struct TireCompoundSpec
         WearRatePerMJ = wearPerMJ;
         WaterDrainageCapMm = waterMm;
         RollingResistance = rollRes;
+        GrooveCount = id is TireCompoundType.Grooved1998_2008 or TireCompoundType.GroovedSoft
+            or TireCompoundType.GroovedHard ? (byte)4 : (byte)0;
+        IsWetWeather = id is TireCompoundType.Intermediate or TireCompoundType.ExtremeWet;
+        SidewallColorHex = id switch
+        {
+            TireCompoundType.GroovedSoft or TireCompoundType.Soft or TireCompoundType.Supersoft
+                or TireCompoundType.PirelliC4 or TireCompoundType.PirelliC5 => 0xFF0000,
+            TireCompoundType.Medium or TireCompoundType.PirelliC3 => 0xFFFF00,
+            TireCompoundType.Ultrasoft => 0x800080,
+            TireCompoundType.Hypersoft => 0xFF69B4,
+            TireCompoundType.Superhard => 0xFF8000,
+            TireCompoundType.Intermediate => 0x00C000,
+            TireCompoundType.ExtremeWet => 0x0066FF,
+            _ => 0xFFFFFF
+        };
     }
 
     private static readonly TireCompoundSpec[] Table =
@@ -96,7 +128,7 @@ public readonly struct TireCompoundSpec
             1.15f, 5.4f, 1.25f, -0.55f, 0.225f, 0.12f,
             0.044f, 5.2f, 1.80f, 55f, 92f, 0.10f, 0.16f, 0.0055f, 2.5f, 0.012f),
 
-        // 1: WideSlickClassic (1968–1997 wide bias/radial slicks)
+        // 1: WideSlickClassic (1968–1982 in annual profiles)
         new(TireCompoundType.WideSlickClassic,
             1.68f, 11.8f, 1.54f, 0.08f, 0.112f,
             1.72f, 10.4f, 1.44f, -0.22f, 0.138f, 0.28f,
@@ -142,9 +174,75 @@ public readonly struct TireCompoundSpec
         new(TireCompoundType.StreetPerformance,
             1.02f, 10.8f, 1.48f, 0.10f, 0.130f,
             1.04f, 8.5f, 1.34f, -0.10f, 0.155f, 0.12f,
-            0.032f, 8.4f, 1.90f, 30f, 68f, 0.08f, 0.22f, 0.0030f, 3.40f, 0.012f)
+            0.032f, 8.4f, 1.90f, 30f, 68f, 0.08f, 0.22f, 0.0030f, 3.40f, 0.012f),
+
+        // 9–10: Option and Prime bracket the legacy grooved tyre (ID 2).
+        new(TireCompoundType.GroovedSoft,
+            1.59f, 12.1f, 1.57f, 0.10f, 0.108f,
+            1.62f, 10.8f, 1.46f, -0.20f, 0.131f, 0.26f,
+            0.035f, 10.0f, 2.15f, 84f, 109f, 0.17f, 0.24f, 0.0130f, 0.90f, 0.014f) { CliffStart01 = 0.74f },
+        new(TireCompoundType.GroovedHard,
+            1.49f, 11.5f, 1.53f, 0.06f, 0.116f,
+            1.50f, 10.0f, 1.42f, -0.16f, 0.139f, 0.24f,
+            0.033f, 9.6f, 2.15f, 92f, 121f, 0.20f, 0.20f, 0.0080f, 0.90f, 0.013f) { CliffStart01 = 0.82f },
+
+        // 11–14: additional slicks for the named ranges through 2018.
+        new(TireCompoundType.Supersoft,
+            1.86f, 13.8f, 1.64f, 0.16f, 0.098f,
+            1.90f, 12.1f, 1.50f, -0.26f, 0.123f, 0.35f,
+            0.036f, 10.7f, 2.20f, 86f, 106f, 0.18f, 0.26f, 0.0175f, 0.20f, 0.0155f) { CliffStart01 = 0.73f },
+        new(TireCompoundType.Ultrasoft,
+            1.90f, 14.1f, 1.66f, 0.17f, 0.096f,
+            1.94f, 12.4f, 1.52f, -0.27f, 0.121f, 0.36f,
+            0.037f, 10.9f, 2.20f, 82f, 102f, 0.17f, 0.28f, 0.0210f, 0.20f, 0.016f) { CliffStart01 = 0.70f },
+        new(TireCompoundType.Hypersoft,
+            1.94f, 14.4f, 1.68f, 0.18f, 0.094f,
+            1.98f, 12.7f, 1.54f, -0.28f, 0.119f, 0.37f,
+            0.037f, 11.1f, 2.20f, 78f, 98f, 0.16f, 0.30f, 0.0250f, 0.20f, 0.0165f) { CliffStart01 = 0.67f },
+        new(TireCompoundType.Superhard,
+            1.58f, 11.7f, 1.52f, 0.09f, 0.112f,
+            1.60f, 10.2f, 1.40f, -0.14f, 0.137f, 0.29f,
+            0.033f, 9.3f, 2.10f, 106f, 132f, 0.23f, 0.16f, 0.0050f, 0.20f, 0.0125f) { CliffStart01 = 0.86f },
+
+        // 15–19: model estimates anchored to Hard / Medium / Soft at C1 / C3 / C5.
+        new(TireCompoundType.PirelliC1,
+            1.62f, 12.0f, 1.54f, 0.10f, 0.110f,
+            1.64f, 10.5f, 1.42f, -0.15f, 0.135f, 0.30f,
+            0.034f, 9.5f, 2.10f, 102f, 128f, 0.22f, 0.18f, 0.0062f, 0.20f, 0.013f) { CliffStart01 = 0.84f },
+        new(TireCompoundType.PirelliC2,
+            1.67f, 12.4f, 1.56f, 0.11f, 0.108f,
+            1.70f, 10.9f, 1.44f, -0.18f, 0.133f, 0.31f,
+            0.0345f, 9.8f, 2.15f, 98f, 123f, 0.21f, 0.20f, 0.0077f, 0.20f, 0.0135f) { CliffStart01 = 0.81f },
+        new(TireCompoundType.PirelliC3,
+            1.72f, 12.8f, 1.58f, 0.12f, 0.105f,
+            1.75f, 11.2f, 1.45f, -0.20f, 0.130f, 0.32f,
+            0.035f, 10.0f, 2.20f, 95f, 118f, 0.20f, 0.22f, 0.0095f, 0.20f, 0.014f) { CliffStart01 = 0.78f },
+        new(TireCompoundType.PirelliC4,
+            1.77f, 13.2f, 1.60f, 0.14f, 0.103f,
+            1.81f, 11.5f, 1.47f, -0.23f, 0.128f, 0.33f,
+            0.0355f, 10.3f, 2.20f, 92f, 114f, 0.20f, 0.23f, 0.0118f, 0.20f, 0.0145f) { CliffStart01 = 0.75f },
+        new(TireCompoundType.PirelliC5,
+            1.82f, 13.5f, 1.62f, 0.15f, 0.100f,
+            1.86f, 11.8f, 1.48f, -0.25f, 0.125f, 0.34f,
+            0.036f, 10.5f, 2.20f, 90f, 110f, 0.20f, 0.24f, 0.0145f, 0.20f, 0.015f) { CliffStart01 = 0.72f }
     };
+
+    public static int CompoundCount => Table.Length;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ref readonly TireCompoundSpec Get(TireCompoundType id) => ref Table[(int)id];
+
+    /// <summary>Assign consecutive C compounds to the white, yellow and red weekend roles.</summary>
+    public static void ResolvePirelliWeekendTriad(float trackAbrasion01, out TireCompoundType hard,
+        out TireCompoundType medium, out TireCompoundType soft)
+    {
+        hard = trackAbrasion01 switch
+        {
+            >= 2f / 3f => TireCompoundType.PirelliC1,
+            < 1f / 3f => TireCompoundType.PirelliC3,
+            _ => TireCompoundType.PirelliC2
+        };
+        medium = hard + 1;
+        soft = hard + 2;
+    }
 }

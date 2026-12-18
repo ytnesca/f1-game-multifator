@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using F1SimCore.Physics.Math;
+using static F1SimCore.Physics.Config.TireCompoundType;
 
 namespace F1SimCore.Physics.Config;
 
@@ -29,7 +30,27 @@ public static class SeasonProfiles
         if (p.GetProperty("year").GetInt32() != year) throw new InvalidDataException("Temporada inconsistente");
         float Value(string name) => p.GetProperty(name).GetSingle();
 
-        var car = basis.CopyForSeason();
+        // Every selection owns its list. Keep the order used by the garage, softest first through 2018.
+        var car = basis.CopyForSeason(year switch
+        {
+            <= 1967 => [HistoricalBiasPly],
+            <= 1982 => [WideSlickClassic, ExtremeWet],
+            <= 1988 => [Soft, Medium, Hard, ExtremeWet],
+            <= 1997 => [Soft, Medium, Hard, Intermediate, ExtremeWet],
+            <= 2008 => [GroovedSoft, GroovedHard, Intermediate, ExtremeWet],
+            <= 2015 => [Supersoft, Soft, Medium, Hard, Intermediate, ExtremeWet],
+            <= 2017 => [Ultrasoft, Supersoft, Soft, Medium, Hard, Intermediate, ExtremeWet],
+            2018 => [Hypersoft, Ultrasoft, Supersoft, Soft, Medium, Hard, Superhard, Intermediate, ExtremeWet],
+            _ => [PirelliC1, PirelliC2, PirelliC3, PirelliC4, PirelliC5, Soft, Medium, Hard, Intermediate, ExtremeWet]
+        });
+        // Retain the benchmark tyre. AllowsCompound also accepts this legacy ID outside the selector.
+        car.DefaultTireCompound = year switch
+        {
+            <= 1967 => HistoricalBiasPly,
+            <= 1982 => WideSlickClassic,
+            >= 1998 and <= 2008 => Grooved1998_2008,
+            _ => Soft
+        };
         car.EraId = FormattableString.Invariant($"formula_{year}_team{team}_rd{upgrades:R}");
         car.YearStart = car.YearEnd = year;
         car.EraTitlePtBr = $"Temporada {year} • Equipe {team:D2}";

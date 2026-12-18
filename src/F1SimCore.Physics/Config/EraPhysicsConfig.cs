@@ -210,11 +210,11 @@ public sealed class EraPhysicsConfig
         return SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
-    internal EraPhysicsConfig CopyForSeason()
+    internal EraPhysicsConfig CopyForSeason(List<TireCompoundType> seasonCompounds)
     {
         var copy = (EraPhysicsConfig)MemberwiseClone();
         copy.AllowedSetupParameters = new(AllowedSetupParameters);
-        copy.AllowedTireCompounds = new(AllowedTireCompounds);
+        copy.AllowedTireCompounds = seasonCompounds;
         copy.GearRatios = new(GearRatios);
         copy.TorqueCurveRpmNm = TorqueCurveRpmNm.ConvertAll(point => (float[])point.Clone());
         return copy;
@@ -341,7 +341,7 @@ public struct EraBakedConfig
     public uint AllowedTireCompoundsMask;
 
     public readonly bool AllowsCompound(TireCompoundType compound) =>
-        (uint)compound <= (uint)TireCompoundType.StreetPerformance &&
+        (uint)compound < (uint)TireCompoundSpec.CompoundCount &&
         (compound == DefaultTireCompound || (AllowedTireCompoundsMask & (1u << (int)compound)) != 0);
 
     public static EraBakedConfig FromDto(EraPhysicsConfig d, bool isOfficialStock = true)
@@ -453,7 +453,7 @@ public struct EraBakedConfig
         };
 
         foreach (TireCompoundType compound in d.AllowedTireCompounds)
-            if ((uint)compound <= (uint)TireCompoundType.StreetPerformance)
+            if ((uint)compound < (uint)TireCompoundSpec.CompoundCount)
                 b.AllowedTireCompoundsMask |= 1u << (int)compound;
 
         int tcCount = System.Math.Min(16, d.TorqueCurveRpmNm.Count);
