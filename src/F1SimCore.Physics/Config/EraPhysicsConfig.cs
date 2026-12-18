@@ -338,6 +338,12 @@ public struct EraBakedConfig
     public float BrakeFadeStartTempC;
     public float EraMechanicalGripScale;
 
+    public uint AllowedTireCompoundsMask;
+
+    public readonly bool AllowsCompound(TireCompoundType compound) =>
+        (uint)compound <= (uint)TireCompoundType.StreetPerformance &&
+        (compound == DefaultTireCompound || (AllowedTireCompoundsMask & (1u << (int)compound)) != 0);
+
     public static EraBakedConfig FromDto(EraPhysicsConfig d, bool isOfficialStock = true)
     {
         var b = new EraBakedConfig
@@ -445,6 +451,10 @@ public struct EraBakedConfig
             BrakeFadeStartTempC = d.BrakeFadeStartTempC,
             EraMechanicalGripScale = d.EraMechanicalGripScale
         };
+
+        foreach (TireCompoundType compound in d.AllowedTireCompounds)
+            if ((uint)compound <= (uint)TireCompoundType.StreetPerformance)
+                b.AllowedTireCompoundsMask |= 1u << (int)compound;
 
         int tcCount = System.Math.Min(16, d.TorqueCurveRpmNm.Count);
         b.TorqueCurveCount = tcCount;

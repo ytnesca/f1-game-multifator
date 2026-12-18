@@ -141,6 +141,7 @@ public struct VehiclePhysicsState
     public DamageSimulationMode DamageMode;
     public VehicleDamageState Damage;
     public ComponentHealthState Components;
+    public PitStopRuntimeState PitStop;
     public uint FailureSeed;
     public uint FailureTick; // 240 Hz timebase, including 120 Hz AI
     public float FailureSeverity01;
@@ -418,7 +419,7 @@ public static class ZeroAllocPhysicsWorld
                 byte flags = 0;
                 if (car.LastAero.DrsActive || car.LastAero.Mode2026 == ActiveAero2026Mode.ModeX_StraightLowDrag) flags |= 1;
                 if (car.Powertrain.ManualOverride2026Active || car.Powertrain.ElectricPowerKw > 10f) flags |= 2;
-                if (cmd.PitLimiterActive) flags |= 4;
+                if (cmd.PitLimiterActive || car.PitStop.Phase != PitStopPhase.None) flags |= 4;
                 if (car.Porpoising.IsPorpoisingActive) flags |= 8;
 
                 byte clutchNib = (byte)System.Math.Clamp((int)(cmd.ManualClutchDisengage01 * 15f), 0, 15);
@@ -450,6 +451,9 @@ public static class ZeroAllocPhysicsWorld
         float wakeAlign01,
         float subDt)
     {
+        if (PitStopExecutionSystem.StepZeroAlloc(ref car, in era, in track, in weather, cmd.PitLimiterActive, subDt))
+            return;
+
         ref readonly TireCompoundSpec comp = ref TireCompoundSpec.Get(car.Setup.Compound);
         Span<WheelCornerStruct> ws = car.Wheels;
         float mass = era.DryMassKg + car.Powertrain.FuelRemainingKg;
@@ -710,6 +714,13 @@ public static class ZeroAllocPhysicsWorld
                 weather.TrackTempC,
                 subDt);
 
+            // Publish a puncture on the very step the tread reaches its limit.
+            if (w.Wear01 >= 1f && car.DamageMode != DamageSimulationMode.Off &&
+                (car.Components.TirePunctureMask & (1 << i)) == 0)
+            {
+                car.Components.TirePunctureMask |= (byte)(1 << i);
+                VehicleFailures.UpdateStatus(ref car);
+            }
             if (w.IsAquaplaning) anyAqua = true;
             gripSum += w.LastGroundHit.FrictionMultiplier * w.ThermalGripMult;
 
@@ -776,31 +787,7 @@ public static class ZeroAllocPhysicsWorld
                 anyAqua,
                 subDt);
 
-            float prevS = car.SplineDistanceM;
-            float newS = centerHit.SplineDistanceM;
-            if (prevS > track.TotalLengthMeters * 0.85f && newS < track.TotalLengthMeters * 0.15f && car.ForwardSpeedMps > 5f)
-            {
-                if (car.CurrentLapTimeSec > 20f)
-                {
-                    float officialLap = car.CurrentLapTimeSec + car.Sporting.AccumulatedTimePenaltySec;
-                    if (car.BestLapTimeSec <= 0.001f || officialLap < car.BestLapTimeSec)
-                    {
-                        car.LastLapDeltaSec = car.BestLapTimeSec > 0.001f ? (officialLap - car.BestLapTimeSec) : 0f;
-                        car.BestLapTimeSec = officialLap;
-                    }
-                    else
-                    {
-                        car.LastLapDeltaSec = officialLap - car.BestLapTimeSec;
-                    }
-                    car.Sporting.AccumulatedTimePenaltySec = 0f;
-                }
-                car.CurrentLap++;
-                car.CurrentLapTimeSec = 0f;
-                car.Powertrain.KersUsedThisLapKj = 0f;
-                if (era.HasKers)
-                    car.Powertrain.BatteryEnergyKj = MathF.Min(era.KersMaxEnergyPerLapKj, car.Powertrain.BatteryEnergyKj + 140f);
-            }
-            car.SplineDistanceM = newS;
+            UpdateLapProgress(ref car, in era, in track, centerHit.SplineDistanceM);
             track.UpdateBoardsAndCheckCollisionZeroAlloc(in car.Position, in car.LinearVelocityWorld, 0.5f * era.FrontTrackM, subDt);
         }
         else
@@ -824,6 +811,36 @@ public static class ZeroAllocPhysicsWorld
                 ? System.Math.Clamp((avgFrontSlip - comp.PeakSlipAngleRad) / comp.PeakSlipAngleRad, 0f, 1f)
                 : 0f
         };
+    }
+
+    // The pit lane may cross the timing line, even while braking to a halt.
+    internal static void UpdateLapProgress(ref VehiclePhysicsState car, in EraBakedConfig era,
+        in TrackBakedLookup track, float newS, bool guidedPitLane = false)
+    {
+        float prevS = car.SplineDistanceM;
+        if (prevS > track.TotalLengthMeters * 0.85f && newS < track.TotalLengthMeters * 0.15f && (guidedPitLane || car.ForwardSpeedMps > 5f))
+        {
+            if (car.CurrentLapTimeSec > 20f)
+            {
+                float officialLap = car.CurrentLapTimeSec + car.Sporting.AccumulatedTimePenaltySec;
+                if (car.BestLapTimeSec <= 0.001f || officialLap < car.BestLapTimeSec)
+                {
+                    car.LastLapDeltaSec = car.BestLapTimeSec > 0.001f ? (officialLap - car.BestLapTimeSec) : 0f;
+                    car.BestLapTimeSec = officialLap;
+                }
+                else
+                {
+                    car.LastLapDeltaSec = officialLap - car.BestLapTimeSec;
+                }
+                car.Sporting.AccumulatedTimePenaltySec = 0f;
+            }
+            car.CurrentLap++;
+            car.CurrentLapTimeSec = 0f;
+            car.Powertrain.KersUsedThisLapKj = 0f;
+            if (era.HasKers)
+                car.Powertrain.BatteryEnergyKj = MathF.Min(era.KersMaxEnergyPerLapKj, car.Powertrain.BatteryEnergyKj + 140f);
+        }
+        car.SplineDistanceM = newS;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -854,7 +871,7 @@ public static class ZeroAllocPhysicsWorld
 
         for (int j = 0; j < cars.Length; j++)
         {
-            if (j == idx) continue;
+            if (j == idx || cars[j].PitStop.Phase != PitStopPhase.None) continue;
             float d = cars[j].SplineDistanceM - ego.SplineDistanceM;
             if (d < 0f) d += trackLenM;
             if (d > 2.2f && d < bestD) { bestD = d; bestJ = j; }

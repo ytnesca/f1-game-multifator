@@ -92,6 +92,8 @@ public static class VehicleContacts
         for (int i = 0; i < cars.Length; i++)
         for (int j = i + 1; j < cars.Length; j++)
         {
+            // The guided pit lane is a separate corridor from the racing surface.
+            if (cars[i].PitStop.Phase != PitStopPhase.None || cars[j].PitStop.Phase != PitStopPhase.None) continue;
             ref readonly Body a = ref bodies[i];
             ref readonly Body b = ref bodies[j];
             Vec3 delta = (cars[j].Position - cars[i].Position) + (b.Offset - a.Offset);
@@ -110,6 +112,7 @@ public static class VehicleContacts
         int hits = 0;
         foreach (ref var car in cars)
         {
+            if (car.PitStop.Phase != PitStopPhase.None) continue;
             Body body = new(in car, in eras[car.EraIndex]);
             if (ResolveBarrier(ref car, in body, in track)) hits++;
         }
