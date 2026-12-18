@@ -224,8 +224,8 @@ public static class PitStopExecutionSystem
         ref readonly var order = ref car.PitStop.Order;
         car.Setup.Compound = era.AllowsCompound(order.NextCompound) ? order.NextCompound : era.DefaultTireCompound;
         ref readonly var spec = ref TireCompoundSpec.Get(car.Setup.Compound);
-        // Blanket era estimate. Full wets and the road car start at ambient.
-        bool blankets = era.YearStart >= 1985 && !era.FrontWheelDrive && spec.Id != TireCompoundType.ExtremeWet;
+        // Blanket era estimate. Both rain compounds and the road car start at ambient.
+        bool blankets = era.YearStart >= 1985 && !era.FrontWheelDrive && !spec.IsWetWeather;
         float temp = blankets ? MathF.Min(spec.OptTempMinC, era.YearStart >= 2022 ? 70f : 90f) : ambientC;
         for (int i = 0; i < 4; i++)
         {

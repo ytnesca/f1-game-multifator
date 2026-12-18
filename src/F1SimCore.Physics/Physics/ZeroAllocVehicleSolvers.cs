@@ -426,8 +426,12 @@ public static class ZeroAllocVehicleSolvers
         float loadRatio = (w.NormalLoadFzN - comp.ReferenceLoadN) / comp.ReferenceLoadN;
         float loadSens = System.Math.Clamp(1f - comp.LoadSensitivityFactor * loadRatio, 0.72f, 1.14f);
 
+        ref readonly var supplier = ref TireSupplierSpec.Get(era.TireSupplier);
+        // Scale the grip plateau about its centre. Physical tread damage still uses
+        // the compound's material thresholds, even for a narrow operating window.
+        float marginC = 0.5f * (comp.OptTempMaxC - comp.OptTempMinC) * (supplier.ThermalWindowWidthScale - 1f);
         float effTempC = 0.70f * w.SurfaceTempC + 0.30f * w.CarcassTempC;
-        float thermMult = EvaluateThermalWindow(in comp, effTempC)
+        float thermMult = EvaluateThermalWindow(in comp, effTempC, marginC, supplier.WarmupRateScale)
             * (1f - 0.12f * w.Graining01) * (1f - 0.14f * w.Blistering01);
         w.ThermalGripMult = thermMult;
 
@@ -437,7 +441,7 @@ public static class ZeroAllocVehicleSolvers
 
         float wearMult = 1f - 0.28f * (w.Wear01 * w.Wear01);
         if (w.Wear01 > comp.CliffStart01)
-            wearMult *= 1f - 0.45f * DetMath.SmoothStep(comp.CliffStart01, 1f, w.Wear01);
+            wearMult *= 1f - 0.45f * supplier.CliffSharpnessScale * DetMath.SmoothStep(comp.CliffStart01, 1f, w.Wear01);
         float flatMult = 1f - 0.10f * w.FlatSpot01 * (0.5f + 0.5f * MathF.Sin(w.SpinAngleRad));
         float marbleMult = 1f - 0.14f * w.Marbles01;
 
@@ -456,7 +460,11 @@ public static class ZeroAllocVehicleSolvers
         // Dynamic Camber lateral grip modifier (optimal negative camber around -2.5 to -3.5 deg boosts cornering Fy)
         float camberFactor = System.Math.Clamp(1f - 0.18f * MathF.Abs(w.DynamicCamberRad + 0.048f), 0.90f, 1.03f);
 
-        float gripBase = era.EraMechanicalGripScale * loadSens * thermMult * pressMult * wearMult * flatMult * marbleMult * wetMult * w.LastGroundHit.FrictionMultiplier;
+        // Transition on the local water film, independently of aquaplaning and the weather preset.
+        float supplierGrip = DetMath.Lerp(supplier.DryGripScale, supplier.WetGripScale,
+            DetMath.SmoothStep(0f, 0.5f, waterMm));
+        float gripBase = era.EraMechanicalGripScale * loadSens * thermMult * pressMult * wearMult * flatMult
+            * marbleMult * wetMult * w.LastGroundHit.FrictionMultiplier * supplierGrip;
         float dxPeak = comp.BaseMuLong * gripBase * w.NormalLoadFzN;
         float dyPeak = comp.BaseMuLat * gripBase * camberFactor * w.NormalLoadFzN;
 
@@ -529,17 +537,25 @@ public static class ZeroAllocVehicleSolvers
         float hystW = 0.0024f * w.NormalLoadFzN * MathF.Abs(rimSpeed);
         float brakeRadW = MathF.Max(0f, (w.BrakeTempC - w.CarcassTempC) * 1.12f);
 
+        // VehiclePhysicsState mounts FL/FR at positive Z and RL/RR at negative Z.
+        // Scale generated heat only. Conduction must transfer equal energy between layers.
+        float axleBias = w.MountLocalPos.Z >= 0f ? era.FrontRearThermalBias : -era.FrontRearThermalBias;
+        float heatScale = supplier.WarmupRateScale * era.TireHeatGenerationScale * (1f + axleBias);
+        float cooling = era.TireCoolingDuctEfficiency * (1f + 0.40f * DuctOffset(in setup));
         float waterCoolBoost = 1f + 0.45f * waterMm;
-        float airW = (14f + 1.35f * planarSpd) * waterCoolBoost * (w.SurfaceTempC - ambientTempC);
+        float airW = (14f + 1.35f * planarSpd) * waterCoolBoost * (w.SurfaceTempC - ambientTempC) * cooling;
         float roadW = 28f * waterCoolBoost * (w.SurfaceTempC - trackTempC);
         float condW = comp.ConductanceSurfToCarcassWPerC * (w.SurfaceTempC - w.CarcassTempC);
-        float carcAirW = (4.5f + 0.35f * planarSpd) * (w.CarcassTempC - ambientTempC);
+        float carcAirW = (4.5f + 0.35f * planarSpd) * (w.CarcassTempC - ambientTempC) * cooling;
 
-        w.SurfaceTempC = System.Math.Clamp(w.SurfaceTempC + ((0.78f * frictionW - airW - roadW - condW) / comp.SurfaceThermalMassJPerC) * dt, ambientTempC - 2f, 210f);
-        w.CarcassTempC = System.Math.Clamp(w.CarcassTempC + ((0.22f * frictionW + hystW + brakeRadW + condW - carcAirW) / comp.CarcassThermalMassJPerC) * dt, ambientTempC - 2f, 175f);
+        float surfaceW = 0.78f * frictionW * heatScale - airW - roadW - condW;
+        float carcassW = (0.22f * frictionW + hystW + brakeRadW) * heatScale + condW - carcAirW;
+        w.SurfaceTempC = System.Math.Clamp(w.SurfaceTempC + surfaceW / comp.SurfaceThermalMassJPerC * dt, ambientTempC - 2f, 210f);
+        w.CarcassTempC = System.Math.Clamp(w.CarcassTempC + carcassW / comp.CarcassThermalMassJPerC * dt, ambientTempC - 2f, 175f);
 
-        float hotPen = w.SurfaceTempC > comp.OptTempMaxC ? 1f + 0.025f * (w.SurfaceTempC - comp.OptTempMaxC) : 1f;
-        float wear = (frictionW * dt * 1e-6f) * comp.WearRatePerMJ * hotPen * (1f + 0.75f * w.Blistering01);
+        float hotPen = 1f + 0.025f * MathF.Max(0f, w.SurfaceTempC - (comp.OptTempMaxC + marginC));
+        float wear = (frictionW * dt * 1e-6f) * comp.WearRatePerMJ * supplier.WearRateScale
+            * hotPen * (1f + 0.75f * w.Blistering01);
         w.Wear01 = System.Math.Clamp(w.Wear01 + wear, 0f, 1f);
     }
 
@@ -576,17 +592,25 @@ public static class ZeroAllocVehicleSolvers
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float EvaluateThermalWindow(in TireCompoundSpec c, float t)
+    private static float EvaluateThermalWindow(in TireCompoundSpec c, float t, float marginC, float warmupRate)
     {
-        if (t >= c.OptTempMinC && t <= c.OptTempMaxC) return 1f;
-        if (t < c.OptTempMinC)
+        float minC = c.OptTempMinC - marginC;
+        float maxC = c.OptTempMaxC + marginC;
+        if (t >= minC && t <= maxC) return 1f;
+        if (t < minC)
         {
-            float d = System.Math.Clamp((c.OptTempMinC - t) / 45f, 0f, 1f);
-            return 1f - c.ColdGripLossMax * d * d;
+            float d = System.Math.Clamp((minC - t) / 45f, 0f, 1f);
+            // Faster warm-up also softens the cold penalty, without exceeding peak grip.
+            float coldLossScale = 1f - 2.5f * (warmupRate - 1f);
+            return 1f - c.ColdGripLossMax * d * d * coldLossScale;
         }
-        float ex = System.Math.Clamp((t - c.OptTempMaxC) / 38f, 0f, 1.25f);
+        float ex = System.Math.Clamp((t - maxC) / 38f, 0f, 1.25f);
         return MathF.Max(0.68f, 1f - c.OverheatGripLossMax * ex);
     }
+
+    private static float DuctOffset(in GarageSetupStruct setup) =>
+        float.IsFinite(setup.BrakeTireDuctOpening01)
+            ? System.Math.Clamp(setup.BrakeTireDuctOpening01, 0f, 1f) - 0.5f : 0f;
 
     public static void SolveEraAerodynamics(
         in EraBakedConfig era,
@@ -730,6 +754,7 @@ public static class ZeroAllocVehicleSolvers
         clR *= 1f - 0.66f * rearLoss;
         cd += 0.09f * frontLoss + 0.12f * rearLoss + 0.045f * damage.FloorDiffuserDamage01
             + 0.06f * (damage.SidepodLeftDamage01 + damage.SidepodRightDamage01);
+        cd += 0.012f * DuctOffset(in setup); // +/-0.006 Cd, neutral at half opening.
 
         float dirtyLoss = 0f, tow = 0f;
         if (gapAheadSec > 0.01f && gapAheadSec < 2.0f && fwdSpeedMps > 22f)
