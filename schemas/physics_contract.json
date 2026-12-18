@@ -99,5 +99,47 @@
     "mobile_max_storage_gb": 30,
     "ram_streaming_decoupled_from_disk_size": true,
     "future_multiplayer_max_players": 20
+  },
+  "tire_supplier_and_thermal_profile_contract": {
+    "source_files": "data/seasons/1950.json .. data/seasons/2026.json",
+    "dto_type": "F1Sim.Core.HistoricalConstructorDto",
+    "canonical_tire_suppliers": [
+      "Pirelli",
+      "Goodyear",
+      "Bridgestone",
+      "Michelin",
+      "Dunlop",
+      "Firestone",
+      "Englebert",
+      "Continental",
+      "Avon"
+    ],
+    "constructor_fields": {
+      "tireSupplier": {
+        "type": "string",
+        "description": "Historical tire manufacturer fitted to that constructor in that season (e.g., McLaren 1988 = Goodyear; 2004 Bridgestone vs Michelin tire war; 2011-2026 = Pirelli)."
+      },
+      "tireHeatGenerationScale": {
+        "type": "float",
+        "range": [0.84, 1.18],
+        "description": "Chassis-specific tire heat build-up multiplier differentiating aggressive warm-up cars from slow warm-up / tire-saving cars."
+      },
+      "frontRearThermalBias": {
+        "type": "float",
+        "range": [-0.30, 0.30],
+        "description": "Axle thermal distribution bias (-0.30 = rear-limited / rear heats faster; +0.30 = front-limited / front heats faster)."
+      },
+      "tireCoolingDuctEfficiency": {
+        "type": "float",
+        "range": [0.88, 1.12],
+        "description": "Brake-duct and rim-airflow thermal rejection efficiency controlling overheating and blistering onset."
+      }
+    },
+    "pit_stop_era_rules": {
+      "refueling_allowed_seasons": [1994, 2009],
+      "refueling_blocked_seasons": ["1950-1993", "2010-2013", "2014-2026"],
+      "compound_validation_method": "EraBakedConfig.AllowsCompound",
+      "validated_order_builder": "HistoricalSeasonRepository.TryBuildValidatedPitStopOrder"
+    }
   }
 }

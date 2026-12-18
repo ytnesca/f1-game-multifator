@@ -49,10 +49,15 @@
       "constructorId": "mercedes",
       "constructorName": "Mercedes",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Continental",
+      "tireHeatGenerationScale": 1.003,
+      "frontRearThermalBias": 0.1354,
+      "tireCoolingDuctEfficiency": 1.0213,
       "chassisCode": "MERC-55",
       "constructorPoints": 69.0,
       "seasonWins": 5,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 53950,
       "secondaryLiveryHex": 1316377,
@@ -71,18 +76,22 @@
           "driverPoints": 23.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Englebert",
+      "tireHeatGenerationScale": 1.1053,
+      "frontRearThermalBias": 0.1449,
+      "tireCoolingDuctEfficiency": 0.9157,
       "chassisCode": "FERR-55",
       "constructorPoints": 34.33,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.95457,
+      "performanceDeficitToLeaderPct": 4.543,
       "rookieOfferProbabilityWeight": 0.4484,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -101,18 +110,22 @@
           "driverPoints": 10.33
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 4.543
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "maserati",
       "constructorName": "Maserati",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0707,
+      "frontRearThermalBias": 0.2601,
+      "tireCoolingDuctEfficiency": 0.9629,
       "chassisCode": "MASE-55",
       "constructorPoints": 23.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.93714,
+      "performanceDeficitToLeaderPct": 6.286,
       "rookieOfferProbabilityWeight": 0.6667,
       "primaryLiveryHex": 12062474,
       "secondaryLiveryHex": 15263976,
@@ -131,18 +144,22 @@
           "driverPoints": 6.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 6.286
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "lancia",
       "constructorName": "Lancia",
       "engineSupplier": "Lancia",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0748,
+      "frontRearThermalBias": 0.1806,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "LANC-55",
       "constructorPoints": 14.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92147,
+      "performanceDeficitToLeaderPct": 7.853,
       "rookieOfferProbabilityWeight": 0.9047,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -161,18 +178,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.853
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "vanwall",
       "constructorName": "Vanwall",
       "engineSupplier": "Vanwall",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0746,
+      "frontRearThermalBias": 0.2647,
+      "tireCoolingDuctEfficiency": 0.9395,
       "chassisCode": "VANW-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 16933,
       "secondaryLiveryHex": 15066597,
@@ -191,18 +212,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "gordini",
       "constructorName": "Gordini",
       "engineSupplier": "Gordini",
+      "tireSupplier": "Englebert",
+      "tireHeatGenerationScale": 1.1167,
+      "frontRearThermalBias": 0.1871,
+      "tireCoolingDuctEfficiency": 0.8864,
       "chassisCode": "GORD-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -221,18 +246,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "cooper",
       "constructorName": "Cooper",
       "engineSupplier": "Bristol",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9636,
+      "frontRearThermalBias": 0.0036,
+      "tireCoolingDuctEfficiency": 0.9232,
       "chassisCode": "COOP-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 15147,
       "secondaryLiveryHex": 16777215,
@@ -245,18 +274,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "connaught",
       "constructorName": "Connaught",
       "engineSupplier": "Alta",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9174,
+      "frontRearThermalBias": 0.079,
+      "tireCoolingDuctEfficiency": 0.9283,
       "chassisCode": "CONN-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -275,18 +308,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "arzani-volpini",
       "constructorName": "Arzani-Volpini",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0469,
+      "frontRearThermalBias": 0.1459,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "ARZA-55",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -299,8 +336,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

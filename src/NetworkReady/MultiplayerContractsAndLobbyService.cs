@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using F1SimCore.Physics.Config;
 using F1SimCore.Physics.Math;
 using F1SimCore.Physics.Physics;
 using F1SimCore.Physics.Streaming;
@@ -107,6 +108,14 @@ public readonly struct ReplicatedVehiclePose
     /// <summary>0 = active, 1 = retired DNF.</summary>
     public byte IsRetiredDnf { get; init; }
     public int DebrisBurstCounter { get; init; }
+    /// <summary>Cast from <see cref="PitStopPhase"/>.</summary>
+    public byte PitStopPhase { get; init; }
+    /// <summary>Cast from <see cref="TireCompoundType"/>.</summary>
+    public byte ActiveTireCompound { get; init; }
+    /// <summary>Saturated completed pit stop count in 0..255.</summary>
+    public byte PitStopsCompleted { get; init; }
+    /// <summary>Cast from <see cref="TireSupplierType"/> (0=Generic, 1=Pirelli..9=Avon) so remote clients render each opponent's authentic sidewall brand.</summary>
+    public byte TireSupplier { get; init; }
 }
 
 /// <summary>
@@ -123,7 +132,48 @@ public sealed class RaceStateSnapshot
         uint tick120Hz,
         int seasonYear,
         string circuitId,
-        ReadOnlySpan<VehiclePhysicsState> grid)
+        ReadOnlySpan<VehiclePhysicsState> grid) =>
+        CaptureDeterministic(tick120Hz, seasonYear, circuitId, grid, ReadOnlySpan<TireSupplierType>.Empty);
+
+    /// <summary>
+    /// Captures a deterministic snapshot while stamping each car's <see cref="ReplicatedVehiclePose.TireSupplier"/>
+    /// directly from its corresponding baked <see cref="EraBakedConfig.TireSupplier"/> (per-slot array, single shared era,
+    /// or indexed via <see cref="VehiclePhysicsState.EraIndex"/>).
+    /// </summary>
+    public static RaceStateSnapshot CaptureDeterministic(
+        uint tick120Hz,
+        int seasonYear,
+        string circuitId,
+        ReadOnlySpan<VehiclePhysicsState> grid,
+        ReadOnlySpan<EraBakedConfig> vehicleEras)
+    {
+        int count = Math.Min(grid.Length, SessionLobbyService.MaxSimultaneousPlayers);
+        Span<TireSupplierType> suppliers = stackalloc TireSupplierType[count];
+        for (int i = 0; i < count; i++)
+        {
+            if (i < vehicleEras.Length)
+                suppliers[i] = vehicleEras[i].TireSupplier;
+            else if (vehicleEras.Length == 1)
+                suppliers[i] = vehicleEras[0].TireSupplier;
+            else if (grid[i].EraIndex >= 0 && grid[i].EraIndex < vehicleEras.Length)
+                suppliers[i] = vehicleEras[grid[i].EraIndex].TireSupplier;
+            else
+                suppliers[i] = TireSupplierType.Generic;
+        }
+
+        return CaptureDeterministic(tick120Hz, seasonYear, circuitId, grid, (ReadOnlySpan<TireSupplierType>)suppliers);
+    }
+
+    /// <summary>
+    /// Captures a deterministic snapshot while stamping each car's <see cref="ReplicatedVehiclePose.TireSupplier"/>
+    /// from the session or lobby supplier selection array.
+    /// </summary>
+    public static RaceStateSnapshot CaptureDeterministic(
+        uint tick120Hz,
+        int seasonYear,
+        string circuitId,
+        ReadOnlySpan<VehiclePhysicsState> grid,
+        ReadOnlySpan<TireSupplierType> sessionTireSuppliers)
     {
         int count = Math.Min(grid.Length, SessionLobbyService.MaxSimultaneousPlayers);
         var poses = new ReplicatedVehiclePose[count];
@@ -134,6 +184,10 @@ public sealed class RaceStateSnapshot
                 (v.Damage.FrontWingDetached ? 1 : 0) |
                 (v.Damage.RearWingDetached ? (1 << 1) : 0) |
                 ((v.Damage.WheelDetachedMask & 0x0F) << 2));
+
+            TireSupplierType supplier = i < sessionTireSuppliers.Length
+                ? sessionTireSuppliers[i]
+                : (sessionTireSuppliers.Length == 1 ? sessionTireSuppliers[0] : TireSupplierType.Generic);
 
             poses[i] = new ReplicatedVehiclePose
             {
@@ -148,7 +202,11 @@ public sealed class RaceStateSnapshot
                 BrokenPartsFlags = brokenPartsFlags,
                 ActiveFailureFlags = (uint)v.Components.ActiveFailureFlags,
                 IsRetiredDnf = v.IsRetiredDnf ? (byte)1 : (byte)0,
-                DebrisBurstCounter = v.Damage.DebrisBurstCounter
+                DebrisBurstCounter = v.Damage.DebrisBurstCounter,
+                PitStopPhase = (byte)v.PitStop.Phase,
+                ActiveTireCompound = (byte)v.Setup.Compound,
+                PitStopsCompleted = (byte)Math.Clamp(v.PitStop.PitStopsCompleted, 0, byte.MaxValue),
+                TireSupplier = (byte)TireSupplierSpec.Get(supplier).Id
             };
         }
 
@@ -168,7 +226,8 @@ public sealed record OnlineLobbyPlayerEntry(
     string DisplayName,
     bool IsMobileClient,
     string SelectedVehicleId,
-    VehicleOrigin VerifiedVehicleOrigin);
+    VehicleOrigin VerifiedVehicleOrigin,
+    TireSupplierType SelectedTireSupplier = TireSupplierType.Generic);
 
 /// <summary>
 /// Multiplayer-Ready 20-Player Cross-Platform Lobby Coordinator (Mobile + PC Priority):
@@ -209,7 +268,8 @@ public sealed class SessionLobbyService
         string selectedVehicleId,
         VehicleOrigin hostVerifiedOrigin,
         bool isOfficialSeasonF1Car,
-        out string rejectionReasonPtBr)
+        out string rejectionReasonPtBr,
+        TireSupplierType selectedTireSupplier = TireSupplierType.Generic)
     {
         if (_players.Count >= MaxSimultaneousPlayers)
         {
@@ -247,10 +307,22 @@ public sealed class SessionLobbyService
             displayName,
             isMobileClient,
             selectedVehicleId,
-            hostVerifiedOrigin);
+            hostVerifiedOrigin,
+            TireSupplierSpec.Get(selectedTireSupplier).Id);
 
         _players.Add(entry);
         rejectionReasonPtBr = string.Empty;
         return true;
+    }
+
+    /// <summary>
+    /// Returns each admitted slot's verified <see cref="TireSupplierType"/> in slot order for snapshot replication.
+    /// </summary>
+    public TireSupplierType[] GetLobbyTireSuppliers()
+    {
+        var suppliers = new TireSupplierType[_players.Count];
+        for (int i = 0; i < _players.Count; i++)
+            suppliers[i] = _players[i].SelectedTireSupplier;
+        return suppliers;
     }
 }

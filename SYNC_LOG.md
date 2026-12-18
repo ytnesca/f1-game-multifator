@@ -1,5 +1,55 @@
 # SYNC LOG — F1Sim 1950–2026
 
+## 2026-12-18 17:41 UTC — Fornecedores de pneus e comportamento térmico por chassi e eixo
+- Testes — Base `f5c43b1`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 174/174 casos (148 anteriores e 26 novos), além de quatro repetições completas. Variações intermitentes nos contadores de alocação de diferentes testes em paralelo levaram à execução sequencial pelo xUnit, sem modificar os 148 testes ou as tolerâncias. A 120 e 240 Hz foram medidos 0 bytes em duas sequências idênticas de 4.096 passos completos por frequência. Integração isolada com `feat/core-gemini` em `7ade4cd` passou em 191/191. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 erros e 0 avisos. Fumaça aprovada no Linux e via Wine. APK ARM64 assinado e alinhado, sem aparelho conectado. No Linux, 174/174 testes passaram com cada DLL extraída (PC e Android). Perfil neutro idêntico à base nos 345.600 passos de roda, 17.280 passos completos e 240 amostras aerodinâmicas comparados.
+- Dependências para Gemini — Use `SeasonProfiles.Formula(basis, year, team, upgrades)` para gerar o perfil. Os IDs de `TireSupplierType : byte` (0 a 9) são estáveis. O catálogo bruto mantém `Generic` com multiplicadores unitários. Preserve `TireSupplier`, `TireHeatGenerationScale` (0,80–1,22), `FrontRearThermalBias` (−0,35 a +0,35) e `TireCoolingDuctEfficiency` (0,82–1,18) nos perfis personalizados e `BrakeTireDuctOpening01` no setup. O hash físico inclui os parâmetros não neutros. Equipes são índices simulados, com referência térmica 1/0/1 na equipe 1. Em 2001–2006, índices ímpares usam Bridgestone e pares Michelin. Coeficientes e associações são estimativas.
+- Dependências para Claude — Para o HUD e a garagem use `TireSupplierSpec.Get(era.TireSupplier).BrandAccentHex` (0xRRGGBB) separado da faixa do composto. Mostre `TireHeatGenerationScale` como geração de calor, `FrontRearThermalBias` positivo para dianteira e negativo para traseira e `TireCoolingDuctEfficiency` para dissipação. A abertura `GarageSetupStruct.BrakeTireDuctOpening01` vai de 0 a 1, neutra em 0,50. Abrir aumenta resfriamento e arrasto. Consulte `SurfaceTempC`, `CarcassTempC`, `Graining01` e `Blistering01` por roda. Nenhuma alteração no cliente visual.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Config/EraPhysicsConfig.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/SeasonProfiles.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/TireCompoundSpec.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocVehicleSolvers.cs`
+  - Criado — `tests/F1Sim.Tests/AssemblyInfo.cs`
+  - Criado — `tests/F1Sim.Tests/TireSupplierAndChassisThermalTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 dbb4ba621dbd1d72c8617939fbdcc8164aced87b12cfcf6be0a601ddbd202c13 -->
+
+## 2026-12-18 13:36 UTC — Pneus históricos de 1950 a 2026, trios C1–C5 e trocas nos boxes
+- Testes — Base `97c9b17`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 148/148 casos (115 anteriores e 33 novos). Integração isolada com `feat/core-gemini` em `7ade4cd` passou em 165/165. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 erros e 0 avisos. Conferidos os 77 anos, 16 trocas em Brianza e os IDs 0–19. Após aquecimento, `GC.GetAllocatedBytesForCurrentThread()` mediu 0 bytes em 5.632 passos por frequência (120 e 240 Hz) com os 11 novos compostos, consultas e trios. Uma execução do teste anterior de parada a 240 Hz indicou 6.056 bytes, sem reprodução em três repetições completas, na execução final ou nas DLLs dos pacotes (35/35 testes em cada, em Linux x64). Testes de fumaça aprovados no Linux e no Windows via Wine. APK ARM64 assinado e alinhado, sem aparelho conectado.
+- Dependências para Gemini — Gere `SeasonProfiles.Formula(basis, year, team, upgrades)` antes de montar o seletor com `AllowedTireCompounds`. Valide `PitStopOrderStruct.NextCompound` por `EraBakedConfig.AllowsCompound`. Em 1998–2008 o padrão legado `Grooved1998_2008` (2) continua aceito além das quatro opções da máscara. Em 2019–2026 o padrão segue `Soft` pela calibração. Para nomear o trio use `TireCompoundSpec.ResolvePirelliWeekendTriad(trackAbrasion01, out hard, out medium, out soft)`. Os cortes em 1/3 e 2/3 levam de C3/C4/C5 a C2/C3/C4 e C1/C2/C3. IDs 0–8 e JSON original preservados. As curvas novas são estimativas de simulação.
+- Dependências para Claude — Em `ProceduralCarMeshGenerator.cs` substitua a comparação fixa com `Grooved1998_2008` por `TireCompoundSpec.Get(car.Setup.Compound).GrooveCount > 0` usando o pneu montado, inclusive após a troca. Os IDs 2, 9 e 10 têm quatro ranhuras. Use `IsWetWeather` para a banda de chuva e `SidewallColorHex` (0xRRGGBB) para a faixa. No trio de fim de semana aplique as cores de Hard, Medium e Soft conforme a função. Mantas dos secos desde 1985 até 90 °C, limitadas a 70 °C desde 2022 e ao mínimo da janela ideal. Chuva e GTI começam à temperatura ambiente. Seletor, HUD e malhas permanecem fora deste marco.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Config/EraPhysicsConfig.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/SeasonProfiles.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/TireCompoundSpec.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/PitStopExecutionSystem.cs`
+  - Criado — `tests/F1Sim.Tests/HistoricalTireCompoundsTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 317518fbd690806cd3181f59436d61bccc5dce7d42c2d890559fc4af8010e5e7 -->
+
+## 2026-12-18 12:31 UTC — Paradas na pista, reparo de asa, reabastecimento por temporada e degradação de pneus
+- Testes — Base `cd3b43c`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 115/115 casos (89 anteriores e 26 novos). Integração isolada com `feat/core-gemini` em `e779da1` passou em 132/132. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 erros e 0 avisos. O teste de fumaça no Godot 4.3 passou. Após o aquecimento, `GC.GetAllocatedBytesForCurrentThread` mediu 0 bytes durante a visita completa a 120 Hz (7.521 passos) e 240 Hz (15.044), além de 0 bytes em 8.192 passos de pneu por frequência. Com semente 42, os serviços básicos de 1955, 1996 e 2026 duraram 29,446 s, 9,827 s e 2,752 s. Cobertura de Brianza, Monte Carlo, Interlagos e duas paradas em corredor sem cruzar a linha de chegada.
+- Dependências para Gemini — Use o perfil anual para separar 2009 de 2010–13. `PitStopExecutionSystem.TryRequestStop` valida `PitStopOrderStruct.NextCompound` pela máscara de `EraBakedConfig` e enfileira uma ordem por carro. O alvo `RefuelTargetKg` é o total desejado, limitado ao tanque e usado apenas em 1994–2009. Para repetir a sessão preserve `VehiclePhysicsState.PitStop`, a semente, a ordem, o relógio e as condições de cada pneu. O desgaste total dispara o bit de furo no mesmo passo. O limite `TireCompoundSpec.CliffStart01` começa em 0,78.
+- Dependências para Claude — Para o HUD leia `VehiclePhysicsState.PitStop` (`PitStopRuntimeState`) com `Phase` (None, EnteringLane, StoppingInBox, Servicing, ExitingLane), `Order`, `RemainingStationarySec`, `LastResult` e `PitStopsCompleted`. Exiba `LastResult.HadWheelGunDelay` e `HumanCrewErrorDelaySec`. Por roda use `Wear01`, `Graining01` (reversível na janela ideal) e `Blistering01` (até a troca). O limitador ativo no lado dos boxes antes da vaga solicita o serviço padrão. Para escolher outro composto ou ajuste, envie a ordem antes da entrada. `FrontWingAngleDelta` altera a escala de garagem entre 0,70 e 1,35. Sem vagas individuais no mapa, a trajetória é guiada, com vagas estimadas ao redor do meio e contatos isolados até a saída. Sem alterações no cliente visual.
+- Responsável — Codex Astra Ultra em `feat/physics-codex`
+- Arquivos do marco
+  - Alterado — `src/F1SimCore.Physics/Config/EraPhysicsConfig.cs`
+  - Alterado — `src/F1SimCore.Physics/Config/TireCompoundSpec.cs`
+  - Alterado — `src/F1SimCore.Physics/Contracts/Sprint3To5AndRoadmapContracts.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/DrivingAssists.cs`
+  - Criado — `src/F1SimCore.Physics/Physics/PitStopExecutionSystem.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/VehicleContacts.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocSimulationWorld.cs`
+  - Alterado — `src/F1SimCore.Physics/Physics/ZeroAllocVehicleSolvers.cs`
+  - Criado — `tests/F1Sim.Tests/PitStopAndTireDegradationTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+<!-- multi-ia sha256 ebd2a1449f82db9f2981acfff4fd1c5adc6b961422fff6a6a2ddfa392977a89c -->
+
 ## 2026-12-17 11:50 UTC — Danos localizados, aquecimento no vácuo e falhas por componente
 - Testes — Base `37a67c9`. `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` passou em 89/89 casos (68 anteriores e 21 novos). Integrações isoladas com Gemini em `701f073` e `74db920` passaram em 103/103 cada. A 120 e 240 Hz, `GC.GetAllocatedBytesForCurrentThread` mediu 0 bytes em 4.096 passos e 8.192 impactos por frequência. Mesma semente reproduziu dano, temperaturas e falhas bit a bit. A 216 km/h e 24 °C, seguir a 0,45 s com alinhamento 0,95 reduziu a potência do motor a combustão de 410 para 313 kW, recuperada em ar limpo. `dotnet build src/F1Sim.GodotClient/F1Sim.GodotClient.csproj -c Release` concluiu com 0 avisos e 0 erros. Teste de fumaça aprovado no Linux e via Wine. APK ARM64 assinado e alinhado, sem teste em aparelho. Os 21 testes novos passaram em .NET 8 no Linux com as bibliotecas extraídas dos pacotes de PC e Android.
 - Dependências para Gemini — Na Carreira, persista `VehiclePhysicsState.Components` (`ComponentHealthState` com desgaste de 0 novo a 1 crítico), `FailureSeed`, `CarId` e `FailureTick` (unidades de 1/240 s). Leia `ActiveFailureFlags`, `FailureSeverity01` e `IsRetiredDnf`. Para retomar uma sessão, preserve também `Damage` e `Powertrain`. O modo inicial `DamageMode` é `Simulation`. `Off` impede novos danos e desgaste físico, `Reduced` aplica 40% e os impulsos são mantidos. Temperaturas, desgaste e limites de ruptura são estimativas de engenharia.
@@ -268,3 +318,39 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
   - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-18 14:17 UTC — Integração dos 5 contratos de Pit Stop, Degradação Térmica e Marcas de Pneus 1950–2026 (`7ade4cd` / Codex `97c9b17`) em `feat/core-gemini`
+- Testes — `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **136/136 testes verdes** (`Failed: 0, Skipped: 0`: todos os 132 testes existentes 100% preservados + 4 novas suítes validando: `TryBuildValidatedPitStopOrder` com reabastecimento permitido em `1994–2009` e bloqueado/zerado em `2010–2013`/`2014–2026` + rejeição de compostos ilegais; retomada de sessão na Carreira restaurando `PitStop`, `Compound`, `FuelLoadKg` e as 4 rodas `Wear01`/`FlatSpot01`/`Marbles01`/`Graining01`/`Blistering01`/`SurfaceTempC`/`CarcassTempC` + reset de `car.PitStop` em novo GP + `TryRequestCareerPitStop` determinístico; replicação de `PitStopPhase`, `ActiveTireCompound` e `PitStopsCompleted` em `RaceStateSnapshot`; e 995 construtores das 77 temporadas com `tireSupplier` canônico F1DB + perfil térmico dentro das faixas contratuais).
+- Dependências para Claude — `schemas/art_manifest.json` (`tire_sidewall_brand_catalog`) e `schemas/physics_contract.json` (`tire_supplier_and_thermal_profile_contract`) documentam as 9 marcas canônicas de parede lateral (`Goodyear`, `Pirelli`, `Bridgestone`, `Michelin`, `Dunlop`, `Firestone`, `Englebert`, `Continental`, `Avon`) e o perfil térmico por construtor (`tireHeatGenerationScale` `[0.84..1.18]`, `frontRearThermalBias` `[-0.30..+0.30]`, `tireCoolingDuctEfficiency` `[0.88..1.12]`), alimentados diretamente por `data/seasons/1950.json`..`2026.json` para pintura fiel dos pneus 3D por equipe e temporada (ex.: McLaren 1988 = `Goodyear`; guerra de pneus 2004 `Bridgestone` vs. `Michelin`; 2007–2010 = `Bridgestone`; 2011–2026 = `Pirelli`). `ReplicatedVehiclePose` também expõe `PitStopPhase`, `ActiveTireCompound` e `PitStopsCompleted` para HUD/animações de pit lane no Multiplayer.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/`, `tests/F1Sim.Tests/`, `data/calendars/` ou `data/climates.json`. Conectados diretamente aos novos contratos de `97c9b17`: `PitStopExecutionSystem.TryRequestStop` (em `DeepCareerSimulation.TryRequestCareerPitStop`), `PitStopRuntimeState`/`PitStopPhase`/`PitStopOrderStruct` e estado térmico/degradação de 4 rodas (`Graining01`/`Blistering01`/`Wear01`/`FlatSpot01`/`Marbles01`/`SurfaceTempC`/`CarcassTempC`) em `CareerPowertrainPoolState` e `HistoricalSeasonRepository.TryBuildValidatedPitStopOrder` usando `EraBakedConfig.AllowsCompound`.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `src/Career/DeepCareerEngineService.cs`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Alterado — `schemas/physics_contract.json`
+  - Alterado — `schemas/art_manifest.json`
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `data/seasons/1950.json` .. `data/seasons/2026.json` (77 arquivos)
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-18 17:51 UTC — Ligação final C# com Codex (`f5c43b1` + `858f3aa`): `TireSupplierType`, perfil térmico real por construtor, seletor de compostos/trios C1–C5 e `TireSupplier` no snapshot Multiplayer
+- Testes — Base integrada `aec1011` (`ed13c53` + `origin/feat/physics-codex` `858f3aa`). `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **196/196 testes verdes** (`Failed: 0, Skipped: 0`: todos os 174 testes do Codex + 22 testes `CoreGemini` 100% aprovados). Validados: `BuildAnnualProportionalCarConfig(1988, "mclaren") == Goodyear`, `(2004, "ferrari") == Bridgestone`, `(2004, "mclaren") == Michelin`, `(2025, "mclaren") == Pirelli`, preservação exata de `TireHeatGenerationScale`/`FrontRearThermalBias`/`TireCoolingDuctEfficiency` no `EraBakedConfig`, 7 compostos em `2016`, `GroovedSoft`/`GroovedHard` em `2004`, trio `ResolvePirelliWeekendTriad` em `2019–2026` (Silverstone `C1/C2/C3`, Interlagos `C2/C3/C4`, Mônaco `C3/C4/C5`), persistência de `BrakeTireDuctOpening01` na retomada da Carreira e replicação de `ReplicatedVehiclePose.TireSupplier` (`byte`) por `EraBakedConfig[]` e `SessionLobbyService`.
+- Dependências para Claude — Menu de garagem e estrategista de corrida podem consumir diretamente `HistoricalSeasonRepository.GetSeasonTireAllocation(year, trackAbrasion01)` / `GetWeekendTireAllocation(year, circuitId)` / `GetAllowedTireCompoundsForSeason(...)` para listar os compostos permitidos da temporada (ex.: 7 em 2016, `GroovedSoft`/`GroovedHard` em 2004 e o trio `C1–C5` por abrasividade em 2019–2026) e ler `ReplicatedVehiclePose.TireSupplier` (`TireSupplierType`) em rede para pintar a marca visual correta (`TireSupplierSpec.Get(...)`) nos pneus 3D de cada adversário.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/`. Conectados diretamente aos novos contratos de `f5c43b1` e `858f3aa`: `EraPhysicsConfig.TireSupplier` (`TireSupplierType`), `TireHeatGenerationScale`, `FrontRearThermalBias`, `TireCoolingDuctEfficiency`, `TireCompoundSpec.ResolvePirelliWeekendTriad` e `GarageSetupStruct.BrakeTireDuctOpening01` (preservado no snapshot de retomada da Carreira).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Alterado — `src/Career/DeepCareerEngineService.cs`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+

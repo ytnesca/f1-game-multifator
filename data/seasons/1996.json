@@ -49,10 +49,15 @@
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Renault",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.027,
+      "frontRearThermalBias": -0.1281,
+      "tireCoolingDuctEfficiency": 1.0414,
       "chassisCode": "WILL-96",
       "constructorPoints": 175.0,
       "seasonWins": 12,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -77,18 +82,22 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 0.0
+      }
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0929,
+      "frontRearThermalBias": -0.1071,
+      "tireCoolingDuctEfficiency": 0.9262,
       "chassisCode": "FERR-96",
       "constructorPoints": 70.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.94445,
+      "performanceDeficitToLeaderPct": 5.555,
       "rookieOfferProbabilityWeight": 0.5693,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -107,18 +116,22 @@
           "driverPoints": 11.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.555
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "benetton",
       "constructorName": "Benetton",
       "engineSupplier": "Renault",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9057,
+      "frontRearThermalBias": -0.1001,
+      "tireCoolingDuctEfficiency": 1.0365,
       "chassisCode": "BENE-96",
       "constructorPoints": 68.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.94323,
+      "performanceDeficitToLeaderPct": 5.677,
       "rookieOfferProbabilityWeight": 0.585,
       "primaryLiveryHex": 39244,
       "secondaryLiveryHex": 26316,
@@ -143,18 +156,22 @@
         "modelOriginYear": 1995,
         "minAwardSeason": 1996,
         "eligibleConstructorId": "benetton"
-      },
-      "performanceDeficitToLeaderPct": 5.677
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0211,
+      "frontRearThermalBias": -0.039,
+      "tireCoolingDuctEfficiency": 0.9804,
       "chassisCode": "MCLA-96",
       "constructorPoints": 49.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.93099,
+      "performanceDeficitToLeaderPct": 6.901,
       "rookieOfferProbabilityWeight": 0.7553,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -179,18 +196,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 6.901
+      }
     },
     {
       "championshipPosition": 5,
       "constructorId": "jordan",
       "constructorName": "Jordan",
       "engineSupplier": "Peugeot",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0966,
+      "frontRearThermalBias": 0.0797,
+      "tireCoolingDuctEfficiency": 0.965,
       "chassisCode": "JORD-96",
       "constructorPoints": 22.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91084,
+      "performanceDeficitToLeaderPct": 8.916,
       "rookieOfferProbabilityWeight": 1.0893,
       "primaryLiveryHex": 15381256,
       "secondaryLiveryHex": 1118481,
@@ -209,18 +230,22 @@
           "driverPoints": 8.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.916
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "ligier",
       "constructorName": "Ligier",
       "engineSupplier": "Mugen-Honda",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0401,
+      "frontRearThermalBias": -0.0407,
+      "tireCoolingDuctEfficiency": 0.9412,
       "chassisCode": "LIGI-96",
       "constructorPoints": 15.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.90461,
+      "performanceDeficitToLeaderPct": 9.539,
       "rookieOfferProbabilityWeight": 1.2064,
       "primaryLiveryHex": 21924,
       "secondaryLiveryHex": 16777215,
@@ -239,18 +264,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.539
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "sauber",
       "constructorName": "Sauber",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0438,
+      "frontRearThermalBias": -0.0992,
+      "tireCoolingDuctEfficiency": 0.9327,
       "chassisCode": "SAUB-96",
       "constructorPoints": 11.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90069,
+      "performanceDeficitToLeaderPct": 9.931,
       "rookieOfferProbabilityWeight": 1.2836,
       "primaryLiveryHex": 28415,
       "secondaryLiveryHex": 16777215,
@@ -269,18 +298,22 @@
           "driverPoints": 4.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.931
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
       "engineSupplier": "Yamaha",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.1128,
+      "frontRearThermalBias": -0.0234,
+      "tireCoolingDuctEfficiency": 0.9108,
       "chassisCode": "TYRR-96",
       "constructorPoints": 5.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89389,
+      "performanceDeficitToLeaderPct": 10.611,
       "rookieOfferProbabilityWeight": 1.4237,
       "primaryLiveryHex": 13209,
       "secondaryLiveryHex": 16777215,
@@ -299,18 +332,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.611
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "footwork",
       "constructorName": "Footwork",
       "engineSupplier": "Hart",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9934,
+      "frontRearThermalBias": 0.1277,
+      "tireCoolingDuctEfficiency": 0.9266,
       "chassisCode": "FOOT-96",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88779,
+      "performanceDeficitToLeaderPct": 11.221,
       "rookieOfferProbabilityWeight": 1.5563,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -329,18 +366,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.221
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "minardi",
       "constructorName": "Minardi",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0133,
+      "frontRearThermalBias": -0.1152,
+      "tireCoolingDuctEfficiency": 0.9323,
       "chassisCode": "MINA-96",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 1315860,
       "secondaryLiveryHex": 16766720,
@@ -359,18 +400,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "forti",
       "constructorName": "Forti",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.8923,
+      "frontRearThermalBias": -0.1247,
+      "tireCoolingDuctEfficiency": 0.9797,
       "chassisCode": "FORT-96",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -389,8 +434,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

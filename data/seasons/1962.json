@@ -49,10 +49,15 @@
       "constructorId": "brm",
       "constructorName": "BRM",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9568,
+      "frontRearThermalBias": -0.0726,
+      "tireCoolingDuctEfficiency": 0.9479,
       "chassisCode": "BRM-62",
       "constructorPoints": 42.0,
       "seasonWins": 4,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 736036,
       "secondaryLiveryHex": 16737792,
@@ -71,18 +76,22 @@
           "driverPoints": 10.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "lotus-climax",
       "constructorName": "Lotus-Climax",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0416,
+      "frontRearThermalBias": -0.1123,
+      "tireCoolingDuctEfficiency": 0.9587,
       "chassisCode": "LOTU-62",
       "constructorPoints": 36.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.98792,
+      "performanceDeficitToLeaderPct": 1.208,
       "rookieOfferProbabilityWeight": 0.1593,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -101,18 +110,22 @@
           "driverPoints": 6.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 1.208
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "cooper-climax",
       "constructorName": "Cooper-Climax",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.1162,
+      "frontRearThermalBias": -0.1683,
+      "tireCoolingDuctEfficiency": 0.9605,
       "chassisCode": "COOP-62",
       "constructorPoints": 29.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.97308,
+      "performanceDeficitToLeaderPct": 2.692,
       "rookieOfferProbabilityWeight": 0.2679,
       "primaryLiveryHex": 15147,
       "secondaryLiveryHex": 16777215,
@@ -131,18 +144,22 @@
           "driverPoints": 13.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 2.692
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "lola",
       "constructorName": "Lola",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.8911,
+      "frontRearThermalBias": -0.0196,
+      "tireCoolingDuctEfficiency": 0.9245,
       "chassisCode": "LOLA-62",
       "constructorPoints": 19.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.94996,
+      "performanceDeficitToLeaderPct": 5.004,
       "rookieOfferProbabilityWeight": 0.5015,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -161,18 +178,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.004
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "porsche",
       "constructorName": "Porsche",
       "engineSupplier": "Porsche",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0177,
+      "frontRearThermalBias": -0.0015,
+      "tireCoolingDuctEfficiency": 0.9412,
       "chassisCode": "PORS-62",
       "constructorPoints": 18.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.94748,
+      "performanceDeficitToLeaderPct": 5.252,
       "rookieOfferProbabilityWeight": 0.5314,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -191,18 +212,22 @@
           "driverPoints": 3.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.252
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0414,
+      "frontRearThermalBias": -0.0298,
+      "tireCoolingDuctEfficiency": 0.916,
       "chassisCode": "FERR-62",
       "constructorPoints": 18.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.94748,
+      "performanceDeficitToLeaderPct": 5.252,
       "rookieOfferProbabilityWeight": 0.5314,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -221,18 +246,22 @@
           "driverPoints": 5.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.252
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "brabham",
       "constructorName": "Brabham",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9354,
+      "frontRearThermalBias": -0.0337,
+      "tireCoolingDuctEfficiency": 0.8938,
       "chassisCode": "BRAB-62",
       "constructorPoints": 6.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91333,
+      "performanceDeficitToLeaderPct": 8.667,
       "rookieOfferProbabilityWeight": 1.0443,
       "primaryLiveryHex": 11100,
       "secondaryLiveryHex": 16777215,
@@ -245,18 +274,22 @@
           "driverPoints": 9.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.667
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "lotus-brm",
       "constructorName": "Lotus-BRM",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0319,
+      "frontRearThermalBias": 0.0319,
+      "tireCoolingDuctEfficiency": 0.8872,
       "chassisCode": "LOTU-62",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.8928,
+      "performanceDeficitToLeaderPct": 10.72,
       "rookieOfferProbabilityWeight": 1.4469,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -275,18 +308,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.72
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "emeryson",
       "constructorName": "Emeryson",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.001,
+      "frontRearThermalBias": 0.078,
+      "tireCoolingDuctEfficiency": 0.8968,
       "chassisCode": "EMER-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -305,18 +342,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "enb",
       "constructorName": "ENB",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9964,
+      "frontRearThermalBias": -0.0919,
+      "tireCoolingDuctEfficiency": 0.9043,
       "chassisCode": "ENB-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -329,18 +370,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "lds",
       "constructorName": "LDS",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9177,
+      "frontRearThermalBias": -0.0106,
+      "tireCoolingDuctEfficiency": 0.883,
       "chassisCode": "LDS-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -353,18 +398,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 12,
       "constructorId": "cooper-alfa_romeo",
       "constructorName": "Cooper-Alfa Romeo",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.8902,
+      "frontRearThermalBias": -0.0316,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "COOP-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -377,18 +426,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 13,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0583,
+      "frontRearThermalBias": 0.0585,
+      "tireCoolingDuctEfficiency": 0.9008,
       "chassisCode": "TEAM-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -407,18 +460,22 @@
           "driverPoints": 1.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 14,
       "constructorId": "gilby",
       "constructorName": "Gilby",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0748,
+      "frontRearThermalBias": 0.0428,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "GILB-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -431,18 +488,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 15,
       "constructorId": "de_tomaso-alfa_romeo",
       "constructorName": "De Tomaso-Alfa Romeo",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.039,
+      "frontRearThermalBias": -0.0457,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "DE-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -461,18 +522,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 16,
       "constructorId": "lotus-borgward",
       "constructorName": "Lotus-Borgward",
       "engineSupplier": "Borgward",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9853,
+      "frontRearThermalBias": -0.1505,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "LOTU-62",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -491,8 +556,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

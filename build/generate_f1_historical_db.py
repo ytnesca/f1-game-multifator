@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import os
@@ -463,6 +464,126 @@ def infer_engine_supplier(constructor_id: str, constructor_name: str, year: int)
     return html.unescape(constructor_name)
 
 
+CANONICAL_TIRE_SUPPLIERS: tuple[str, ...] = (
+    "Pirelli",
+    "Goodyear",
+    "Bridgestone",
+    "Michelin",
+    "Dunlop",
+    "Firestone",
+    "Englebert",
+    "Continental",
+    "Avon",
+)
+
+
+def infer_tire_supplier(constructor_id: str, year: int) -> str:
+    """Era-authentic fallback tire supplier resolver when F1DB CSVs are unavailable or for unmapped 1950s–60s privateers."""
+    cid = constructor_id.lower()
+    if year >= 2011:
+        return "Pirelli"
+    if 2007 <= year <= 2010:
+        return "Bridgestone"
+    if 2001 <= year <= 2006:
+        bs_teams = {"ferrari", "sauber", "jordan", "minardi", "mf1", "spyker_mf1", "super_aguri", "arrows", "prost"}
+        if cid in bs_teams or (cid == "bar" and year <= 2003) or (cid in ("williams", "toyota") and year == 2006):
+            return "Bridgestone"
+        return "Michelin"
+    if 1999 <= year <= 2000:
+        return "Bridgestone"
+    if 1997 <= year <= 1998:
+        bs_97_98 = {"prost", "arrows", "stewart", "minardi"}
+        if cid in bs_97_98 or (year == 1998 and cid in ("mclaren", "benetton")):
+            return "Bridgestone"
+        return "Goodyear"
+    if 1992 <= year <= 1996:
+        return "Goodyear"
+    if 1968 <= year <= 1991:
+        if year in (1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984) and cid in ("renault", "ferrari") and year <= 1980:
+            return "Michelin"
+        return "Goodyear"
+    if 1958 <= year <= 1967:
+        if cid in ("ferrari", "lotus-ford", "lotus-brm", "lotus-climax", "cooper-maserati", "honda") and year >= 1966:
+            return "Firestone"
+        if cid in ("brabham-repco", "brm", "eagle-weslake", "mclaren-brm") and year >= 1966:
+            return "Goodyear"
+        return "Dunlop"
+    # 1950–1957 historical front-engine era
+    if cid == "mercedes":
+        return "Continental"
+    if cid in ("simca", "gordini") or (cid == "ferrari" and year >= 1955):
+        return "Englebert"
+    if cid in ("bmw", "mbm", "re", "cooper", "connaught", "era", "alta", "hwm", "lago", "frazer_nash"):
+        return "Dunlop"
+    if cid in ("nichels", "wetteroth"):
+        return "Firestone"
+    return "Pirelli"
+
+
+def compute_team_tire_thermal_profile(
+    year: int,
+    constructor_id: str,
+    perf_idx: float,
+    tire_supplier: str,
+) -> tuple[float, float, float]:
+    """
+    Deterministic per-constructor tire thermal signature:
+      - tireHeatGenerationScale in [0.84, 1.18] (high-warmup / thermal-aggressive vs. gentle / slow-warmup chassis)
+      - frontRearThermalBias in [-0.30, +0.30] (negative = rear-axle thermal bias; positive = front-axle thermal bias)
+      - tireCoolingDuctEfficiency in [0.88, 1.12] (brake/rim cooling duct rejection efficiency)
+    """
+    cid = constructor_id.lower()
+    digest = hashlib.sha256(f"f1sim_thermal:{year}:{cid}:{tire_supplier}".encode("utf-8")).digest()
+    u_heat = int.from_bytes(digest[0:4], "big") / 4294967295.0
+    u_bias = int.from_bytes(digest[4:8], "big") / 4294967295.0
+    u_cool = int.from_bytes(digest[8:12], "big") / 4294967295.0
+
+    # Team/era engineering philosophies layered onto deterministic chassis signature
+    heat_offset = 0.0
+    if cid in ("haas", "ferrari", "renault", "alpine", "jordan", "arrows"):
+        heat_offset += 0.045
+    elif cid in ("mercedes", "mclaren", "red_bull", "williams", "sauber", "brawn"):
+        heat_offset -= 0.030
+
+    if year in (2022, 2023) and cid == "mercedes":
+        heat_offset -= 0.055  # notoriously slow warm-up W13/W14
+    elif year in (2024, 2025) and cid in ("mclaren", "red_bull"):
+        heat_offset -= 0.025  # elite race-stint thermal preservation
+    elif year >= 2022 and cid == "haas":
+        heat_offset += 0.060  # high tire energy input / quick warm-up
+
+    if tire_supplier == "Michelin":
+        heat_offset -= 0.015
+    elif tire_supplier == "Pirelli" and year >= 2011:
+        heat_offset += 0.015
+
+    heat_scale = 1.00 + heat_offset + (u_heat - 0.5) * 0.24
+    heat_scale = round(max(0.84, min(1.18, heat_scale)), 4)
+
+    # Era weight-distribution and torque-driven front/rear thermal bias
+    if year <= 1957:
+        era_bias = 0.13  # front-engine 52/48 weight bias loads front bias-ply tires
+    elif year <= 1967:
+        era_bias = -0.05  # rear-engine 38/62 monocoque
+    elif 1983 <= year <= 1988:
+        era_bias = -0.11  # 1.5L turbo rear-traction thermal load
+    elif year >= 2022:
+        era_bias = 0.03  # 18-inch heavy front-limited understeer tendency
+    else:
+        era_bias = 0.00
+
+    fr_bias = era_bias + (u_bias - 0.5) * 0.28
+    fr_bias = round(max(-0.30, min(0.30, fr_bias)), 4)
+
+    # Cooling duct efficiency scales plausibly with team engineering level and opposes excessive heat buildup
+    perf_norm = max(0.0, min(1.0, (perf_idx - 0.885) / 0.115))
+    era_cool_base = 0.945 if year < 1970 else (0.975 if year < 2000 else 1.005)
+    cooling_eff = era_cool_base + (perf_norm - 0.5) * 0.09 + (u_cool - 0.5) * 0.10 - (heat_scale - 1.0) * 0.12
+    cooling_eff = round(max(0.88, min(1.12, cooling_eff)), 4)
+
+    return heat_scale, fr_bias, cooling_eff
+
+
 # Official FIA 2026 Formula One World Championship 24-Round Calendar
 # (Restores Bahrain R4 & Saudi Arabia R5 and removes Jolpica R16 "Bahrain Grand Prix in Malaysia" at Sepang)
 OFFICIAL_FIA_2026_CALENDAR: list[dict] = [
@@ -633,10 +754,13 @@ class F1DbHistoricalIndex:
         self.driver_name: dict[str, str] = {}
         self.driver_norm_keys: dict[str, set[str]] = defaultdict(set)
         self.eng_name: dict[str, str] = {}
+        self.tyre_name: dict[str, str] = {}
         self.final_driver_pts: dict[tuple[int, str], float] = {}
         self.wins_yc: dict[tuple[int, str], set[str]] = defaultdict(set)
         self.wins_yce: dict[tuple[int, str, str], set[str]] = defaultdict(set)
         self.yc_engs: dict[tuple[int, str], Counter] = defaultdict(Counter)
+        self.yc_tyres: dict[tuple[int, str], Counter] = defaultdict(Counter)
+        self.yce_tyres: dict[tuple[int, str, str], Counter] = defaultdict(Counter)
         self.yc_drvs: dict[tuple[int, str], dict[str, dict]] = defaultdict(dict)
         self.yce_drvs: dict[tuple[int, str, str], dict[str, dict]] = defaultdict(dict)
         self.yd_nums: dict[tuple[int, str], Counter] = defaultdict(Counter)
@@ -660,6 +784,12 @@ class F1DbHistoricalIndex:
         with (f1db_dir / "f1db-engine-manufacturers.csv").open("r", encoding="utf-8", newline="") as fp:
             for r in csv.DictReader(fp):
                 self.eng_name[r["id"]] = r["name"]
+
+        tyre_path = f1db_dir / "f1db-tyre-manufacturers.csv"
+        if tyre_path.is_file():
+            with tyre_path.open("r", encoding="utf-8", newline="") as fp:
+                for r in csv.DictReader(fp):
+                    self.tyre_name[r["id"].strip()] = r["name"].strip()
 
         # Exact official season Championship points (including Sprint points)
         max_round_seen: dict[tuple[int, str], int] = {}
@@ -688,6 +818,7 @@ class F1DbHistoricalIndex:
                 y = int(r["year"])
                 fcid = r["constructorId"]
                 feng = r["engineManufacturerId"]
+                ftyr = (r.get("tyreManufacturerId") or "").strip()
                 did = r["driverId"]
                 rnd = int(r["round"])
                 pts = float(r["points"] or 0.0)
@@ -695,6 +826,9 @@ class F1DbHistoricalIndex:
                 dnum = int(dnum_raw) if dnum_raw.isdigit() else None
 
                 self.yc_engs[(y, fcid)][feng] += 1
+                if ftyr:
+                    self.yc_tyres[(y, fcid)][ftyr] += 3
+                    self.yce_tyres[(y, fcid, feng)][ftyr] += 3
                 if r["positionNumber"] == "1":
                     self.wins_yc[(y, fcid)].add(r["raceId"])
                     self.wins_yce[(y, fcid, feng)].add(r["raceId"])
@@ -717,6 +851,7 @@ class F1DbHistoricalIndex:
                     y = int(r["year"])
                     fcid = r["constructorId"]
                     feng = r["engineManufacturerId"]
+                    ftyr = (r.get("tyreManufacturerId") or "").strip()
                     did = r["driverId"]
                     rnd = int(r["round"])
                     dnum_raw = r["driverNumber"].strip()
@@ -724,6 +859,9 @@ class F1DbHistoricalIndex:
 
                     if not self.yc_engs[(y, fcid)]:
                         self.yc_engs[(y, fcid)][feng] += 1
+                    if ftyr:
+                        self.yc_tyres[(y, fcid)][ftyr] += 1
+                        self.yce_tyres[(y, fcid, feng)][ftyr] += 1
                     for b in (self.yc_drvs[(y, fcid)], self.yce_drvs[(y, fcid, feng)]):
                         st = _ensure_stat(b, did)
                         st["qual"] += 1
@@ -733,6 +871,21 @@ class F1DbHistoricalIndex:
                             st["nums"][dnum] += 1
                     if dnum is not None:
                         self.yd_nums[(y, did)][dnum] += 1
+
+        et_path = f1db_dir / "f1db-seasons-entrants-tyre-manufacturers.csv"
+        if et_path.is_file():
+            with et_path.open("r", encoding="utf-8", newline="") as fp:
+                for r in csv.DictReader(fp):
+                    ftyr = (r.get("tyreManufacturerId") or "").strip()
+                    if not ftyr:
+                        continue
+                    y = int(r["year"])
+                    fcid = r["constructorId"]
+                    feng = r["engineManufacturerId"]
+                    if not self.yc_tyres[(y, fcid)]:
+                        self.yc_tyres[(y, fcid)][ftyr] += 1
+                    if not self.yce_tyres[(y, fcid, feng)]:
+                        self.yce_tyres[(y, fcid, feng)][ftyr] += 1
 
         ed_path = f1db_dir / "f1db-seasons-entrants-drivers.csv"
         if ed_path.is_file():
@@ -748,6 +901,27 @@ class F1DbHistoricalIndex:
                         self.yc_engs[(y, fcid)][feng] += 1
                     for b in (self.yc_drvs[(y, fcid)], self.yce_drvs[(y, fcid, feng)]):
                         _ensure_stat(b, did)
+
+    def resolve_tire_supplier(self, year: int, cid: str, fcid: str, feng_hint: str | None) -> str:
+        # Official FIA single-supplier eras
+        if year >= 2011:
+            return "Pirelli"
+        if 2007 <= year <= 2010 or 1999 <= year <= 2000:
+            return "Bridgestone"
+        if 1992 <= year <= 1996:
+            return "Goodyear"
+        if (year, cid) in ((1952, "bmw"), (1953, "bmw"), (1961, "mbm"), (1965, "re")):
+            return "Dunlop"
+
+        cnt = self.yce_tyres.get((year, fcid, feng_hint)) if feng_hint else None
+        if not cnt:
+            cnt = self.yc_tyres.get((year, fcid))
+        if cnt:
+            tid = cnt.most_common(1)[0][0]
+            brand = self.tyre_name.get(tid, tid.title())
+            if brand in CANONICAL_TIRE_SUPPLIERS:
+                return brand
+        return infer_tire_supplier(cid, year)
 
     def format_engine_name(self, year: int, cid: str, cname: str, fcid: str, feng_hint: str | None) -> str:
         cname_clean = html.unescape(cname)
@@ -939,8 +1113,9 @@ class F1DbHistoricalIndex:
             c["constructorName"] = html.unescape(c["constructorName"])
             fcid, feng_hint = map_constructor_to_f1db(year, cid)
 
-            # Fix engineSupplier from F1DB (zero non-factory teams repeating own name)
+            # Fix engineSupplier and tireSupplier from F1DB (zero non-factory teams repeating own name; 9 canonical tire brands)
             c["engineSupplier"] = self.format_engine_name(year, cid, c["constructorName"], fcid, feng_hint)
+            c["tireSupplier"] = self.resolve_tire_supplier(year, cid, fcid, feng_hint)
 
             # Fix 1950-1957 constructor seasonWins directly from F1DB distinct race wins
             if year <= 1957:
@@ -1546,11 +1721,32 @@ def main(argv: list[str] | None = None) -> None:
             ratio = max(0.0, min(1.0, pts / leader_pts))
             perf_idx = round(0.885 + 0.115 * (ratio ** 0.72), 5)
             rookie_wt = round((1.045 - perf_idx) ** 2.25 * 100.0, 4)
-            c_copy = dict(c)
-            c_copy["proportionalPerformanceIndex"] = perf_idx
-            c_copy["performanceDeficitToLeaderPct"] = round((1.0 - perf_idx) * 100.0, 3)
-            c_copy["rookieOfferProbabilityWeight"] = rookie_wt
-            c_copy["meritGiftCar"] = build_merit_gift_car(c_copy["constructorId"], year)
+            cid = c["constructorId"]
+            tire_supplier = c.get("tireSupplier")
+            if tire_supplier not in CANONICAL_TIRE_SUPPLIERS:
+                tire_supplier = infer_tire_supplier(cid, year)
+            heat_scale, fr_bias, cool_eff = compute_team_tire_thermal_profile(year, cid, perf_idx, tire_supplier)
+            c_copy = {
+                "championshipPosition": c["championshipPosition"],
+                "constructorId": cid,
+                "constructorName": c["constructorName"],
+                "engineSupplier": c["engineSupplier"],
+                "tireSupplier": tire_supplier,
+                "tireHeatGenerationScale": heat_scale,
+                "frontRearThermalBias": fr_bias,
+                "tireCoolingDuctEfficiency": cool_eff,
+                "chassisCode": c["chassisCode"],
+                "constructorPoints": c["constructorPoints"],
+                "seasonWins": c["seasonWins"],
+                "proportionalPerformanceIndex": perf_idx,
+                "performanceDeficitToLeaderPct": round((1.0 - perf_idx) * 100.0, 3),
+                "rookieOfferProbabilityWeight": rookie_wt,
+                "primaryLiveryHex": c["primaryLiveryHex"],
+                "secondaryLiveryHex": c["secondaryLiveryHex"],
+                "accentLiveryHex": c["accentLiveryHex"],
+                "drivers": c["drivers"],
+                "meritGiftCar": build_merit_gift_car(cid, year),
+            }
             enriched_constructors.append(c_copy)
 
         if year == 2026:

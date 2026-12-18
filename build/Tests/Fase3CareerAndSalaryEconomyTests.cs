@@ -354,4 +354,119 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         }
         Assert.Equal(0, classicCareer.PowertrainPool.PendingNextRaceGridPenaltyPositions);
     }
+
+    [Fact]
+    public void CareerMidSessionResume_RestoresPitStopCompoundFuelAndFourWheels_AndTryRequestCareerPitStop()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+        var builder = CreateCompletedPilot(new DateOnly(2005, 7, 19), draw: 2u, permanentNumber: 33); // 2025
+        var career = DeepCareerSimulation.StartNewCareer(
+            repo, builder, CareerDifficultyLevel.Hard, DrivingAssists.Defaults(false), 19u,
+            explicitInitialRole: DriverContractRole.Titular);
+
+        var eraCatalog = F1SimCore.Physics.Config.EraCatalog.LoadFromFile(
+            System.IO.Path.Combine(DataDir, "eras", "eras_1950_2026.json"));
+        var carSpec = repo.BuildAnnualConstructorCarConfig(eraCatalog, 2025, career.CurrentConstructorId).BakeToZeroAllocStruct();
+        var setup = F1SimCore.Physics.Config.GarageSetupStruct.CreateDefault(carSpec);
+
+        var carA = VehiclePhysicsState.Create(carId: 4, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        var carB = VehiclePhysicsState.Create(carId: 4, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+
+        // 1. TryRequestCareerPitStop delegates to PitStopExecutionSystem.TryRequestStop with deterministic seed
+        var validOrder = new F1SimCore.Physics.Contracts.PitStopOrderStruct
+        {
+            NextCompound = F1SimCore.Physics.Config.TireCompoundType.Hard,
+            FrontWingAngleDelta = 0.05f,
+            RefuelTargetKg = 0f,
+            RepairFrontWing = true
+        };
+        Assert.True(career.TryRequestCareerPitStop(ref carA, in carSpec, in validOrder, humanErrorProbability01: 0.04f));
+        Assert.True(career.TryRequestCareerPitStop(ref carB, in carSpec, in validOrder, humanErrorProbability01: 0.04f));
+        Assert.True(carA.PitStop.Requested);
+        Assert.Equal(F1SimCore.Physics.Config.TireCompoundType.Hard, carA.PitStop.Order.NextCompound);
+        Assert.Equal(carA.PitStop.DeterministicSeed, carB.PitStop.DeterministicSeed);
+
+        // Advancing PitStopsCompleted produces a distinct deterministic seed
+        var carC = VehiclePhysicsState.Create(carId: 4, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        carC.PitStop.PitStopsCompleted = 1;
+        Assert.True(career.TryRequestCareerPitStop(ref carC, in carSpec, in validOrder, humanErrorProbability01: 0.04f));
+        Assert.NotEqual(carA.PitStop.DeterministicSeed, carC.PitStop.DeterministicSeed);
+
+        // Illegal compound rejected cleanly
+        var illegalOrder = new F1SimCore.Physics.Contracts.PitStopOrderStruct
+        {
+            NextCompound = F1SimCore.Physics.Config.TireCompoundType.HistoricalBiasPly
+        };
+        var carIllegal = VehiclePhysicsState.Create(carId: 4, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        Assert.False(career.TryRequestCareerPitStop(ref carIllegal, in carSpec, in illegalOrder));
+
+        // 2. Capture mid-session snapshot with active pit stop, compound, fuel load, component wear, and 4 distinct wheels
+        carA.Components.IceWear01 = 0.29f;
+        carA.Setup.Compound = F1SimCore.Physics.Config.TireCompoundType.Medium;
+        carA.Setup.FuelLoadKg = 46.5f;
+        carA.Setup.BrakeTireDuctOpening01 = 0.78f;
+        carA.PitStop.Phase = PitStopPhase.Servicing;
+        carA.PitStop.RemainingStationarySec = 1.85f;
+        carA.PitStop.PitStopsCompleted = 2;
+
+        for (int i = 0; i < 4; i++)
+        {
+            ref var w = ref carA.Wheels[i];
+            w.Wear01 = 0.30f + i * 0.07f;
+            w.FlatSpot01 = 0.04f + i * 0.02f;
+            w.Marbles01 = 0.11f + i * 0.03f;
+            w.Graining01 = 0.18f + i * 0.04f;
+            w.Blistering01 = 0.12f + i * 0.05f;
+            w.SurfaceTempC = 96.0f + i * 2.5f;
+            w.CarcassTempC = 89.0f + i * 1.8f;
+        }
+
+        career.CaptureSessionReliabilitySnapshot(in carA);
+        Assert.Equal(4, career.PowertrainPool.LastSessionWheels.Count);
+        Assert.Equal(F1SimCore.Physics.Config.TireCompoundType.Medium, career.PowertrainPool.LastSessionTireCompound);
+        Assert.Equal(46.5f, career.PowertrainPool.LastSessionFuelLoadKg, 3);
+        Assert.Equal(0.78f, career.PowertrainPool.LastSessionBrakeTireDuctOpening01, 3);
+        Assert.Equal(PitStopPhase.Servicing, career.PowertrainPool.LastSessionPitStop.Phase);
+
+        // Resume mid-session restores pit stop, compound, fuel, brake/tire duct opening, and all 7 tire fields across all 4 wheels
+        var resumed = VehiclePhysicsState.Create(carId: 0, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
+        career.ApplyPersistedComponentsToCar(ref resumed, resumeMidSession: true);
+        Assert.Equal(PitStopPhase.Servicing, resumed.PitStop.Phase);
+        Assert.Equal(1.85f, resumed.PitStop.RemainingStationarySec, 3);
+        Assert.Equal(2, resumed.PitStop.PitStopsCompleted);
+        Assert.Equal(F1SimCore.Physics.Config.TireCompoundType.Medium, resumed.Setup.Compound);
+        Assert.Equal(46.5f, resumed.Setup.FuelLoadKg, 3);
+        Assert.Equal(0.78f, resumed.Setup.BrakeTireDuctOpening01, 3);
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(0.30f + i * 0.07f, resumed.Wheels[i].Wear01, 4);
+            Assert.Equal(0.04f + i * 0.02f, resumed.Wheels[i].FlatSpot01, 4);
+            Assert.Equal(0.11f + i * 0.03f, resumed.Wheels[i].Marbles01, 4);
+            Assert.Equal(0.18f + i * 0.04f, resumed.Wheels[i].Graining01, 4);
+            Assert.Equal(0.12f + i * 0.05f, resumed.Wheels[i].Blistering01, 4);
+            Assert.Equal(96.0f + i * 2.5f, resumed.Wheels[i].SurfaceTempC, 3);
+            Assert.Equal(89.0f + i * 1.8f, resumed.Wheels[i].CarcassTempC, 3);
+        }
+
+        // 3. Starting a fresh GP (resumeMidSession: false) zeroes car.PitStop while preserving accumulated component wear
+        var nextGpCar = resumed;
+        career.ApplyPersistedComponentsToCar(ref nextGpCar, resumeMidSession: false);
+        Assert.Equal(PitStopPhase.None, nextGpCar.PitStop.Phase);
+        Assert.Equal(0, nextGpCar.PitStop.PitStopsCompleted);
+        Assert.False(nextGpCar.PitStop.Requested);
+        Assert.Equal(0.29f, nextGpCar.Components.IceWear01, 4);
+
+        // 4. Season rollover resets persisted pit stop, fuel, brake/tire duct opening, and 4-wheel tire snapshots
+        Assert.True(career.ConcludeSeasonAndNegotiate(false, 5u, out _));
+        Assert.Equal(PitStopPhase.None, career.PowertrainPool.LastSessionPitStop.Phase);
+        Assert.Equal(0, career.PowertrainPool.LastSessionPitStop.PitStopsCompleted);
+        Assert.Equal(0f, career.PowertrainPool.LastSessionFuelLoadKg);
+        Assert.Equal(0.5f, career.PowertrainPool.LastSessionBrakeTireDuctOpening01, 3);
+        Assert.All(career.PowertrainPool.LastSessionWheels, w =>
+        {
+            Assert.Equal(0f, w.Wear01);
+            Assert.Equal(0f, w.Graining01);
+            Assert.Equal(0f, w.Blistering01);
+        });
+    }
 }

@@ -49,10 +49,15 @@
       "constructorId": "mercedes",
       "constructorName": "Mercedes",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.8955,
+      "frontRearThermalBias": -0.1367,
+      "tireCoolingDuctEfficiency": 1.0769,
       "chassisCode": "MERC-19",
       "constructorPoints": 739.0,
       "seasonWins": 15,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 53950,
       "secondaryLiveryHex": 1316377,
@@ -71,18 +76,22 @@
           "driverPoints": 326.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9854,
+      "frontRearThermalBias": 0.0718,
+      "tireCoolingDuctEfficiency": 1.0775,
       "chassisCode": "FERR-19",
       "constructorPoints": 504.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.9723,
+      "performanceDeficitToLeaderPct": 2.77,
       "rookieOfferProbabilityWeight": 0.2744,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -107,18 +116,22 @@
         "modelOriginYear": 2004,
         "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
-      },
-      "performanceDeficitToLeaderPct": 2.77
+      }
     },
     {
       "championshipPosition": 3,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
       "engineSupplier": "Honda",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0203,
+      "frontRearThermalBias": -0.0414,
+      "tireCoolingDuctEfficiency": 1.0522,
       "chassisCode": "RED-19",
       "constructorPoints": 417.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.96117,
+      "performanceDeficitToLeaderPct": 3.883,
       "rookieOfferProbabilityWeight": 0.3781,
       "primaryLiveryHex": 1187653,
       "secondaryLiveryHex": 16570112,
@@ -137,18 +150,22 @@
           "driverPoints": 92.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 3.883
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9203,
+      "frontRearThermalBias": 0.0374,
+      "tireCoolingDuctEfficiency": 0.9534,
       "chassisCode": "MCLA-19",
       "constructorPoints": 145.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.9206,
+      "performanceDeficitToLeaderPct": 7.94,
       "rookieOfferProbabilityWeight": 0.9191,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -173,18 +190,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 7.94
+      }
     },
     {
       "championshipPosition": 5,
       "constructorId": "renault",
       "constructorName": "Renault",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0071,
+      "frontRearThermalBias": 0.0791,
+      "tireCoolingDuctEfficiency": 1.0114,
       "chassisCode": "RENA-19",
       "constructorPoints": 91.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91046,
+      "performanceDeficitToLeaderPct": 8.954,
       "rookieOfferProbabilityWeight": 1.0963,
       "primaryLiveryHex": 16774400,
       "secondaryLiveryHex": 1118481,
@@ -209,18 +230,22 @@
         "modelOriginYear": 2005,
         "minAwardSeason": 2006,
         "eligibleConstructorId": "renault"
-      },
-      "performanceDeficitToLeaderPct": 8.954
+      }
     },
     {
       "championshipPosition": 6,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
       "engineSupplier": "Honda",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9291,
+      "frontRearThermalBias": 0.0253,
+      "tireCoolingDuctEfficiency": 0.9441,
       "chassisCode": "TORO-19",
       "constructorPoints": 85.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90924,
+      "performanceDeficitToLeaderPct": 9.076,
       "rookieOfferProbabilityWeight": 1.1188,
       "primaryLiveryHex": 13055,
       "secondaryLiveryHex": 13369344,
@@ -239,18 +264,22 @@
           "driverPoints": 95.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.076
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "racing_point",
       "constructorName": "Racing Point",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9712,
+      "frontRearThermalBias": -0.0275,
+      "tireCoolingDuctEfficiency": 0.9395,
       "chassisCode": "RACI-19",
       "constructorPoints": 73.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90672,
+      "performanceDeficitToLeaderPct": 9.328,
       "rookieOfferProbabilityWeight": 1.166,
       "primaryLiveryHex": 16094920,
       "secondaryLiveryHex": 1981066,
@@ -269,18 +298,22 @@
           "driverPoints": 21.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.328
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9843,
+      "frontRearThermalBias": 0.0345,
+      "tireCoolingDuctEfficiency": 0.9395,
       "chassisCode": "ALFA-19",
       "constructorPoints": 57.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90318,
+      "performanceDeficitToLeaderPct": 9.682,
       "rookieOfferProbabilityWeight": 1.2343,
       "primaryLiveryHex": 10158080,
       "secondaryLiveryHex": 16119280,
@@ -305,18 +338,22 @@
         "modelOriginYear": 1950,
         "minAwardSeason": 1951,
         "eligibleConstructorId": "alfa"
-      },
-      "performanceDeficitToLeaderPct": 9.682
+      }
     },
     {
       "championshipPosition": 9,
       "constructorId": "haas",
       "constructorName": "Haas",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1758,
+      "frontRearThermalBias": -0.0341,
+      "tireCoolingDuctEfficiency": 0.9695,
       "chassisCode": "HAAS-19",
       "constructorPoints": 28.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.8959,
+      "performanceDeficitToLeaderPct": 10.41,
       "rookieOfferProbabilityWeight": 1.3814,
       "primaryLiveryHex": 15073323,
       "secondaryLiveryHex": 16777215,
@@ -335,18 +372,22 @@
           "driverPoints": 8.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.41
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.973,
+      "frontRearThermalBias": 0.0353,
+      "tireCoolingDuctEfficiency": 0.9968,
       "chassisCode": "WILL-19",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88599,
+      "performanceDeficitToLeaderPct": 11.401,
       "rookieOfferProbabilityWeight": 1.5966,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -371,8 +412,7 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 11.401
+      }
     }
   ]
 }

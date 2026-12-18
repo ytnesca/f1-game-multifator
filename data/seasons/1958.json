@@ -49,10 +49,15 @@
       "constructorId": "vanwall",
       "constructorName": "Vanwall",
       "engineSupplier": "Vanwall",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9573,
+      "frontRearThermalBias": -0.0065,
+      "tireCoolingDuctEfficiency": 0.9794,
       "chassisCode": "VANW-58",
       "constructorPoints": 48.0,
       "seasonWins": 6,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 16933,
       "secondaryLiveryHex": 15066597,
@@ -71,18 +76,22 @@
           "driverPoints": 24.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Englebert",
+      "tireHeatGenerationScale": 1.0655,
+      "frontRearThermalBias": 0.0794,
+      "tireCoolingDuctEfficiency": 0.9992,
       "chassisCode": "FERR-58",
       "constructorPoints": 40.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.98585,
+      "performanceDeficitToLeaderPct": 1.415,
       "rookieOfferProbabilityWeight": 0.1725,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -101,18 +110,22 @@
           "driverPoints": 14.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 1.415
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "cooper",
       "constructorName": "Cooper",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.931,
+      "frontRearThermalBias": -0.1415,
+      "tireCoolingDuctEfficiency": 1.0176,
       "chassisCode": "COOP-58",
       "constructorPoints": 31.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.96894,
+      "performanceDeficitToLeaderPct": 3.106,
       "rookieOfferProbabilityWeight": 0.3038,
       "primaryLiveryHex": 15147,
       "secondaryLiveryHex": 16777215,
@@ -131,18 +144,22 @@
           "driverPoints": 12.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 3.106
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "brm",
       "constructorName": "BRM",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9932,
+      "frontRearThermalBias": -0.1014,
+      "tireCoolingDuctEfficiency": 0.9217,
       "chassisCode": "BRM-58",
       "constructorPoints": 18.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.94175,
+      "performanceDeficitToLeaderPct": 5.825,
       "rookieOfferProbabilityWeight": 0.6043,
       "primaryLiveryHex": 736036,
       "secondaryLiveryHex": 16737792,
@@ -161,18 +178,22 @@
           "driverPoints": 9.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.825
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "maserati",
       "constructorName": "Maserati",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9945,
+      "frontRearThermalBias": -0.1635,
+      "tireCoolingDuctEfficiency": 0.9576,
       "chassisCode": "MASE-58",
       "constructorPoints": 6.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91073,
+      "performanceDeficitToLeaderPct": 8.927,
       "rookieOfferProbabilityWeight": 1.0913,
       "primaryLiveryHex": 12062474,
       "secondaryLiveryHex": 15263976,
@@ -191,18 +212,22 @@
           "driverPoints": 3.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.927
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0658,
+      "frontRearThermalBias": -0.0149,
+      "tireCoolingDuctEfficiency": 0.9078,
       "chassisCode": "TEAM-58",
       "constructorPoints": 3.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90062,
+      "performanceDeficitToLeaderPct": 9.938,
       "rookieOfferProbabilityWeight": 1.285,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -221,18 +246,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.938
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "porsche",
       "constructorName": "Porsche",
       "engineSupplier": "Porsche",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0281,
+      "frontRearThermalBias": -0.0744,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "PORS-58",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -251,18 +280,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "connaught",
       "constructorName": "Connaught",
       "engineSupplier": "Alta",
+      "tireSupplier": "Avon",
+      "tireHeatGenerationScale": 0.9641,
+      "frontRearThermalBias": -0.0506,
+      "tireCoolingDuctEfficiency": 0.8832,
       "chassisCode": "CONN-58",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -281,8 +314,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

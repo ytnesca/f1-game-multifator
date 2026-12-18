@@ -49,10 +49,15 @@
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 1.1167,
+      "frontRearThermalBias": -0.008,
+      "tireCoolingDuctEfficiency": 0.9651,
       "chassisCode": "FERR-79",
       "constructorPoints": 113.0,
       "seasonWins": 6,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -71,18 +76,22 @@
           "driverPoints": 47.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0721,
+      "frontRearThermalBias": -0.0535,
+      "tireCoolingDuctEfficiency": 1.0129,
       "chassisCode": "WILL-79",
       "constructorPoints": 75.0,
       "seasonWins": 5,
       "proportionalPerformanceIndex": 0.97061,
+      "performanceDeficitToLeaderPct": 2.939,
       "rookieOfferProbabilityWeight": 0.289,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -101,18 +110,22 @@
           "driverPoints": 29.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 2.939
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "ligier",
       "constructorName": "Ligier",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0685,
+      "frontRearThermalBias": -0.0965,
+      "tireCoolingDuctEfficiency": 0.9752,
       "chassisCode": "LIGI-79",
       "constructorPoints": 61.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.95878,
+      "performanceDeficitToLeaderPct": 4.122,
       "rookieOfferProbabilityWeight": 0.4028,
       "primaryLiveryHex": 21924,
       "secondaryLiveryHex": 16777215,
@@ -131,18 +144,22 @@
           "driverPoints": 20.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 4.122
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0302,
+      "frontRearThermalBias": -0.0457,
+      "tireCoolingDuctEfficiency": 0.9608,
       "chassisCode": "TEAM-79",
       "constructorPoints": 39.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.93846,
+      "performanceDeficitToLeaderPct": 6.154,
       "rookieOfferProbabilityWeight": 0.6485,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -167,18 +184,22 @@
         "modelOriginYear": 1978,
         "minAwardSeason": 1979,
         "eligibleConstructorId": "team_lotus"
-      },
-      "performanceDeficitToLeaderPct": 6.154
+      }
     },
     {
       "championshipPosition": 5,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0733,
+      "frontRearThermalBias": 0.047,
+      "tireCoolingDuctEfficiency": 0.9595,
       "chassisCode": "TYRR-79",
       "constructorPoints": 28.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92711,
+      "performanceDeficitToLeaderPct": 7.289,
       "rookieOfferProbabilityWeight": 0.8144,
       "primaryLiveryHex": 13209,
       "secondaryLiveryHex": 16777215,
@@ -197,18 +218,22 @@
           "driverPoints": 14.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.289
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "renault",
       "constructorName": "Renault",
       "engineSupplier": "Renault",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 1.0093,
+      "frontRearThermalBias": 0.126,
+      "tireCoolingDuctEfficiency": 0.9641,
       "chassisCode": "RENA-79",
       "constructorPoints": 26.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.92493,
+      "performanceDeficitToLeaderPct": 7.507,
       "rookieOfferProbabilityWeight": 0.8486,
       "primaryLiveryHex": 16774400,
       "secondaryLiveryHex": 1118481,
@@ -227,18 +252,22 @@
           "driverPoints": 9.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.507
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9248,
+      "frontRearThermalBias": 0.0987,
+      "tireCoolingDuctEfficiency": 0.9888,
       "chassisCode": "MCLA-79",
       "constructorPoints": 15.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91187,
+      "performanceDeficitToLeaderPct": 8.813,
       "rookieOfferProbabilityWeight": 1.0706,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -257,18 +286,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.813
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "brabham-alfa_romeo",
       "constructorName": "Brabham-Alfa Romeo",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.8891,
+      "frontRearThermalBias": -0.0559,
+      "tireCoolingDuctEfficiency": 0.9099,
       "chassisCode": "BRAB-79",
       "constructorPoints": 7.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90052,
+      "performanceDeficitToLeaderPct": 9.948,
       "rookieOfferProbabilityWeight": 1.287,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -287,18 +320,22 @@
           "driverPoints": 3.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.948
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "arrows",
       "constructorName": "Arrows",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0139,
+      "frontRearThermalBias": -0.0306,
+      "tireCoolingDuctEfficiency": 0.9601,
       "chassisCode": "ARRO-79",
       "constructorPoints": 5.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89718,
+      "performanceDeficitToLeaderPct": 10.282,
       "rookieOfferProbabilityWeight": 1.3549,
       "primaryLiveryHex": 16744192,
       "secondaryLiveryHex": 1315860,
@@ -317,18 +354,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.282
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "shadow",
       "constructorName": "Shadow",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9544,
+      "frontRearThermalBias": 0.0871,
+      "tireCoolingDuctEfficiency": 0.927,
       "chassisCode": "SHAD-79",
       "constructorPoints": 3.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89343,
+      "performanceDeficitToLeaderPct": 10.657,
       "rookieOfferProbabilityWeight": 1.4334,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 15066597,
@@ -347,18 +388,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.657
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "ats",
       "constructorName": "ATS",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9943,
+      "frontRearThermalBias": 0.0296,
+      "tireCoolingDuctEfficiency": 0.9423,
       "chassisCode": "ATS-79",
       "constructorPoints": 2.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.8913,
+      "performanceDeficitToLeaderPct": 10.87,
       "rookieOfferProbabilityWeight": 1.4792,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -371,18 +416,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.87
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 12,
       "constructorId": "fittipaldi",
       "constructorName": "Fittipaldi",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9699,
+      "frontRearThermalBias": -0.1254,
+      "tireCoolingDuctEfficiency": 0.9614,
       "chassisCode": "FITT-79",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88882,
+      "performanceDeficitToLeaderPct": 11.118,
       "rookieOfferProbabilityWeight": 1.5334,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -401,18 +450,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.118
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 13,
       "constructorId": "brabham-ford",
       "constructorName": "Brabham-Ford",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9263,
+      "frontRearThermalBias": -0.1213,
+      "tireCoolingDuctEfficiency": 0.9254,
       "chassisCode": "BRAB-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -425,18 +478,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 14,
       "constructorId": "wolf",
       "constructorName": "Wolf",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0579,
+      "frontRearThermalBias": -0.0588,
+      "tireCoolingDuctEfficiency": 0.9647,
       "chassisCode": "WOLF-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 724500,
       "secondaryLiveryHex": 13938487,
@@ -455,18 +512,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 15,
       "constructorId": "ensign",
       "constructorName": "Ensign",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0459,
+      "frontRearThermalBias": -0.0943,
+      "tireCoolingDuctEfficiency": 0.9235,
       "chassisCode": "ENSI-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -485,18 +546,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 16,
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9389,
+      "frontRearThermalBias": -0.0746,
+      "tireCoolingDuctEfficiency": 0.9752,
       "chassisCode": "ALFA-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 10158080,
       "secondaryLiveryHex": 16119280,
@@ -521,18 +586,22 @@
         "modelOriginYear": 1950,
         "minAwardSeason": 1951,
         "eligibleConstructorId": "alfa"
-      },
-      "performanceDeficitToLeaderPct": 11.5
+      }
     },
     {
       "championshipPosition": 17,
       "constructorId": "rebaque",
       "constructorName": "Rebaque",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9181,
+      "frontRearThermalBias": -0.0862,
+      "tireCoolingDuctEfficiency": 0.9019,
       "chassisCode": "REBA-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -545,18 +614,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 18,
       "constructorId": "merzario",
       "constructorName": "Merzario",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9116,
+      "frontRearThermalBias": 0.1332,
+      "tireCoolingDuctEfficiency": 0.8922,
       "chassisCode": "MERZ-79",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -575,8 +648,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

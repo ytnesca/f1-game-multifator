@@ -49,10 +49,15 @@
       "constructorId": "renault",
       "constructorName": "Renault",
       "engineSupplier": "Renault",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 0.9309,
+      "frontRearThermalBias": -0.057,
+      "tireCoolingDuctEfficiency": 1.0888,
       "chassisCode": "RENA-06",
       "constructorPoints": 206.0,
       "seasonWins": 8,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 16774400,
       "secondaryLiveryHex": 1118481,
@@ -77,18 +82,22 @@
         "modelOriginYear": 2005,
         "minAwardSeason": 2006,
         "eligibleConstructorId": "renault"
-      },
-      "performanceDeficitToLeaderPct": 0.0
+      }
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Bridgestone",
+      "tireHeatGenerationScale": 1.0828,
+      "frontRearThermalBias": -0.1114,
+      "tireCoolingDuctEfficiency": 1.021,
       "chassisCode": "FERR-06",
       "constructorPoints": 201.0,
       "seasonWins": 9,
       "proportionalPerformanceIndex": 0.99798,
+      "performanceDeficitToLeaderPct": 0.202,
       "rookieOfferProbabilityWeight": 0.103,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -113,18 +122,22 @@
         "modelOriginYear": 2004,
         "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
-      },
-      "performanceDeficitToLeaderPct": 0.202
+      }
     },
     {
       "championshipPosition": 3,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 1.0741,
+      "frontRearThermalBias": -0.0214,
+      "tireCoolingDuctEfficiency": 1.0485,
       "chassisCode": "MCLA-06",
       "constructorPoints": 110.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.9582,
+      "performanceDeficitToLeaderPct": 4.18,
       "rookieOfferProbabilityWeight": 0.4089,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -149,18 +162,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 4.18
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "honda",
       "constructorName": "Honda",
       "engineSupplier": "Honda",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 0.8708,
+      "frontRearThermalBias": 0.0516,
+      "tireCoolingDuctEfficiency": 0.9775,
       "chassisCode": "HOND-06",
       "constructorPoints": 86.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.94631,
+      "performanceDeficitToLeaderPct": 5.369,
       "rookieOfferProbabilityWeight": 0.5459,
       "primaryLiveryHex": 16316922,
       "secondaryLiveryHex": 13369344,
@@ -179,18 +196,22 @@
           "driverPoints": 30.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.369
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "bmw_sauber",
       "constructorName": "BMW Sauber",
       "engineSupplier": "BMW",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 0.8932,
+      "frontRearThermalBias": 0.0766,
+      "tireCoolingDuctEfficiency": 1.0343,
       "chassisCode": "BMW-06",
       "constructorPoints": 36.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91775,
+      "performanceDeficitToLeaderPct": 8.225,
       "rookieOfferProbabilityWeight": 0.9671,
       "primaryLiveryHex": 16777215,
       "secondaryLiveryHex": 13209,
@@ -209,18 +230,22 @@
           "driverPoints": 7.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.225
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "toyota",
       "constructorName": "Toyota",
       "engineSupplier": "Toyota",
+      "tireSupplier": "Bridgestone",
+      "tireHeatGenerationScale": 1.1124,
+      "frontRearThermalBias": 0.0524,
+      "tireCoolingDuctEfficiency": 1.005,
       "chassisCode": "TOYO-06",
       "constructorPoints": 35.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.9171,
+      "performanceDeficitToLeaderPct": 8.29,
       "rookieOfferProbabilityWeight": 0.9783,
       "primaryLiveryHex": 14747136,
       "secondaryLiveryHex": 16777215,
@@ -239,18 +264,22 @@
           "driverPoints": 15.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.29
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 1.0297,
+      "frontRearThermalBias": 0.1374,
+      "tireCoolingDuctEfficiency": 1.0054,
       "chassisCode": "RED-06",
       "constructorPoints": 16.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90327,
+      "performanceDeficitToLeaderPct": 9.673,
       "rookieOfferProbabilityWeight": 1.2325,
       "primaryLiveryHex": 1187653,
       "secondaryLiveryHex": 16570112,
@@ -269,18 +298,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.673
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Cosworth",
+      "tireSupplier": "Bridgestone",
+      "tireHeatGenerationScale": 0.9959,
+      "frontRearThermalBias": -0.1328,
+      "tireCoolingDuctEfficiency": 0.9593,
       "chassisCode": "WILL-06",
       "constructorPoints": 11.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89895,
+      "performanceDeficitToLeaderPct": 10.105,
       "rookieOfferProbabilityWeight": 1.3186,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -305,18 +338,22 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 10.105
+      }
     },
     {
       "championshipPosition": 9,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
       "engineSupplier": "Cosworth",
+      "tireSupplier": "Michelin",
+      "tireHeatGenerationScale": 0.9546,
+      "frontRearThermalBias": -0.0237,
+      "tireCoolingDuctEfficiency": 0.9204,
       "chassisCode": "TORO-06",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88748,
+      "performanceDeficitToLeaderPct": 11.252,
       "rookieOfferProbabilityWeight": 1.5632,
       "primaryLiveryHex": 13055,
       "secondaryLiveryHex": 13369344,
@@ -335,18 +372,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.252
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "mf1",
       "constructorName": "MF1",
       "engineSupplier": "Toyota",
+      "tireSupplier": "Bridgestone",
+      "tireHeatGenerationScale": 1.0187,
+      "frontRearThermalBias": -0.059,
+      "tireCoolingDuctEfficiency": 0.9927,
       "chassisCode": "MF1-06",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -365,18 +406,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "super_aguri",
       "constructorName": "Super Aguri",
       "engineSupplier": "Honda",
+      "tireSupplier": "Bridgestone",
+      "tireHeatGenerationScale": 1.1048,
+      "frontRearThermalBias": 0.0922,
+      "tireCoolingDuctEfficiency": 0.9559,
       "chassisCode": "SUPE-06",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -395,8 +440,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

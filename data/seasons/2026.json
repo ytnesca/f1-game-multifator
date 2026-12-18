@@ -48,10 +48,15 @@
       "constructorId": "mercedes",
       "constructorName": "Mercedes",
       "engineSupplier": "Mercedes-AMG F1 M17 E Performance",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.8885,
+      "frontRearThermalBias": 0.112,
+      "tireCoolingDuctEfficiency": 1.0632,
       "chassisCode": "MERC-26",
       "constructorPoints": 736.0,
       "seasonWins": 13,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 53950,
       "secondaryLiveryHex": 1316377,
@@ -76,18 +81,22 @@
         "modelOriginYear": 2020,
         "minAwardSeason": 2021,
         "eligibleConstructorId": "mercedes"
-      },
-      "performanceDeficitToLeaderPct": 0.0
+      }
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari 067/6 Hybrid",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1445,
+      "frontRearThermalBias": 0.0477,
+      "tireCoolingDuctEfficiency": 1.0154,
       "chassisCode": "FERR-26",
       "constructorPoints": 545.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.97763,
+      "performanceDeficitToLeaderPct": 2.237,
       "rookieOfferProbabilityWeight": 0.2312,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -112,18 +121,22 @@
         "modelOriginYear": 2004,
         "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
-      },
-      "performanceDeficitToLeaderPct": 2.237
+      }
     },
     {
       "championshipPosition": 3,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
       "engineSupplier": "Red Bull Ford DM01",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.086,
+      "frontRearThermalBias": 0.1518,
+      "tireCoolingDuctEfficiency": 1.0574,
       "chassisCode": "RED-26",
       "constructorPoints": 485.0,
       "seasonWins": 5,
       "proportionalPerformanceIndex": 0.97017,
+      "performanceDeficitToLeaderPct": 2.983,
       "rookieOfferProbabilityWeight": 0.2929,
       "primaryLiveryHex": 1187653,
       "secondaryLiveryHex": 16570112,
@@ -148,18 +161,22 @@
         "modelOriginYear": 2023,
         "minAwardSeason": 2024,
         "eligibleConstructorId": "red_bull"
-      },
-      "performanceDeficitToLeaderPct": 2.983
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Mercedes-AMG F1 M17 E Performance",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0947,
+      "frontRearThermalBias": 0.0146,
+      "tireCoolingDuctEfficiency": 1.0255,
       "chassisCode": "MCLA-26",
       "constructorPoints": 484.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.97004,
+      "performanceDeficitToLeaderPct": 2.996,
       "rookieOfferProbabilityWeight": 0.294,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -184,18 +201,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 2.996
+      }
     },
     {
       "championshipPosition": 5,
       "constructorId": "racing_bulls",
       "constructorName": "Racing Bulls",
       "engineSupplier": "Red Bull Ford DM01",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.011,
+      "frontRearThermalBias": -0.0362,
+      "tireCoolingDuctEfficiency": 0.979,
       "chassisCode": "RACI-26",
       "constructorPoints": 116.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91541,
+      "performanceDeficitToLeaderPct": 8.459,
       "rookieOfferProbabilityWeight": 1.0076,
       "primaryLiveryHex": 1455307,
       "secondaryLiveryHex": 16777215,
@@ -214,18 +235,22 @@
           "driverPoints": 38.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.459
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "alpine",
       "constructorName": "Alpine",
       "engineSupplier": "Mercedes-AMG F1 M17 E Performance",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1689,
+      "frontRearThermalBias": 0.1502,
+      "tireCoolingDuctEfficiency": 0.9994,
       "chassisCode": "ALPI-26",
       "constructorPoints": 89.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91013,
+      "performanceDeficitToLeaderPct": 8.987,
       "rookieOfferProbabilityWeight": 1.1023,
       "primaryLiveryHex": 37119,
       "secondaryLiveryHex": 16737970,
@@ -244,18 +269,22 @@
           "driverPoints": 35.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.987
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "haas",
       "constructorName": "Haas",
       "engineSupplier": "Ferrari 067/6 Hybrid",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1309,
+      "frontRearThermalBias": 0.0854,
+      "tireCoolingDuctEfficiency": 0.9808,
       "chassisCode": "HAAS-26",
       "constructorPoints": 32.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89703,
+      "performanceDeficitToLeaderPct": 10.297,
       "rookieOfferProbabilityWeight": 1.358,
       "primaryLiveryHex": 15073323,
       "secondaryLiveryHex": 16777215,
@@ -274,18 +303,22 @@
           "driverPoints": 7.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.297
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "audi",
       "constructorName": "Audi",
       "engineSupplier": "Audi AFR 26 Hybrid",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9917,
+      "frontRearThermalBias": -0.0743,
+      "tireCoolingDuctEfficiency": 0.9625,
       "chassisCode": "AUDI-26",
       "constructorPoints": 29.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89621,
+      "performanceDeficitToLeaderPct": 10.379,
       "rookieOfferProbabilityWeight": 1.375,
       "primaryLiveryHex": 12257840,
       "secondaryLiveryHex": 1711134,
@@ -304,18 +337,22 @@
           "driverPoints": 14.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.379
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Mercedes-AMG F1 M17 E Performance",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9617,
+      "frontRearThermalBias": -0.0208,
+      "tireCoolingDuctEfficiency": 0.9526,
       "chassisCode": "WILL-26",
       "constructorPoints": 16.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.8923,
+      "performanceDeficitToLeaderPct": 10.77,
       "rookieOfferProbabilityWeight": 1.4576,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -340,18 +377,22 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 10.77
+      }
     },
     {
       "championshipPosition": 10,
       "constructorId": "aston_martin",
       "constructorName": "Aston Martin",
       "engineSupplier": "Honda RA626H",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9683,
+      "frontRearThermalBias": 0.0926,
+      "tireCoolingDuctEfficiency": 0.9502,
       "chassisCode": "ASTO-26",
       "constructorPoints": 7.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88903,
+      "performanceDeficitToLeaderPct": 11.097,
       "rookieOfferProbabilityWeight": 1.5288,
       "primaryLiveryHex": 28514,
       "secondaryLiveryHex": 13556736,
@@ -370,18 +411,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.097
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "cadillac",
       "constructorName": "Cadillac",
       "engineSupplier": "Ferrari 067/6 Hybrid",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0999,
+      "frontRearThermalBias": -0.0248,
+      "tireCoolingDuctEfficiency": 0.9013,
       "chassisCode": "CADI-26",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 13938487,
       "secondaryLiveryHex": 727340,
@@ -400,8 +445,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

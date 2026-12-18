@@ -49,10 +49,15 @@
       "constructorId": "cooper-climax",
       "constructorName": "Cooper-Climax",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.1175,
+      "frontRearThermalBias": 0.0769,
+      "tireCoolingDuctEfficiency": 1.0095,
       "chassisCode": "COOP-60",
       "constructorPoints": 48.0,
       "seasonWins": 6,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 15147,
       "secondaryLiveryHex": 16777215,
@@ -71,18 +76,22 @@
           "driverPoints": 34.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
       "engineSupplier": "Climax",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.934,
+      "frontRearThermalBias": -0.1543,
+      "tireCoolingDuctEfficiency": 1.0082,
       "chassisCode": "TEAM-60",
       "constructorPoints": 34.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.97472,
+      "performanceDeficitToLeaderPct": 2.528,
       "rookieOfferProbabilityWeight": 0.2543,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -101,18 +110,22 @@
           "driverPoints": 18.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 2.528
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9339,
+      "frontRearThermalBias": -0.0732,
+      "tireCoolingDuctEfficiency": 1.0112,
       "chassisCode": "FERR-60",
       "constructorPoints": 26.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.95896,
+      "performanceDeficitToLeaderPct": 4.104,
       "rookieOfferProbabilityWeight": 0.4009,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -131,18 +144,22 @@
           "driverPoints": 10.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 4.104
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "brm",
       "constructorName": "BRM",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.039,
+      "frontRearThermalBias": 0.0646,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "BRM-60",
       "constructorPoints": 8.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91665,
+      "performanceDeficitToLeaderPct": 8.335,
       "rookieOfferProbabilityWeight": 0.986,
       "primaryLiveryHex": 736036,
       "secondaryLiveryHex": 16737792,
@@ -161,18 +178,22 @@
           "driverPoints": 4.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.335
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "cooper-maserati",
       "constructorName": "Cooper-Maserati",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0223,
+      "frontRearThermalBias": -0.0452,
+      "tireCoolingDuctEfficiency": 0.8917,
       "chassisCode": "COOP-60",
       "constructorPoints": 3.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90062,
+      "performanceDeficitToLeaderPct": 9.938,
       "rookieOfferProbabilityWeight": 1.285,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -191,18 +212,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.938
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "cooper-castellotti",
       "constructorName": "Cooper-Castellotti",
       "engineSupplier": "Castellotti",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0737,
+      "frontRearThermalBias": -0.0601,
+      "tireCoolingDuctEfficiency": 0.8802,
       "chassisCode": "COOP-60",
       "constructorPoints": 3.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90062,
+      "performanceDeficitToLeaderPct": 9.938,
       "rookieOfferProbabilityWeight": 1.285,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -221,18 +246,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.938
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "porsche",
       "constructorName": "Porsche",
       "engineSupplier": "Porsche",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0895,
+      "frontRearThermalBias": 0.0006,
+      "tireCoolingDuctEfficiency": 0.9365,
       "chassisCode": "PORS-60",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89208,
+      "performanceDeficitToLeaderPct": 10.792,
       "rookieOfferProbabilityWeight": 1.4623,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -251,18 +280,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.792
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "behra-porsche",
       "constructorName": "Behra-Porsche",
       "engineSupplier": "Porsche",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9432,
+      "frontRearThermalBias": -0.0165,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "BEHR-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -275,18 +308,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "scarab",
       "constructorName": "Scarab",
       "engineSupplier": "Scarab",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.8894,
+      "frontRearThermalBias": -0.1574,
+      "tireCoolingDuctEfficiency": 0.9456,
       "chassisCode": "SCAR-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -305,18 +342,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "aston_martin",
       "constructorName": "Aston Martin",
       "engineSupplier": "Aston Martin",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0624,
+      "frontRearThermalBias": -0.1288,
+      "tireCoolingDuctEfficiency": 0.8885,
       "chassisCode": "ASTO-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 28514,
       "secondaryLiveryHex": 13556736,
@@ -335,18 +376,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "maserati",
       "constructorName": "Maserati",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0892,
+      "frontRearThermalBias": 0.0146,
+      "tireCoolingDuctEfficiency": 0.8883,
       "chassisCode": "MASE-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 12062474,
       "secondaryLiveryHex": 15263976,
@@ -365,18 +410,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 12,
       "constructorId": "jbw",
       "constructorName": "JBW",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0944,
+      "frontRearThermalBias": -0.1523,
+      "tireCoolingDuctEfficiency": 0.8905,
       "chassisCode": "JBW-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -389,18 +438,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 13,
       "constructorId": "vanwall",
       "constructorName": "Vanwall",
       "engineSupplier": "Vanwall",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.8823,
+      "frontRearThermalBias": 0.0821,
+      "tireCoolingDuctEfficiency": 0.958,
       "chassisCode": "VANW-60",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 16933,
       "secondaryLiveryHex": 15066597,
@@ -413,8 +466,7 @@
           "driverPoints": 7.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

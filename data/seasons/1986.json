@@ -49,10 +49,15 @@
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Honda",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0594,
+      "frontRearThermalBias": -0.2327,
+      "tireCoolingDuctEfficiency": 1.06,
       "chassisCode": "WILL-86",
       "constructorPoints": 141.0,
       "seasonWins": 9,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -71,18 +76,22 @@
           "driverPoints": 69.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "TAG",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9027,
+      "frontRearThermalBias": 0.0021,
+      "tireCoolingDuctEfficiency": 0.9761,
       "chassisCode": "MCLA-86",
       "constructorPoints": 96.0,
       "seasonWins": 4,
       "proportionalPerformanceIndex": 0.9722,
+      "performanceDeficitToLeaderPct": 2.78,
       "rookieOfferProbabilityWeight": 0.2753,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -101,18 +110,22 @@
           "driverPoints": 22.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 2.78
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "team_lotus",
       "constructorName": "Team Lotus",
       "engineSupplier": "Renault",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.926,
+      "frontRearThermalBias": -0.0009,
+      "tireCoolingDuctEfficiency": 1.0145,
       "chassisCode": "TEAM-86",
       "constructorPoints": 58.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.94566,
+      "performanceDeficitToLeaderPct": 5.434,
       "rookieOfferProbabilityWeight": 0.554,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -137,18 +150,22 @@
         "modelOriginYear": 1978,
         "minAwardSeason": 1979,
         "eligibleConstructorId": "team_lotus"
-      },
-      "performanceDeficitToLeaderPct": 5.434
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.027,
+      "frontRearThermalBias": -0.1574,
+      "tireCoolingDuctEfficiency": 0.9165,
       "chassisCode": "FERR-86",
       "constructorPoints": 37.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92889,
+      "performanceDeficitToLeaderPct": 7.111,
       "rookieOfferProbabilityWeight": 0.787,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -167,18 +184,22 @@
           "driverPoints": 14.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.111
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "ligier",
       "constructorName": "Ligier",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0633,
+      "frontRearThermalBias": -0.2301,
+      "tireCoolingDuctEfficiency": 0.9194,
       "chassisCode": "LIGI-86",
       "constructorPoints": 29.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92183,
+      "performanceDeficitToLeaderPct": 7.817,
       "rookieOfferProbabilityWeight": 0.8987,
       "primaryLiveryHex": 21924,
       "secondaryLiveryHex": 16777215,
@@ -197,18 +218,22 @@
           "driverPoints": 14.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.817
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "benetton",
       "constructorName": "Benetton",
       "engineSupplier": "BMW",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9353,
+      "frontRearThermalBias": -0.1439,
+      "tireCoolingDuctEfficiency": 0.9653,
       "chassisCode": "BENE-86",
       "constructorPoints": 19.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.91216,
+      "performanceDeficitToLeaderPct": 8.784,
       "rookieOfferProbabilityWeight": 1.0653,
       "primaryLiveryHex": 39244,
       "secondaryLiveryHex": 26316,
@@ -227,18 +252,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 8.784
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "tyrrell",
       "constructorName": "Tyrrell",
       "engineSupplier": "Renault",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0869,
+      "frontRearThermalBias": -0.1892,
+      "tireCoolingDuctEfficiency": 0.9221,
       "chassisCode": "TYRR-86",
       "constructorPoints": 11.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90333,
+      "performanceDeficitToLeaderPct": 9.667,
       "rookieOfferProbabilityWeight": 1.2313,
       "primaryLiveryHex": 13209,
       "secondaryLiveryHex": 16777215,
@@ -257,18 +286,22 @@
           "driverPoints": 3.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.667
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "lola",
       "constructorName": "Lola",
       "engineSupplier": "Ford Cosworth",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0272,
+      "frontRearThermalBias": -0.2126,
+      "tireCoolingDuctEfficiency": 0.9102,
       "chassisCode": "LOLA-86",
       "constructorPoints": 6.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89684,
+      "performanceDeficitToLeaderPct": 10.316,
       "rookieOfferProbabilityWeight": 1.3619,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -287,18 +320,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.316
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "brabham",
       "constructorName": "Brabham",
       "engineSupplier": "BMW",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9143,
+      "frontRearThermalBias": -0.2428,
+      "tireCoolingDuctEfficiency": 0.9405,
       "chassisCode": "BRAB-86",
       "constructorPoints": 2.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89037,
+      "performanceDeficitToLeaderPct": 10.963,
       "rookieOfferProbabilityWeight": 1.4994,
       "primaryLiveryHex": 11100,
       "secondaryLiveryHex": 16777215,
@@ -317,18 +354,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.963
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "arrows",
       "constructorName": "Arrows",
       "engineSupplier": "BMW",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 1.0561,
+      "frontRearThermalBias": -0.0241,
+      "tireCoolingDuctEfficiency": 0.9504,
       "chassisCode": "ARRO-86",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88826,
+      "performanceDeficitToLeaderPct": 11.174,
       "rookieOfferProbabilityWeight": 1.5458,
       "primaryLiveryHex": 16744192,
       "secondaryLiveryHex": 1315860,
@@ -347,18 +388,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.174
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "zakspeed",
       "constructorName": "Zakspeed",
       "engineSupplier": "Zakspeed",
+      "tireSupplier": "Goodyear",
+      "tireHeatGenerationScale": 0.9142,
+      "frontRearThermalBias": -0.1216,
+      "tireCoolingDuctEfficiency": 0.9194,
       "chassisCode": "ZAKS-86",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -377,18 +422,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 12,
       "constructorId": "minardi",
       "constructorName": "Minardi",
       "engineSupplier": "Motori Moderni",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0334,
+      "frontRearThermalBias": -0.0528,
+      "tireCoolingDuctEfficiency": 0.9276,
       "chassisCode": "MINA-86",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 1315860,
       "secondaryLiveryHex": 16766720,
@@ -407,18 +456,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 13,
       "constructorId": "osella",
       "constructorName": "Osella",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9561,
+      "frontRearThermalBias": -0.2331,
+      "tireCoolingDuctEfficiency": 0.9495,
       "chassisCode": "OSEL-86",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -437,18 +490,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 14,
       "constructorId": "ags",
       "constructorName": "AGS",
       "engineSupplier": "Motori Moderni",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9198,
+      "frontRearThermalBias": -0.0376,
+      "tireCoolingDuctEfficiency": 0.9805,
       "chassisCode": "AGS-86",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -461,8 +518,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }
