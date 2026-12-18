@@ -49,10 +49,15 @@
       "constructorId": "mercedes",
       "constructorName": "Mercedes",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9686,
+      "frontRearThermalBias": -0.0838,
+      "tireCoolingDuctEfficiency": 1.0809,
       "chassisCode": "MERC-16",
       "constructorPoints": 765.0,
       "seasonWins": 19,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 53950,
       "secondaryLiveryHex": 1316377,
@@ -71,18 +76,22 @@
           "driverPoints": 380.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9349,
+      "frontRearThermalBias": 0.1278,
+      "tireCoolingDuctEfficiency": 0.9914,
       "chassisCode": "RED-16",
       "constructorPoints": 468.0,
       "seasonWins": 2,
       "proportionalPerformanceIndex": 0.96573,
+      "performanceDeficitToLeaderPct": 3.427,
       "rookieOfferProbabilityWeight": 0.3334,
       "primaryLiveryHex": 1187653,
       "secondaryLiveryHex": 16570112,
@@ -101,18 +110,22 @@
           "driverPoints": 204.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 3.427
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0079,
+      "frontRearThermalBias": 0.1082,
+      "tireCoolingDuctEfficiency": 1.0303,
       "chassisCode": "FERR-16",
       "constructorPoints": 398.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.95684,
+      "performanceDeficitToLeaderPct": 4.316,
       "rookieOfferProbabilityWeight": 0.4235,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -137,18 +150,22 @@
         "modelOriginYear": 2004,
         "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
-      },
-      "performanceDeficitToLeaderPct": 4.316
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "force_india",
       "constructorName": "Force India",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0723,
+      "frontRearThermalBias": -0.0289,
+      "tireCoolingDuctEfficiency": 1.0042,
       "chassisCode": "FORC-16",
       "constructorPoints": 173.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92443,
+      "performanceDeficitToLeaderPct": 7.557,
       "rookieOfferProbabilityWeight": 0.8566,
       "primaryLiveryHex": 16744647,
       "secondaryLiveryHex": 16744192,
@@ -167,18 +184,22 @@
           "driverPoints": 72.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.557
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0378,
+      "frontRearThermalBias": -0.0482,
+      "tireCoolingDuctEfficiency": 1.028,
       "chassisCode": "WILL-16",
       "constructorPoints": 138.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.91851,
+      "performanceDeficitToLeaderPct": 8.149,
       "rookieOfferProbabilityWeight": 0.9542,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -203,18 +224,22 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 8.149
+      }
     },
     {
       "championshipPosition": 6,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Honda",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9434,
+      "frontRearThermalBias": 0.1312,
+      "tireCoolingDuctEfficiency": 0.9857,
       "chassisCode": "MCLA-16",
       "constructorPoints": 76.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90681,
+      "performanceDeficitToLeaderPct": 9.319,
       "rookieOfferProbabilityWeight": 1.1643,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -239,18 +264,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 9.319
+      }
     },
     {
       "championshipPosition": 7,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0106,
+      "frontRearThermalBias": 0.1369,
+      "tireCoolingDuctEfficiency": 0.9545,
       "chassisCode": "TORO-16",
       "constructorPoints": 63.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.90405,
+      "performanceDeficitToLeaderPct": 9.595,
       "rookieOfferProbabilityWeight": 1.2173,
       "primaryLiveryHex": 13055,
       "secondaryLiveryHex": 13369344,
@@ -269,18 +298,22 @@
           "driverPoints": 25.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 9.595
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "haas",
       "constructorName": "Haas",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1786,
+      "frontRearThermalBias": -0.1007,
+      "tireCoolingDuctEfficiency": 0.9482,
       "chassisCode": "HAAS-16",
       "constructorPoints": 29.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.8959,
+      "performanceDeficitToLeaderPct": 10.41,
       "rookieOfferProbabilityWeight": 1.3814,
       "primaryLiveryHex": 15073323,
       "secondaryLiveryHex": 16777215,
@@ -299,18 +332,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.41
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "renault",
       "constructorName": "Renault",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9666,
+      "frontRearThermalBias": 0.0689,
+      "tireCoolingDuctEfficiency": 1.0041,
       "chassisCode": "RENA-16",
       "constructorPoints": 8.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88931,
+      "performanceDeficitToLeaderPct": 11.069,
       "rookieOfferProbabilityWeight": 1.5226,
       "primaryLiveryHex": 16774400,
       "secondaryLiveryHex": 1118481,
@@ -335,18 +372,22 @@
         "modelOriginYear": 2005,
         "minAwardSeason": 2006,
         "eligibleConstructorId": "renault"
-      },
-      "performanceDeficitToLeaderPct": 11.069
+      }
     },
     {
       "championshipPosition": 10,
       "constructorId": "sauber",
       "constructorName": "Sauber",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0326,
+      "frontRearThermalBias": 0.1193,
+      "tireCoolingDuctEfficiency": 0.9529,
       "chassisCode": "SAUB-16",
       "constructorPoints": 2.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88659,
+      "performanceDeficitToLeaderPct": 11.341,
       "rookieOfferProbabilityWeight": 1.5831,
       "primaryLiveryHex": 28415,
       "secondaryLiveryHex": 16777215,
@@ -365,18 +406,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.341
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "manor",
       "constructorName": "Manor Marussia",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1214,
+      "frontRearThermalBias": -0.1016,
+      "tireCoolingDuctEfficiency": 0.9716,
       "chassisCode": "MANO-16",
       "constructorPoints": 1.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.88596,
+      "performanceDeficitToLeaderPct": 11.404,
       "rookieOfferProbabilityWeight": 1.5973,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -395,8 +440,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.404
+      "meritGiftCar": null
     }
   ]
 }

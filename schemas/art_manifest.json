@@ -268,5 +268,82 @@
         "asset_path": "assets/models_3d/collection_cars/milano_tipo_159_oro_edition.glb"
       }
     ]
+  },
+  "tire_sidewall_brand_catalog": {
+    "contract_note": "Reads constructor.tireSupplier from data/seasons/{year}.json to paint the authentic historical tire brand lettering and compound sidewall rings onto 3D wheel_fl/fr/rl/rr meshes.",
+    "brands": [
+      {
+        "brand_id": "goodyear",
+        "display_name": "Goodyear",
+        "historical_years": "1964-1998",
+        "sidewall_lettering_hex": "#FFD200",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_goodyear.png"
+      },
+      {
+        "brand_id": "pirelli",
+        "display_name": "Pirelli",
+        "historical_years": "1950-1958, 1981-1986, 1989-1991, 2011-2026",
+        "sidewall_lettering_hex": "#FFD200",
+        "compound_stripe_supported": true,
+        "texture_decal_path": "assets/textures/tires/sidewall_pirelli.png"
+      },
+      {
+        "brand_id": "bridgestone",
+        "display_name": "Bridgestone",
+        "historical_years": "1976-1977, 1997-2010",
+        "sidewall_lettering_hex": "#FFFFFF",
+        "compound_stripe_supported": true,
+        "texture_decal_path": "assets/textures/tires/sidewall_bridgestone.png"
+      },
+      {
+        "brand_id": "michelin",
+        "display_name": "Michelin",
+        "historical_years": "1977-1984, 2001-2006",
+        "sidewall_lettering_hex": "#FFFFFF",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_michelin.png"
+      },
+      {
+        "brand_id": "dunlop",
+        "display_name": "Dunlop",
+        "historical_years": "1950-1977",
+        "sidewall_lettering_hex": "#F5F5F0",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_dunlop.png"
+      },
+      {
+        "brand_id": "firestone",
+        "display_name": "Firestone",
+        "historical_years": "1950-1975",
+        "sidewall_lettering_hex": "#FFFFFF",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_firestone.png"
+      },
+      {
+        "brand_id": "englebert",
+        "display_name": "Englebert",
+        "historical_years": "1950-1958",
+        "sidewall_lettering_hex": "#EAE6D7",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_englebert.png"
+      },
+      {
+        "brand_id": "continental",
+        "display_name": "Continental",
+        "historical_years": "1954-1955, 1958",
+        "sidewall_lettering_hex": "#F2C94C",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_continental.png"
+      },
+      {
+        "brand_id": "avon",
+        "display_name": "Avon",
+        "historical_years": "1954-1958, 1981-1982",
+        "sidewall_lettering_hex": "#FFFFFF",
+        "compound_stripe_supported": false,
+        "texture_decal_path": "assets/textures/tires/sidewall_avon.png"
+      }
+    ]
   }
 }

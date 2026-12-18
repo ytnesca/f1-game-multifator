@@ -107,6 +107,12 @@ public readonly struct ReplicatedVehiclePose
     /// <summary>0 = active, 1 = retired DNF.</summary>
     public byte IsRetiredDnf { get; init; }
     public int DebrisBurstCounter { get; init; }
+    /// <summary>Cast from <see cref="PitStopPhase"/>.</summary>
+    public byte PitStopPhase { get; init; }
+    /// <summary>Cast from <see cref="F1SimCore.Physics.Config.TireCompoundType"/>.</summary>
+    public byte ActiveTireCompound { get; init; }
+    /// <summary>Saturated completed pit stop count in 0..255.</summary>
+    public byte PitStopsCompleted { get; init; }
 }
 
 /// <summary>
@@ -148,7 +154,10 @@ public sealed class RaceStateSnapshot
                 BrokenPartsFlags = brokenPartsFlags,
                 ActiveFailureFlags = (uint)v.Components.ActiveFailureFlags,
                 IsRetiredDnf = v.IsRetiredDnf ? (byte)1 : (byte)0,
-                DebrisBurstCounter = v.Damage.DebrisBurstCounter
+                DebrisBurstCounter = v.Damage.DebrisBurstCounter,
+                PitStopPhase = (byte)v.PitStop.Phase,
+                ActiveTireCompound = (byte)v.Setup.Compound,
+                PitStopsCompleted = (byte)Math.Clamp(v.PitStop.PitStopsCompleted, 0, byte.MaxValue)
             };
         }
 

@@ -446,4 +446,71 @@ public sealed class Fase4DualEconomyModsTrophiesAndNetworkTests
         Assert.Equal((byte)0, healthy.IsRetiredDnf);
         Assert.Equal(0, healthy.DebrisBurstCounter);
     }
+
+    [Fact]
+    public void SnapshotReplicatesPitStopAndCompound_AndSchemasDocumentTireSuppliers()
+    {
+        // 1. RaceStateSnapshot replicates PitStopPhase, ActiveTireCompound, and saturated PitStopsCompleted (0..255)
+        var layoutAttr = typeof(ReplicatedVehiclePose).StructLayoutAttribute;
+        Assert.NotNull(layoutAttr);
+        Assert.Equal(System.Runtime.InteropServices.LayoutKind.Sequential, layoutAttr!.Value);
+        Assert.Equal(1, layoutAttr.Pack);
+
+        var spec = SeasonProfiles.GolfGti().BakeToZeroAllocStruct();
+        var setup = GarageSetupStruct.CreateDefault(spec);
+        var grid = new VehiclePhysicsState[3];
+        for (int i = 0; i < 3; i++)
+            grid[i] = VehiclePhysicsState.Create(i, 0, spec, i == 0, setup, AssistSettingsStruct.ProAuthentic);
+
+        grid[0].PitStop.Phase = PitStopPhase.Servicing;
+        grid[0].Setup.Compound = TireCompoundType.Intermediate;
+        grid[0].PitStop.PitStopsCompleted = 2;
+
+        grid[1].PitStop.Phase = PitStopPhase.ExitingLane;
+        grid[1].Setup.Compound = TireCompoundType.Hard;
+        grid[1].PitStop.PitStopsCompleted = 310; // saturates cleanly to 255
+
+        grid[2].PitStop.Phase = PitStopPhase.None;
+        grid[2].Setup.Compound = TireCompoundType.Soft;
+        grid[2].PitStop.PitStopsCompleted = -3; // clamps cleanly to 0
+
+        var snap = RaceStateSnapshot.CaptureDeterministic(tick120Hz: 9_600u, seasonYear: 2026, circuitId: "interlagos", grid);
+        Assert.Equal(3, snap.Vehicles.Length);
+
+        Assert.Equal((byte)PitStopPhase.Servicing, snap.Vehicles[0].PitStopPhase);
+        Assert.Equal((byte)TireCompoundType.Intermediate, snap.Vehicles[0].ActiveTireCompound);
+        Assert.Equal((byte)2, snap.Vehicles[0].PitStopsCompleted);
+
+        Assert.Equal((byte)PitStopPhase.ExitingLane, snap.Vehicles[1].PitStopPhase);
+        Assert.Equal((byte)TireCompoundType.Hard, snap.Vehicles[1].ActiveTireCompound);
+        Assert.Equal((byte)255, snap.Vehicles[1].PitStopsCompleted);
+
+        Assert.Equal((byte)PitStopPhase.None, snap.Vehicles[2].PitStopPhase);
+        Assert.Equal((byte)TireCompoundType.Soft, snap.Vehicles[2].ActiveTireCompound);
+        Assert.Equal((byte)0, snap.Vehicles[2].PitStopsCompleted);
+
+        // 2. Verify schemas/physics_contract.json and schemas/art_manifest.json document the 9 tire brands + thermal contract for Claude
+        string[] canonical9 =
+        {
+            "Pirelli", "Goodyear", "Bridgestone", "Michelin",
+            "Dunlop", "Firestone", "Englebert", "Continental", "Avon"
+        };
+
+        using var physicsDoc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(RepoRoot, "schemas", "physics_contract.json")));
+        var thermalContract = physicsDoc.RootElement.GetProperty("tire_supplier_and_thermal_profile_contract");
+        var physBrands = thermalContract.GetProperty("canonical_tire_suppliers").EnumerateArray().Select(e => e.GetString()).ToHashSet(StringComparer.Ordinal);
+        foreach (string brand in canonical9)
+            Assert.Contains(brand, physBrands);
+
+        using var artDoc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(RepoRoot, "schemas", "art_manifest.json")));
+        var sidewallBrands = artDoc.RootElement
+            .GetProperty("tire_sidewall_brand_catalog")
+            .GetProperty("brands")
+            .EnumerateArray()
+            .Select(b => b.GetProperty("display_name").GetString())
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(9, sidewallBrands.Count);
+        foreach (string brand in canonical9)
+            Assert.Contains(brand, sidewallBrands);
+    }
 }

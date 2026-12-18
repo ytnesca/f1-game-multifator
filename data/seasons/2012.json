@@ -49,10 +49,15 @@
       "constructorId": "red_bull",
       "constructorName": "Red Bull",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9793,
+      "frontRearThermalBias": 0.0367,
+      "tireCoolingDuctEfficiency": 1.0291,
       "chassisCode": "RED-12",
       "constructorPoints": 460.0,
       "seasonWins": 7,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 1187653,
       "secondaryLiveryHex": 16570112,
@@ -71,18 +76,22 @@
           "driverPoints": 179.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 0.0
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0302,
+      "frontRearThermalBias": -0.0208,
+      "tireCoolingDuctEfficiency": 1.0303,
       "chassisCode": "FERR-12",
       "constructorPoints": 400.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.98899,
+      "performanceDeficitToLeaderPct": 1.101,
       "rookieOfferProbabilityWeight": 0.1526,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -107,18 +116,22 @@
         "modelOriginYear": 2004,
         "minAwardSeason": 2005,
         "eligibleConstructorId": "ferrari"
-      },
-      "performanceDeficitToLeaderPct": 1.101
+      }
     },
     {
       "championshipPosition": 3,
       "constructorId": "mclaren",
       "constructorName": "McLaren",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9749,
+      "frontRearThermalBias": -0.1309,
+      "tireCoolingDuctEfficiency": 1.046,
       "chassisCode": "MCLA-12",
       "constructorPoints": 378.0,
       "seasonWins": 7,
       "proportionalPerformanceIndex": 0.98484,
+      "performanceDeficitToLeaderPct": 1.516,
       "rookieOfferProbabilityWeight": 0.1792,
       "primaryLiveryHex": 16744448,
       "secondaryLiveryHex": 1580068,
@@ -143,18 +156,22 @@
         "modelOriginYear": 1988,
         "minAwardSeason": 1989,
         "eligibleConstructorId": "mclaren"
-      },
-      "performanceDeficitToLeaderPct": 1.516
+      }
     },
     {
       "championshipPosition": 4,
       "constructorId": "lotus_f1",
       "constructorName": "Lotus F1",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.1115,
+      "frontRearThermalBias": -0.1299,
+      "tireCoolingDuctEfficiency": 1.0274,
       "chassisCode": "LOTU-12",
       "constructorPoints": 303.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.97014,
+      "performanceDeficitToLeaderPct": 2.986,
       "rookieOfferProbabilityWeight": 0.2931,
       "primaryLiveryHex": 1118481,
       "secondaryLiveryHex": 13938487,
@@ -173,18 +190,22 @@
           "driverPoints": 96.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 2.986
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "mercedes",
       "constructorName": "Mercedes",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0169,
+      "frontRearThermalBias": 0.0601,
+      "tireCoolingDuctEfficiency": 0.9609,
       "chassisCode": "MERC-12",
       "constructorPoints": 142.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.93434,
+      "performanceDeficitToLeaderPct": 6.566,
       "rookieOfferProbabilityWeight": 0.7063,
       "primaryLiveryHex": 53950,
       "secondaryLiveryHex": 1316377,
@@ -203,18 +224,22 @@
           "driverPoints": 49.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 6.566
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "sauber",
       "constructorName": "Sauber",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9168,
+      "frontRearThermalBias": -0.0306,
+      "tireCoolingDuctEfficiency": 0.9984,
       "chassisCode": "SAUB-12",
       "constructorPoints": 126.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.93027,
+      "performanceDeficitToLeaderPct": 6.973,
       "rookieOfferProbabilityWeight": 0.7661,
       "primaryLiveryHex": 28415,
       "secondaryLiveryHex": 16777215,
@@ -233,18 +258,22 @@
           "driverPoints": 60.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 6.973
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "force_india",
       "constructorName": "Force India",
       "engineSupplier": "Mercedes",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0559,
+      "frontRearThermalBias": -0.0059,
+      "tireCoolingDuctEfficiency": 0.9826,
       "chassisCode": "FORC-12",
       "constructorPoints": 109.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.92578,
+      "performanceDeficitToLeaderPct": 7.422,
       "rookieOfferProbabilityWeight": 0.8352,
       "primaryLiveryHex": 16744647,
       "secondaryLiveryHex": 16744192,
@@ -263,18 +292,22 @@
           "driverPoints": 46.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 7.422
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "williams",
       "constructorName": "Williams",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0048,
+      "frontRearThermalBias": -0.0884,
+      "tireCoolingDuctEfficiency": 0.9516,
       "chassisCode": "WILL-12",
       "constructorPoints": 76.0,
       "seasonWins": 1,
       "proportionalPerformanceIndex": 0.91646,
+      "performanceDeficitToLeaderPct": 8.354,
       "rookieOfferProbabilityWeight": 0.9893,
       "primaryLiveryHex": 23295,
       "secondaryLiveryHex": 16777215,
@@ -299,18 +332,22 @@
         "modelOriginYear": 1992,
         "minAwardSeason": 1993,
         "eligibleConstructorId": "williams"
-      },
-      "performanceDeficitToLeaderPct": 8.354
+      }
     },
     {
       "championshipPosition": 9,
       "constructorId": "toro_rosso",
       "constructorName": "Toro Rosso",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0055,
+      "frontRearThermalBias": 0.1337,
+      "tireCoolingDuctEfficiency": 0.9755,
       "chassisCode": "TORO-12",
       "constructorPoints": 26.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.89953,
+      "performanceDeficitToLeaderPct": 10.047,
       "rookieOfferProbabilityWeight": 1.3069,
       "primaryLiveryHex": 13055,
       "secondaryLiveryHex": 13369344,
@@ -329,18 +366,22 @@
           "driverPoints": 10.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 10.047
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "caterham",
       "constructorName": "Caterham",
       "engineSupplier": "Renault",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9688,
+      "frontRearThermalBias": 0.0783,
+      "tireCoolingDuctEfficiency": 0.9705,
       "chassisCode": "CATE-12",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -359,18 +400,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "marussia",
       "constructorName": "Marussia",
       "engineSupplier": "Cosworth",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.043,
+      "frontRearThermalBias": 0.013,
+      "tireCoolingDuctEfficiency": 0.9154,
       "chassisCode": "MARU-12",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -389,18 +434,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 12,
       "constructorId": "hrt",
       "constructorName": "HRT",
       "engineSupplier": "Cosworth",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0731,
+      "frontRearThermalBias": -0.0095,
+      "tireCoolingDuctEfficiency": 0.909,
       "chassisCode": "HRT-12",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -419,8 +468,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

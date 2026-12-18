@@ -49,10 +49,15 @@
       "constructorId": "alfa",
       "constructorName": "Alfa Romeo",
       "engineSupplier": "Alfa Romeo",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.8815,
+      "frontRearThermalBias": 0.2188,
+      "tireCoolingDuctEfficiency": 0.9624,
       "chassisCode": "ALFA-51",
       "constructorPoints": 66.0,
       "seasonWins": 4,
       "proportionalPerformanceIndex": 1.0,
+      "performanceDeficitToLeaderPct": 0.0,
       "rookieOfferProbabilityWeight": 0.0933,
       "primaryLiveryHex": 10158080,
       "secondaryLiveryHex": 16119280,
@@ -77,18 +82,22 @@
         "modelOriginYear": 1950,
         "minAwardSeason": 1951,
         "eligibleConstructorId": "alfa"
-      },
-      "performanceDeficitToLeaderPct": 0.0
+      }
     },
     {
       "championshipPosition": 2,
       "constructorId": "ferrari",
       "constructorName": "Ferrari",
       "engineSupplier": "Ferrari",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 1.0832,
+      "frontRearThermalBias": 0.0148,
+      "tireCoolingDuctEfficiency": 0.9303,
       "chassisCode": "FERR-51",
       "constructorPoints": 55.0,
       "seasonWins": 3,
       "proportionalPerformanceIndex": 0.98585,
+      "performanceDeficitToLeaderPct": 1.415,
       "rookieOfferProbabilityWeight": 0.1725,
       "primaryLiveryHex": 14417920,
       "secondaryLiveryHex": 16773632,
@@ -107,18 +116,22 @@
           "driverPoints": 24.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 1.415
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 3,
       "constructorId": "lago",
       "constructorName": "Talbot-Lago",
       "engineSupplier": "Talbot-Lago",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0889,
+      "frontRearThermalBias": 0.0546,
+      "tireCoolingDuctEfficiency": 0.9137,
       "chassisCode": "TALB-51",
       "constructorPoints": 29.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.94861,
+      "performanceDeficitToLeaderPct": 5.139,
       "rookieOfferProbabilityWeight": 0.5177,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -137,18 +150,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 5.139
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 4,
       "constructorId": "maserati",
       "constructorName": "Maserati",
       "engineSupplier": "Maserati",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9701,
+      "frontRearThermalBias": 0.2677,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "MASE-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 12062474,
       "secondaryLiveryHex": 15263976,
@@ -167,18 +184,22 @@
           "driverPoints": 2.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 5,
       "constructorId": "simca",
       "constructorName": "Simca",
       "engineSupplier": "Gordini",
+      "tireSupplier": "Englebert",
+      "tireHeatGenerationScale": 1.0931,
+      "frontRearThermalBias": 0.0833,
+      "tireCoolingDuctEfficiency": 0.9023,
       "chassisCode": "SIMC-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -197,18 +218,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 6,
       "constructorId": "brm",
       "constructorName": "BRM",
       "engineSupplier": "BRM",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9486,
+      "frontRearThermalBias": 0.0391,
+      "tireCoolingDuctEfficiency": 0.9364,
       "chassisCode": "BRM-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 736036,
       "secondaryLiveryHex": 16737792,
@@ -227,18 +252,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 7,
       "constructorId": "hwm",
       "constructorName": "HWM",
       "engineSupplier": "Alta",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0299,
+      "frontRearThermalBias": 0.0371,
+      "tireCoolingDuctEfficiency": 0.9353,
       "chassisCode": "HWM-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -257,18 +286,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 8,
       "constructorId": "era",
       "constructorName": "ERA",
       "engineSupplier": "ERA",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 1.0938,
+      "frontRearThermalBias": 0.2496,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "ERA-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -287,18 +320,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 9,
       "constructorId": "osca",
       "constructorName": "OSCA",
       "engineSupplier": "OSCA",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.961,
+      "frontRearThermalBias": 0.0302,
+      "tireCoolingDuctEfficiency": 0.88,
       "chassisCode": "OSCA-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -311,18 +348,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 10,
       "constructorId": "alta",
       "constructorName": "Alta",
       "engineSupplier": "Alta",
+      "tireSupplier": "Dunlop",
+      "tireHeatGenerationScale": 0.9662,
+      "frontRearThermalBias": 0.0454,
+      "tireCoolingDuctEfficiency": 0.918,
       "chassisCode": "ALTA-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -335,18 +376,22 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     },
     {
       "championshipPosition": 11,
       "constructorId": "veritas",
       "constructorName": "Veritas",
       "engineSupplier": "Veritas",
+      "tireSupplier": "Pirelli",
+      "tireHeatGenerationScale": 0.9232,
+      "frontRearThermalBias": 0.1045,
+      "tireCoolingDuctEfficiency": 0.899,
       "chassisCode": "VERI-51",
       "constructorPoints": 0.0,
       "seasonWins": 0,
       "proportionalPerformanceIndex": 0.885,
+      "performanceDeficitToLeaderPct": 11.5,
       "rookieOfferProbabilityWeight": 1.6191,
       "primaryLiveryHex": 2771836,
       "secondaryLiveryHex": 15790837,
@@ -359,8 +404,7 @@
           "driverPoints": 0.0
         }
       ],
-      "meritGiftCar": null,
-      "performanceDeficitToLeaderPct": 11.5
+      "meritGiftCar": null
     }
   ]
 }

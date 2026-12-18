@@ -4,8 +4,11 @@ using System.Linq;
 using F1Sim.Core;
 using F1Sim.EconomySocial;
 using F1Sim.ModularDownload;
+using F1SimCore.Physics.Config;
+using F1SimCore.Physics.Contracts;
 using F1SimCore.Physics.Physics;
 using F1SimCore.Physics.Streaming;
+using VehicleDamageState = F1SimCore.Physics.Physics.VehicleDamageState;
 
 namespace F1Sim.Career;
 
@@ -198,14 +201,25 @@ public sealed record PowertrainReplacementResult(
     bool ExceededSeasonPoolQuota,
     string SummaryPtBr);
 
+public readonly record struct PersistedWheelTireState(
+    float Wear01,
+    float FlatSpot01,
+    float Marbles01,
+    float Graining01,
+    float Blistering01,
+    float SurfaceTempC,
+    float CarcassTempC);
+
 /// <summary>
 /// Persists mechanical component wear, deterministic failure identity (<see cref="FailureSeed"/>, <see cref="CarId"/>,
-/// <see cref="FailureTick"/>), localized chassis damage, and powertrain runtime state across Grands Prix within a
-/// career season (as well as mid-session save/resume) with era-authentic component pool quotas and grid penalties.
+/// <see cref="FailureTick"/>), localized chassis damage, powertrain runtime state, pit stop progress, and 4-wheel tire
+/// degradation/thermals across Grands Prix within a career season (as well as mid-session save/resume) with
+/// era-authentic component pool quotas and grid penalties.
 /// </summary>
 public sealed class CareerPowertrainPoolState
 {
     private readonly Dictionary<PowertrainPoolComponentKind, int> _unitsUsed = new();
+    private readonly PersistedWheelTireState[] _lastSessionWheels = new PersistedWheelTireState[4];
     private bool _baselineAppliedToCurrentRace;
     private ComponentHealthState _appliedBaseline;
 
@@ -216,6 +230,10 @@ public sealed class CareerPowertrainPoolState
     public ComponentHealthState Components { get; set; }
     public VehicleDamageState LastSessionDamage { get; set; }
     public PowertrainRuntimeStruct LastSessionPowertrain { get; set; }
+    public PitStopRuntimeState LastSessionPitStop { get; set; }
+    public TireCompoundType LastSessionTireCompound { get; set; }
+    public float LastSessionFuelLoadKg { get; set; }
+    public IReadOnlyList<PersistedWheelTireState> LastSessionWheels => _lastSessionWheels;
     public bool HasInProgressSessionSnapshot { get; private set; }
     public int PendingNextRaceGridPenaltyPositions { get; private set; }
     public IReadOnlyDictionary<PowertrainPoolComponentKind, int> UnitsUsedThisSeason => _unitsUsed;
@@ -234,6 +252,10 @@ public sealed class CareerPowertrainPoolState
         Components = default;
         LastSessionDamage = new VehicleDamageState { ChassisIntegrity01 = 1f };
         LastSessionPowertrain = default;
+        LastSessionPitStop = default;
+        LastSessionTireCompound = default;
+        LastSessionFuelLoadKg = 0f;
+        Array.Clear(_lastSessionWheels);
         HasInProgressSessionSnapshot = false;
         PendingNextRaceGridPenaltyPositions = 0;
         _baselineAppliedToCurrentRace = false;
@@ -327,6 +349,23 @@ public sealed class CareerPowertrainPoolState
         Components = car.Components;
         LastSessionDamage = car.Damage;
         LastSessionPowertrain = car.Powertrain;
+        LastSessionPitStop = car.PitStop;
+        LastSessionTireCompound = car.Setup.Compound;
+        LastSessionFuelLoadKg = car.Setup.FuelLoadKg;
+
+        for (int i = 0; i < 4; i++)
+        {
+            ref readonly var w = ref car.Wheels[i];
+            _lastSessionWheels[i] = new PersistedWheelTireState(
+                w.Wear01,
+                w.FlatSpot01,
+                w.Marbles01,
+                w.Graining01,
+                w.Blistering01,
+                w.SurfaceTempC,
+                w.CarcassTempC);
+        }
+
         HasInProgressSessionSnapshot = true;
     }
 
@@ -342,10 +381,26 @@ public sealed class CareerPowertrainPoolState
             car.Components = applied;
             car.Damage = LastSessionDamage;
             car.Powertrain = LastSessionPowertrain;
+            car.PitStop = LastSessionPitStop;
+            car.Setup.Compound = LastSessionTireCompound;
+            car.Setup.FuelLoadKg = LastSessionFuelLoadKg;
+            for (int i = 0; i < 4; i++)
+            {
+                ref var w = ref car.Wheels[i];
+                PersistedWheelTireState saved = _lastSessionWheels[i];
+                w.Wear01 = saved.Wear01;
+                w.FlatSpot01 = saved.FlatSpot01;
+                w.Marbles01 = saved.Marbles01;
+                w.Graining01 = saved.Graining01;
+                w.Blistering01 = saved.Blistering01;
+                w.SurfaceTempC = saved.SurfaceTempC;
+                w.CarcassTempC = saved.CarcassTempC;
+            }
         }
         else
         {
-            // Fresh race weekend starts with new tires/brakes while retaining accumulated PU/chassis component wear
+            // Fresh race weekend starts with zeroed pit stop state and fresh tires/brakes
+            // while retaining accumulated PU/chassis component wear from the seasonal pool.
             applied.BrakeWear01 = default;
             applied.BrakeFailureMask = 0;
             applied.TirePunctureMask = 0;
@@ -354,6 +409,7 @@ public sealed class CareerPowertrainPoolState
                                             MechanicalFailureFlags.IceOverheatingDerate);
             car.Components = applied;
             car.Damage = new VehicleDamageState { ChassisIntegrity01 = 1f };
+            car.PitStop = default;
             car.CollisionDamage01 = 0f;
             car.IsRetiredDnf = applied.Has(MechanicalFailureFlags.IceBlownTerminal | MechanicalFailureFlags.GearboxStuckTerminal);
             car.FailureSeverity01 = car.IsRetiredDnf ? 1f : 0f;
@@ -377,6 +433,7 @@ public sealed class CareerPowertrainPoolState
 
         LastSessionDamage = finalDamage;
         LastSessionPowertrain = finalPowertrain;
+        LastSessionPitStop = default;
         HasInProgressSessionSnapshot = false;
 
         ComponentHealthState cur = Components;
@@ -881,12 +938,34 @@ public sealed class DeepCareerSimulation
 
     /// <summary>
     /// Restores persisted <see cref="ComponentHealthState"/>, <c>FailureSeed</c>, <c>CarId</c>, and <c>FailureTick</c>
-    /// onto the car before starting the next Grand Prix (or resumes full damage &amp; powertrain state mid-session).
+    /// onto the car before starting the next Grand Prix (or resumes full damage, powertrain, pit stop, fuel, compound,
+    /// and 4-wheel tire degradation/thermal state mid-session).
     /// </summary>
     public void ApplyPersistedComponentsToCar(ref VehiclePhysicsState car, bool resumeMidSession = false)
     {
         EnsureCareerActive();
         PowertrainPool.ApplyToCar(ref car, resumeMidSession);
+    }
+
+    /// <summary>
+    /// Queues a career pit stop order via <see cref="PitStopExecutionSystem.TryRequestStop"/> using a deterministic
+    /// seed derived from <see cref="CareerPowertrainPoolState.FailureSeed"/> and <see cref="PitStopRuntimeState.PitStopsCompleted"/>.
+    /// </summary>
+    public bool TryRequestCareerPitStop(
+        ref VehiclePhysicsState car,
+        in EraBakedConfig era,
+        in PitStopOrderStruct order,
+        float humanErrorProbability01 = 0.02f)
+    {
+        EnsureCareerActive();
+        uint deterministicSeed = unchecked(
+            PowertrainPool.FailureSeed + ((uint)(car.PitStop.PitStopsCompleted + 1) * 0x9E3779B9u));
+        return PitStopExecutionSystem.TryRequestStop(
+            ref car,
+            in era,
+            in order,
+            humanErrorProbability01,
+            deterministicSeed);
     }
 
     private void RecordGrandPrixWithReliabilityInternal(

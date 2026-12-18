@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using F1SimCore.Physics.Config;
+using F1SimCore.Physics.Contracts;
 using F1SimCore.Physics.Streaming;
 using F1SimCore.Physics.Weather;
 
@@ -71,6 +72,10 @@ public sealed class HistoricalConstructorDto
     [JsonPropertyName("constructorId")] public string ConstructorId { get; set; } = string.Empty;
     [JsonPropertyName("constructorName")] public string ConstructorName { get; set; } = string.Empty;
     [JsonPropertyName("engineSupplier")] public string EngineSupplier { get; set; } = string.Empty;
+    [JsonPropertyName("tireSupplier")] public string TireSupplier { get; set; } = string.Empty;
+    [JsonPropertyName("tireHeatGenerationScale")] public float TireHeatGenerationScale { get; set; } = 1.0f;
+    [JsonPropertyName("frontRearThermalBias")] public float FrontRearThermalBias { get; set; }
+    [JsonPropertyName("tireCoolingDuctEfficiency")] public float TireCoolingDuctEfficiency { get; set; } = 1.0f;
     [JsonPropertyName("chassisCode")] public string ChassisCode { get; set; } = string.Empty;
     [JsonPropertyName("constructorPoints")] public float ConstructorPoints { get; set; }
     [JsonPropertyName("seasonWins")] public int SeasonWins { get; set; }
@@ -441,6 +446,75 @@ public sealed class HistoricalSeasonRepository
             climate.PeakRainMmH,
             climate.DrainagePerS,
             climate.RainDisabled);
+    }
+
+    /// <summary>
+    /// Returns <see langword="true"/> only for the official FIA in-race refueling window (1994–2009 inclusive)
+    /// on non-FWD Formula 1 machinery, matching <c>PitStopExecutionSystem.RefuelingAllowed</c>.
+    /// Refueling is explicitly allowed in 2009 and blocked/zeroed in 2010–2013 and 2014–2026.
+    /// </summary>
+    public static bool IsRefuelingAllowedForSeason(in EraBakedConfig bakedEra) =>
+        !bakedEra.FrontWheelDrive && bakedEra.YearStart is >= 1994 and <= 2009;
+
+    /// <summary>
+    /// Builds a regulation-validated <see cref="PitStopOrderStruct"/> for the active season:
+    /// rejects compounds forbidden by <see cref="EraBakedConfig.AllowsCompound"/> with a clear PT-BR reason,
+    /// permits <see cref="PitStopOrderStruct.RefuelTargetKg"/> strictly in the 1994–2009 refueling window
+    /// (allowing 2009 and zeroing/blocking 2010–2013 and 2014–2026), and sanitizes wing adjustments for pre-wing eras.
+    /// </summary>
+    public bool TryBuildValidatedPitStopOrder(
+        in EraBakedConfig bakedEra,
+        TireCompoundType nextCompound,
+        bool repairFrontWing,
+        float frontWingAngleDelta,
+        float requestedRefuelTargetKg,
+        out PitStopOrderStruct order,
+        out string reasonPtBr)
+    {
+        order = default;
+        if (!float.IsFinite(frontWingAngleDelta) || !float.IsFinite(requestedRefuelTargetKg))
+        {
+            reasonPtBr = "Parâmetros numéricos inválidos (NaN/Infinito) na ordem de pit stop.";
+            return false;
+        }
+
+        if (!bakedEra.AllowsCompound(nextCompound))
+        {
+            string yearLabel = bakedEra.YearStart == bakedEra.YearEnd
+                ? bakedEra.YearStart.ToString()
+                : $"{bakedEra.YearStart}–{bakedEra.YearEnd}";
+            reasonPtBr = $"Composto '{nextCompound}' proibido pelo regulamento da temporada {yearLabel} (composto padrão da era: {bakedEra.DefaultTireCompound}).";
+            return false;
+        }
+
+        bool hasFrontWing = bakedEra.YearStart >= 1968 && !bakedEra.FrontWheelDrive;
+        float sanitizedWingDelta = hasFrontWing ? Math.Clamp(frontWingAngleDelta, -0.35f, 0.35f) : 0f;
+        bool sanitizedRepairWing = hasFrontWing && repairFrontWing;
+
+        bool refuelingAllowed = IsRefuelingAllowedForSeason(in bakedEra);
+        float sanitizedRefuelKg;
+        if (refuelingAllowed)
+        {
+            float maxTank = MathF.Max(0f, bakedEra.MaxFuelTankKg);
+            sanitizedRefuelKg = Math.Clamp(requestedRefuelTargetKg, 0f, maxTank);
+            reasonPtBr = string.Empty;
+        }
+        else
+        {
+            sanitizedRefuelKg = 0f;
+            reasonPtBr = requestedRefuelTargetKg > 0f
+                ? $"Reabastecimento bloqueado e zerado: proibido pelo regulamento da temporada {bakedEra.YearStart} (permitido apenas entre 1994 e 2009)."
+                : string.Empty;
+        }
+
+        order = new PitStopOrderStruct
+        {
+            NextCompound = nextCompound,
+            FrontWingAngleDelta = sanitizedWingDelta,
+            RefuelTargetKg = sanitizedRefuelKg,
+            RepairFrontWing = sanitizedRepairWing
+        };
+        return true;
     }
 
     private T ReadJsonViaPagedAssetReader<T>(string fullPath) where T : class

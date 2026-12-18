@@ -287,3 +287,23 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
   - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
   - Atualizado — `SYNC_LOG.md`
+
+
+## 2026-12-18 14:17 UTC — Integração dos 5 contratos de Pit Stop, Degradação Térmica e Marcas de Pneus 1950–2026 (`7ade4cd` / Codex `97c9b17`) em `feat/core-gemini`
+- Testes — `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **136/136 testes verdes** (`Failed: 0, Skipped: 0`: todos os 132 testes existentes 100% preservados + 4 novas suítes validando: `TryBuildValidatedPitStopOrder` com reabastecimento permitido em `1994–2009` e bloqueado/zerado em `2010–2013`/`2014–2026` + rejeição de compostos ilegais; retomada de sessão na Carreira restaurando `PitStop`, `Compound`, `FuelLoadKg` e as 4 rodas `Wear01`/`FlatSpot01`/`Marbles01`/`Graining01`/`Blistering01`/`SurfaceTempC`/`CarcassTempC` + reset de `car.PitStop` em novo GP + `TryRequestCareerPitStop` determinístico; replicação de `PitStopPhase`, `ActiveTireCompound` e `PitStopsCompleted` em `RaceStateSnapshot`; e 995 construtores das 77 temporadas com `tireSupplier` canônico F1DB + perfil térmico dentro das faixas contratuais).
+- Dependências para Claude — `schemas/art_manifest.json` (`tire_sidewall_brand_catalog`) e `schemas/physics_contract.json` (`tire_supplier_and_thermal_profile_contract`) documentam as 9 marcas canônicas de parede lateral (`Goodyear`, `Pirelli`, `Bridgestone`, `Michelin`, `Dunlop`, `Firestone`, `Englebert`, `Continental`, `Avon`) e o perfil térmico por construtor (`tireHeatGenerationScale` `[0.84..1.18]`, `frontRearThermalBias` `[-0.30..+0.30]`, `tireCoolingDuctEfficiency` `[0.88..1.12]`), alimentados diretamente por `data/seasons/1950.json`..`2026.json` para pintura fiel dos pneus 3D por equipe e temporada (ex.: McLaren 1988 = `Goodyear`; guerra de pneus 2004 `Bridgestone` vs. `Michelin`; 2007–2010 = `Bridgestone`; 2011–2026 = `Pirelli`). `ReplicatedVehiclePose` também expõe `PitStopPhase`, `ActiveTireCompound` e `PitStopsCompleted` para HUD/animações de pit lane no Multiplayer.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/`, `tests/F1Sim.Tests/`, `data/calendars/` ou `data/climates.json`. Conectados diretamente aos novos contratos de `97c9b17`: `PitStopExecutionSystem.TryRequestStop` (em `DeepCareerSimulation.TryRequestCareerPitStop`), `PitStopRuntimeState`/`PitStopPhase`/`PitStopOrderStruct` e estado térmico/degradação de 4 rodas (`Graining01`/`Blistering01`/`Wear01`/`FlatSpot01`/`Marbles01`/`SurfaceTempC`/`CarcassTempC`) em `CareerPowertrainPoolState` e `HistoricalSeasonRepository.TryBuildValidatedPitStopOrder` usando `EraBakedConfig.AllowsCompound`.
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `src/Career/DeepCareerEngineService.cs`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Alterado — `schemas/physics_contract.json`
+  - Alterado — `schemas/art_manifest.json`
+  - Alterado — `build/generate_f1_historical_db.py`
+  - Alterado — `data/seasons/1950.json` .. `data/seasons/2026.json` (77 arquivos)
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+

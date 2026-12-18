@@ -376,4 +376,135 @@ public sealed class Fase1HistoricalDatabaseTests
         Assert.Equal(22.0f, suzuka.AmbientTempC, 2);
         Assert.True(suzuka.RainIntensityMmPerMin > 0f && suzuka.BaseStandingWaterMm > 0f);
     }
+
+    [Fact]
+    public void ValidatedPitStopOrder_AllowsRefuelingIn1994To2009_Blocks2010To2026_AndRejectsIllegalCompounds()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+
+        // 1. 2009 (Brawn): refueling ALLOWED (1994–2009 window) and slick Medium allowed
+        var era2009 = repo.BuildAnnualConstructorCarConfig(BaseEras, 2009, "brawn").BakeToZeroAllocStruct();
+        Assert.True(HistoricalSeasonRepository.IsRefuelingAllowedForSeason(in era2009));
+        Assert.True(repo.TryBuildValidatedPitStopOrder(
+            in era2009, TireCompoundType.Medium, repairFrontWing: true, frontWingAngleDelta: 0.12f,
+            requestedRefuelTargetKg: 58f, out var order2009, out string reason2009));
+        Assert.Equal(TireCompoundType.Medium, order2009.NextCompound);
+        Assert.Equal(58f, order2009.RefuelTargetKg, 3);
+        Assert.True(order2009.RepairFrontWing);
+        Assert.Equal(0.12f, order2009.FrontWingAngleDelta, 4);
+        Assert.True(string.IsNullOrEmpty(reason2009));
+
+        // 2. 2004 (Ferrari): grooved tires allowed + refueling allowed, but slick Soft REJECTED
+        var era2004 = repo.BuildAnnualConstructorCarConfig(BaseEras, 2004, "ferrari").BakeToZeroAllocStruct();
+        Assert.True(HistoricalSeasonRepository.IsRefuelingAllowedForSeason(in era2004));
+        Assert.True(repo.TryBuildValidatedPitStopOrder(
+            in era2004, TireCompoundType.Grooved1998_2008, repairFrontWing: false, frontWingAngleDelta: 0f,
+            requestedRefuelTargetKg: 65f, out var order2004, out _));
+        Assert.Equal(65f, order2004.RefuelTargetKg, 3);
+
+        Assert.False(repo.TryBuildValidatedPitStopOrder(
+            in era2004, TireCompoundType.Soft, repairFrontWing: false, frontWingAngleDelta: 0f,
+            requestedRefuelTargetKg: 50f, out _, out string bad2004));
+        Assert.False(string.IsNullOrWhiteSpace(bad2004));
+
+        // 3. 2010–2013 & 2014–2026: refueling strictly blocked/zeroed even when requested > 0
+        foreach (int year in new[] { 2010, 2011, 2012, 2013, 2014, 2025, 2026 })
+        {
+            string cid = year == 2026 ? "mercedes" : (year >= 2025 ? "mclaren" : "red_bull");
+            var eraNoRefuel = repo.BuildAnnualConstructorCarConfig(BaseEras, year, cid).BakeToZeroAllocStruct();
+            Assert.False(HistoricalSeasonRepository.IsRefuelingAllowedForSeason(in eraNoRefuel));
+
+            Assert.True(repo.TryBuildValidatedPitStopOrder(
+                in eraNoRefuel, TireCompoundType.Hard, repairFrontWing: true, frontWingAngleDelta: -0.08f,
+                requestedRefuelTargetKg: 70f, out var orderNoRefuel, out string refuelNotice));
+            Assert.Equal(TireCompoundType.Hard, orderNoRefuel.NextCompound);
+            Assert.Equal(0f, orderNoRefuel.RefuelTargetKg);
+            Assert.False(string.IsNullOrWhiteSpace(refuelNotice));
+        }
+
+        // 4. 2026 rejects illegal historical compounds (HistoricalBiasPly, Grooved1998_2008, StreetPerformance)
+        var era2026 = repo.BuildAnnualConstructorCarConfig(BaseEras, 2026, "mercedes").BakeToZeroAllocStruct();
+        foreach (var illegal in new[] { TireCompoundType.HistoricalBiasPly, TireCompoundType.Grooved1998_2008, TireCompoundType.StreetPerformance })
+        {
+            Assert.False(repo.TryBuildValidatedPitStopOrder(
+                in era2026, illegal, repairFrontWing: false, frontWingAngleDelta: 0f,
+                requestedRefuelTargetKg: 0f, out _, out string illegalMsg));
+            Assert.False(string.IsNullOrWhiteSpace(illegalMsg));
+        }
+
+        // 5. 1955 rejects modern Soft, accepts HistoricalBiasPly, and zeroes refueling + pre-wing adjustments
+        var era1955 = repo.BuildAnnualConstructorCarConfig(BaseEras, 1955, "mercedes").BakeToZeroAllocStruct();
+        Assert.False(HistoricalSeasonRepository.IsRefuelingAllowedForSeason(in era1955));
+        Assert.False(repo.TryBuildValidatedPitStopOrder(
+            in era1955, TireCompoundType.Soft, false, 0f, 0f, out _, out string msg1955));
+        Assert.False(string.IsNullOrWhiteSpace(msg1955));
+        Assert.True(repo.TryBuildValidatedPitStopOrder(
+            in era1955, TireCompoundType.HistoricalBiasPly, repairFrontWing: true, frontWingAngleDelta: 0.2f,
+            requestedRefuelTargetKg: 40f, out var order1955, out _));
+        Assert.Equal(0f, order1955.RefuelTargetKg);
+        Assert.Equal(0f, order1955.FrontWingAngleDelta);
+        Assert.False(order1955.RepairFrontWing);
+    }
+
+    [Fact]
+    public void All77Seasons_HaveCanonicalTireSuppliers_AndRealisticTeamThermalProfiles()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+        var canonicalBrands = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Pirelli", "Goodyear", "Bridgestone", "Michelin",
+            "Dunlop", "Firestone", "Englebert", "Continental", "Avon"
+        };
+
+        var brands1950To1967 = new HashSet<string>(StringComparer.Ordinal);
+        var brands1977To1984 = new HashSet<string>(StringComparer.Ordinal);
+        var brands1997To1998 = new HashSet<string>(StringComparer.Ordinal);
+
+        for (int year = 1950; year <= 2026; year++)
+        {
+            var season = repo.GetSeason(year);
+            foreach (var ctor in season.Constructors)
+            {
+                Assert.Contains(ctor.TireSupplier, canonicalBrands);
+                Assert.InRange(ctor.TireHeatGenerationScale, 0.84f, 1.18f);
+                Assert.InRange(ctor.FrontRearThermalBias, -0.30f, 0.30f);
+                Assert.InRange(ctor.TireCoolingDuctEfficiency, 0.88f, 1.12f);
+
+                if (year >= 2011)
+                    Assert.Equal("Pirelli", ctor.TireSupplier);
+                if (year is >= 2007 and <= 2010)
+                    Assert.Equal("Bridgestone", ctor.TireSupplier);
+                if (year <= 1967)
+                    brands1950To1967.Add(ctor.TireSupplier);
+                if (year is >= 1977 and <= 1984)
+                    brands1977To1984.Add(ctor.TireSupplier);
+                if (year is 1997 or 1998)
+                    brands1997To1998.Add(ctor.TireSupplier);
+            }
+        }
+
+        // Exact historical checkpoints required by contract
+        Assert.Equal("Goodyear", repo.GetSeason(1988).Constructors.Single(c => c.ConstructorId == "mclaren").TireSupplier);
+
+        var s2004 = repo.GetSeason(2004).Constructors.ToDictionary(c => c.ConstructorId, c => c.TireSupplier);
+        foreach (string bs in new[] { "ferrari", "sauber", "jordan", "minardi" })
+            Assert.Equal("Bridgestone", s2004[bs]);
+        foreach (string mi in new[] { "mclaren", "williams", "renault", "bar", "toyota", "jaguar" })
+            Assert.Equal("Michelin", s2004[mi]);
+
+        Assert.Equal("Pirelli", repo.GetSeason(2025).Constructors.Single(c => c.ConstructorId == "mclaren").TireSupplier);
+        Assert.Equal(11, repo.GetSeason(2026).Constructors.Count);
+        Assert.All(repo.GetSeason(2026).Constructors, c => Assert.Equal("Pirelli", c.TireSupplier));
+
+        Assert.Contains("Goodyear", brands1997To1998);
+        Assert.Contains("Bridgestone", brands1997To1998);
+        Assert.Contains("Goodyear", brands1977To1984);
+        Assert.Contains("Michelin", brands1977To1984);
+        Assert.Contains("Pirelli", brands1977To1984);
+        Assert.Contains("Pirelli", brands1950To1967);
+        Assert.Contains("Englebert", brands1950To1967);
+        Assert.Contains("Continental", brands1950To1967);
+        Assert.Contains("Dunlop", brands1950To1967);
+        Assert.Contains("Firestone", brands1950To1967);
+    }
 }
