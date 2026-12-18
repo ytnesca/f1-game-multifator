@@ -233,6 +233,7 @@ public sealed class CareerPowertrainPoolState
     public PitStopRuntimeState LastSessionPitStop { get; set; }
     public TireCompoundType LastSessionTireCompound { get; set; }
     public float LastSessionFuelLoadKg { get; set; }
+    public float LastSessionBrakeTireDuctOpening01 { get; set; } = 0.5f;
     public IReadOnlyList<PersistedWheelTireState> LastSessionWheels => _lastSessionWheels;
     public bool HasInProgressSessionSnapshot { get; private set; }
     public int PendingNextRaceGridPenaltyPositions { get; private set; }
@@ -255,6 +256,7 @@ public sealed class CareerPowertrainPoolState
         LastSessionPitStop = default;
         LastSessionTireCompound = default;
         LastSessionFuelLoadKg = 0f;
+        LastSessionBrakeTireDuctOpening01 = 0.5f;
         Array.Clear(_lastSessionWheels);
         HasInProgressSessionSnapshot = false;
         PendingNextRaceGridPenaltyPositions = 0;
@@ -352,6 +354,7 @@ public sealed class CareerPowertrainPoolState
         LastSessionPitStop = car.PitStop;
         LastSessionTireCompound = car.Setup.Compound;
         LastSessionFuelLoadKg = car.Setup.FuelLoadKg;
+        LastSessionBrakeTireDuctOpening01 = Math.Clamp(car.Setup.BrakeTireDuctOpening01, 0f, 1f);
 
         for (int i = 0; i < 4; i++)
         {
@@ -384,6 +387,7 @@ public sealed class CareerPowertrainPoolState
             car.PitStop = LastSessionPitStop;
             car.Setup.Compound = LastSessionTireCompound;
             car.Setup.FuelLoadKg = LastSessionFuelLoadKg;
+            car.Setup.BrakeTireDuctOpening01 = LastSessionBrakeTireDuctOpening01;
             for (int i = 0; i < 4; i++)
             {
                 ref var w = ref car.Wheels[i];

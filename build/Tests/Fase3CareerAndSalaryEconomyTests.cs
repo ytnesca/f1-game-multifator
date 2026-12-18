@@ -404,6 +404,7 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         carA.Components.IceWear01 = 0.29f;
         carA.Setup.Compound = F1SimCore.Physics.Config.TireCompoundType.Medium;
         carA.Setup.FuelLoadKg = 46.5f;
+        carA.Setup.BrakeTireDuctOpening01 = 0.78f;
         carA.PitStop.Phase = PitStopPhase.Servicing;
         carA.PitStop.RemainingStationarySec = 1.85f;
         carA.PitStop.PitStopsCompleted = 2;
@@ -424,9 +425,10 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         Assert.Equal(4, career.PowertrainPool.LastSessionWheels.Count);
         Assert.Equal(F1SimCore.Physics.Config.TireCompoundType.Medium, career.PowertrainPool.LastSessionTireCompound);
         Assert.Equal(46.5f, career.PowertrainPool.LastSessionFuelLoadKg, 3);
+        Assert.Equal(0.78f, career.PowertrainPool.LastSessionBrakeTireDuctOpening01, 3);
         Assert.Equal(PitStopPhase.Servicing, career.PowertrainPool.LastSessionPitStop.Phase);
 
-        // Resume mid-session restores pit stop, compound, fuel, and all 7 tire fields across all 4 wheels
+        // Resume mid-session restores pit stop, compound, fuel, brake/tire duct opening, and all 7 tire fields across all 4 wheels
         var resumed = VehiclePhysicsState.Create(carId: 0, eraIndex: 10, carSpec, true, setup, AssistSettingsStruct.ProAuthentic);
         career.ApplyPersistedComponentsToCar(ref resumed, resumeMidSession: true);
         Assert.Equal(PitStopPhase.Servicing, resumed.PitStop.Phase);
@@ -434,6 +436,7 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         Assert.Equal(2, resumed.PitStop.PitStopsCompleted);
         Assert.Equal(F1SimCore.Physics.Config.TireCompoundType.Medium, resumed.Setup.Compound);
         Assert.Equal(46.5f, resumed.Setup.FuelLoadKg, 3);
+        Assert.Equal(0.78f, resumed.Setup.BrakeTireDuctOpening01, 3);
         for (int i = 0; i < 4; i++)
         {
             Assert.Equal(0.30f + i * 0.07f, resumed.Wheels[i].Wear01, 4);
@@ -453,11 +456,12 @@ public sealed class Fase3CareerAndSalaryEconomyTests
         Assert.False(nextGpCar.PitStop.Requested);
         Assert.Equal(0.29f, nextGpCar.Components.IceWear01, 4);
 
-        // 4. Season rollover resets persisted pit stop, fuel, and 4-wheel tire snapshots
+        // 4. Season rollover resets persisted pit stop, fuel, brake/tire duct opening, and 4-wheel tire snapshots
         Assert.True(career.ConcludeSeasonAndNegotiate(false, 5u, out _));
         Assert.Equal(PitStopPhase.None, career.PowertrainPool.LastSessionPitStop.Phase);
         Assert.Equal(0, career.PowertrainPool.LastSessionPitStop.PitStopsCompleted);
         Assert.Equal(0f, career.PowertrainPool.LastSessionFuelLoadKg);
+        Assert.Equal(0.5f, career.PowertrainPool.LastSessionBrakeTireDuctOpening01, 3);
         Assert.All(career.PowertrainPool.LastSessionWheels, w =>
         {
             Assert.Equal(0f, w.Wear01);

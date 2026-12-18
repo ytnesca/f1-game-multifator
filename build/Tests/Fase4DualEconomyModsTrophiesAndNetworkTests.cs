@@ -512,5 +512,40 @@ public sealed class Fase4DualEconomyModsTrophiesAndNetworkTests
         Assert.Equal(9, sidewallBrands.Count);
         foreach (string brand in canonical9)
             Assert.Contains(brand, sidewallBrands);
+
+        // 3. Verify ReplicatedVehiclePose.TireSupplier replication via EraBakedConfig[] and SessionLobbyService
+        var repo = new HistoricalSeasonRepository(DataDir);
+        var eras2004Mixed = new[]
+        {
+            repo.BuildAnnualProportionalCarConfig(2004, "ferrari").BakeToZeroAllocStruct(),  // Bridgestone
+            repo.BuildAnnualProportionalCarConfig(2004, "mclaren").BakeToZeroAllocStruct(),  // Michelin
+            repo.BuildAnnualProportionalCarConfig(1988, "mclaren").BakeToZeroAllocStruct()   // Goodyear
+        };
+        var eraSnap = RaceStateSnapshot.CaptureDeterministic(
+            tick120Hz: 9_720u,
+            seasonYear: 2004,
+            circuitId: "monza",
+            grid,
+            eras2004Mixed);
+        Assert.Equal((byte)TireSupplierType.Bridgestone, eraSnap.Vehicles[0].TireSupplier);
+        Assert.Equal((byte)TireSupplierType.Michelin, eraSnap.Vehicles[1].TireSupplier);
+        Assert.Equal((byte)TireSupplierType.Goodyear, eraSnap.Vehicles[2].TireSupplier);
+
+        // Lobby session supplier propagation (e.g., 2025 Pirelli + 2004 Bridgestone/Michelin)
+        var f1Lobby = new SessionLobbyService("lobby_tire_war_2004", 2004, "spa", OnlineLobbyVehicleClass.HistoricalOrModernF1Grid);
+        Assert.True(f1Lobby.TryAdmitPlayer("p0", "Schumi", false, "f1_2004_ferrari", VehicleOrigin.CareerMoney, true, out _, TireSupplierType.Bridgestone));
+        Assert.True(f1Lobby.TryAdmitPlayer("p1", "Kimi", true, "f1_2004_mclaren", VehicleOrigin.CareerMoney, true, out _, TireSupplierType.Michelin));
+        Assert.True(f1Lobby.TryAdmitPlayer("p2", "Lando", false, "f1_2025_mclaren", VehicleOrigin.CareerMoney, true, out _, TireSupplierType.Pirelli));
+
+        var lobbySnap = RaceStateSnapshot.CaptureDeterministic(
+            tick120Hz: 9_840u,
+            seasonYear: 2004,
+            circuitId: "spa",
+            grid,
+            f1Lobby.GetLobbyTireSuppliers());
+        Assert.Equal((byte)TireSupplierType.Bridgestone, lobbySnap.Vehicles[0].TireSupplier);
+        Assert.Equal((byte)TireSupplierType.Michelin, lobbySnap.Vehicles[1].TireSupplier);
+        Assert.Equal((byte)TireSupplierType.Pirelli, lobbySnap.Vehicles[2].TireSupplier);
+        Assert.Equal((byte)TireSupplierType.Generic, snap.Vehicles[0].TireSupplier); // default 4-arg overload
     }
 }

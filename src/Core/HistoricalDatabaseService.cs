@@ -188,6 +188,21 @@ public sealed class HistoricalClimatesCatalogDto
 }
 
 /// <summary>
+/// Season and Grand Prix weekend tire allocation snapshot for the garage menu and race strategist,
+/// including the 7 compounds of 2016, <see cref="TireCompoundType.GroovedSoft"/>/<see cref="TireCompoundType.GroovedHard"/>
+/// in 1998–2008, and the Pirelli C1–C5 weekend triad resolved via <see cref="TireCompoundSpec.ResolvePirelliWeekendTriad"/> for 2019–2026.
+/// </summary>
+public sealed record SeasonTireAllocationProfile(
+    int SeasonYear,
+    IReadOnlyList<TireCompoundType> SeasonAllowedCompounds,
+    IReadOnlyList<TireCompoundType> WeekendSelectableCompounds,
+    bool UsesPirelliWeekendTriad,
+    TireCompoundType? WeekendHardCompound,
+    TireCompoundType? WeekendMediumCompound,
+    TireCompoundType? WeekendSoftCompound,
+    float TrackAbrasion01);
+
+/// <summary>
 /// Central historical repository for all 77 Formula 1 seasons (1950–2026), exact Grand Prix calendars,
 /// and geographic climate profiles. Uses <see cref="PagedAssetReader"/> and bounded LRU memory eviction
 /// so full 77-season installations never inflate runtime RAM.
@@ -205,6 +220,7 @@ public sealed class HistoricalSeasonRepository
     private readonly Dictionary<int, HistoricalCalendarDto> _calendarCache = new();
     private readonly LinkedList<int> _lruYears = new();
     private HistoricalClimatesCatalogDto? _climates;
+    private EraCatalog? _cachedBaseEraCatalog;
 
     public string DataDirectory => _dataDirectory;
     public int CachedSeasonCount => _seasonCache.Count;
@@ -322,9 +338,166 @@ public sealed class HistoricalSeasonRepository
     }
 
     /// <summary>
-    /// Bridges real historical constructor performance &amp; annual FIA regulations directly into
-    /// Codex's <see cref="SeasonProfiles.Formula"/> and <see cref="EraPhysicsConfig"/> without altering
-    /// the deterministic 240 Hz physics loop. Rejects anachronistic teams (e.g., Lotus in 2026, Mercedes constructor in 2004).
+    /// Converts canonical historical tire manufacturer strings from <c>data/seasons/*.json</c>
+    /// into Codex's zero-allocation <see cref="TireSupplierType"/> enum (IDs 0..9).
+    /// </summary>
+    public static TireSupplierType ParseTireSupplier(string? supplierName)
+    {
+        if (string.IsNullOrWhiteSpace(supplierName))
+            return TireSupplierType.Generic;
+
+        string trimmed = supplierName.Trim();
+        if (trimmed.Equals("Pirelli", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Pirelli;
+        if (trimmed.Equals("Goodyear", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Goodyear;
+        if (trimmed.Equals("Bridgestone", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Bridgestone;
+        if (trimmed.Equals("Michelin", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Michelin;
+        if (trimmed.Equals("Dunlop", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Dunlop;
+        if (trimmed.Equals("Firestone", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Firestone;
+        if (trimmed.Equals("Englebert", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Englebert;
+        if (trimmed.Equals("Continental", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Continental;
+        if (trimmed.Equals("Avon", StringComparison.OrdinalIgnoreCase)) return TireSupplierType.Avon;
+
+        return Enum.TryParse<TireSupplierType>(trimmed, ignoreCase: true, out var parsed)
+            ? parsed
+            : TireSupplierType.Generic;
+    }
+
+    /// <summary>
+    /// Estimates track surface abrasiveness in [0, 1] for a given historical circuit ID so 2019–2026
+    /// Pirelli weekend triads select authentic C1/C2/C3 (high abrasion), C2/C3/C4 (medium), or C3/C4/C5 (low/street).
+    /// </summary>
+    public static float EstimateCircuitAbrasion01(string? circuitId)
+    {
+        if (string.IsNullOrWhiteSpace(circuitId))
+            return 0.50f;
+
+        return circuitId.Trim().ToLowerInvariant() switch
+        {
+            // High-energy / high-abrasion permanent venues -> C1 / C2 / C3 (>= 2/3)
+            "silverstone" or "suzuka" or "bahrain" or "sakhir" or "catalunya" or
+            "losail" or "zandvoort" or "spa" or "sepang" or "kyalami" or "mugello" or
+            "portimao" or "istanbul" => 0.80f,
+
+            // Low-abrasion / smooth street & parkland venues -> C3 / C4 / C5 (< 1/3)
+            "monaco" or "monte_carlo_1_1" or "baku" or "vegas" or "las_vegas" or
+            "caesars_palace" or "marina_bay" or "villeneuve" or "miami" or "jeddah" or
+            "yas_marina" or "albert_park" or "imola" or "rodriguez" or "phoenix" or
+            "detroit" or "long_beach" or "adelaide" or "valencia" or "madring" or "sochi" => 0.20f,
+
+            // Balanced medium-abrasion venues -> C2 / C3 / C4 ([1/3, 2/3))
+            _ => 0.50f
+        };
+    }
+
+    /// <summary>
+    /// Returns the official season-allowed compounds and race-weekend selectable compounds for the menu
+    /// and race strategist: 7 compounds in 2016, <see cref="TireCompoundType.GroovedSoft"/>/<see cref="TireCompoundType.GroovedHard"/>
+    /// in 1998–2008 (e.g., 2004), and the Pirelli C1–C5 weekend triad resolved via
+    /// <see cref="TireCompoundSpec.ResolvePirelliWeekendTriad"/> for 2019–2026.
+    /// </summary>
+    public static SeasonTireAllocationProfile GetSeasonTireAllocation(int seasonYear, float trackAbrasion01 = 0.50f)
+    {
+        ValidateYear(seasonYear);
+        float clampedAbrasion = float.IsFinite(trackAbrasion01) ? Math.Clamp(trackAbrasion01, 0f, 1f) : 0.50f;
+
+        TireCompoundType[] seasonAllowed = seasonYear switch
+        {
+            <= 1967 => new[] { TireCompoundType.HistoricalBiasPly },
+            <= 1982 => new[] { TireCompoundType.WideSlickClassic, TireCompoundType.ExtremeWet },
+            <= 1988 => new[] { TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard, TireCompoundType.ExtremeWet },
+            <= 1997 => new[] { TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            <= 2008 => new[] { TireCompoundType.GroovedSoft, TireCompoundType.GroovedHard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            <= 2015 => new[] { TireCompoundType.Supersoft, TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            <= 2017 => new[] { TireCompoundType.Ultrasoft, TireCompoundType.Supersoft, TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            2018 => new[] { TireCompoundType.Hypersoft, TireCompoundType.Ultrasoft, TireCompoundType.Supersoft, TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard, TireCompoundType.Superhard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            _ => new[]
+            {
+                TireCompoundType.PirelliC1, TireCompoundType.PirelliC2, TireCompoundType.PirelliC3,
+                TireCompoundType.PirelliC4, TireCompoundType.PirelliC5,
+                TireCompoundType.Soft, TireCompoundType.Medium, TireCompoundType.Hard,
+                TireCompoundType.Intermediate, TireCompoundType.ExtremeWet
+            }
+        };
+
+        if (seasonYear >= 2019)
+        {
+            TireCompoundSpec.ResolvePirelliWeekendTriad(clampedAbrasion, out var hard, out var medium, out var soft);
+            TireCompoundType[] weekendTriadSelectable =
+            {
+                soft,
+                medium,
+                hard,
+                TireCompoundType.Intermediate,
+                TireCompoundType.ExtremeWet
+            };
+            return new SeasonTireAllocationProfile(
+                seasonYear,
+                seasonAllowed,
+                weekendTriadSelectable,
+                UsesPirelliWeekendTriad: true,
+                WeekendHardCompound: hard,
+                WeekendMediumCompound: medium,
+                WeekendSoftCompound: soft,
+                TrackAbrasion01: clampedAbrasion);
+        }
+
+        return new SeasonTireAllocationProfile(
+            seasonYear,
+            seasonAllowed,
+            seasonAllowed,
+            UsesPirelliWeekendTriad: false,
+            WeekendHardCompound: null,
+            WeekendMediumCompound: null,
+            WeekendSoftCompound: null,
+            TrackAbrasion01: clampedAbrasion);
+    }
+
+    /// <summary>
+    /// Resolves the season and weekend tire allocation for a specific circuit using its calibrated surface abrasiveness.
+    /// </summary>
+    public SeasonTireAllocationProfile GetWeekendTireAllocation(int seasonYear, string circuitId) =>
+        GetSeasonTireAllocation(seasonYear, EstimateCircuitAbrasion01(circuitId));
+
+    /// <summary>
+    /// Convenience helper returning either the full season allowed compound list or, for 2019–2026 weekend selection,
+    /// the nominated Pirelli triad plus wet tires.
+    /// </summary>
+    public static IReadOnlyList<TireCompoundType> GetAllowedTireCompoundsForSeason(
+        int seasonYear,
+        float trackAbrasion01 = 0.50f,
+        bool weekendTriadOnly = false)
+    {
+        var profile = GetSeasonTireAllocation(seasonYear, trackAbrasion01);
+        return weekendTriadOnly ? profile.WeekendSelectableCompounds : profile.SeasonAllowedCompounds;
+    }
+
+    /// <summary>
+    /// Builds a real historical constructor <see cref="EraPhysicsConfig"/> for <paramref name="seasonYear"/> and
+    /// <paramref name="constructorId"/> using the repository's base era catalog, proportional championship performance,
+    /// authentic F1DB <see cref="TireSupplierType"/>, and per-chassis thermal balance.
+    /// </summary>
+    public EraPhysicsConfig BuildAnnualProportionalCarConfig(
+        int seasonYear,
+        string constructorId,
+        float practiceUpgradeProgress01 = 0f) =>
+        BuildAnnualConstructorCarConfig(GetOrLoadBaseEraCatalog(), seasonYear, constructorId, practiceUpgradeProgress01);
+
+    /// <summary>
+    /// Overload accepting an explicit <see cref="EraCatalog"/> instance while preserving full historical proportional
+    /// performance, tire supplier, and chassis thermal binding.
+    /// </summary>
+    public EraPhysicsConfig BuildAnnualProportionalCarConfig(
+        EraCatalog baseEraCatalog,
+        int seasonYear,
+        string constructorId,
+        float practiceUpgradeProgress01 = 0f) =>
+        BuildAnnualConstructorCarConfig(baseEraCatalog, seasonYear, constructorId, practiceUpgradeProgress01);
+
+    /// <summary>
+    /// Bridges real historical constructor performance, tire manufacturer, chassis thermal signature, and annual FIA
+    /// regulations directly into Codex's <see cref="SeasonProfiles.Formula"/> and <see cref="EraPhysicsConfig"/>
+    /// without altering the deterministic 240 Hz physics loop. Rejects anachronistic teams (e.g., Lotus in 2026,
+    /// Mercedes constructor in 2004).
     /// </summary>
     public EraPhysicsConfig BuildAnnualConstructorCarConfig(
         EraCatalog baseEraCatalog,
@@ -371,6 +544,12 @@ public sealed class HistoricalSeasonRepository
         car.BaseCd *= reg.AnnualAeroCdMultiplier;
         car.EraMechanicalGripScale *= proportionalGripFactor / Math.Max(0.5f, genericGripFactor);
 
+        // Bind authentic historical tire supplier and chassis thermal signature into Codex's physics config
+        car.TireSupplier = ParseTireSupplier(team.TireSupplier);
+        car.TireHeatGenerationScale = team.TireHeatGenerationScale;
+        car.FrontRearThermalBias = team.FrontRearThermalBias;
+        car.TireCoolingDuctEfficiency = team.TireCoolingDuctEfficiency;
+
         if (seasonYear >= 2022)
             car.PorpoisingSensitivity = reg.AnnualPorpoisingSensitivity;
 
@@ -378,7 +557,7 @@ public sealed class HistoricalSeasonRepository
         car.EraTitlePtBr = $"{seasonYear} • {team.ConstructorName} ({team.EngineSupplier})";
         car.IpSafeCarName = $"{team.ConstructorName} {team.ChassisCode}";
         car.IpSafeTeamInspiration = team.ConstructorName;
-        car.HistoricalFichaPtBr = $"{reg.RegulationHighlightPtBr} Motor: {team.EngineSupplier}. Índice proporcional: {team.ProportionalPerformanceIndex:F4}.";
+        car.HistoricalFichaPtBr = $"{reg.RegulationHighlightPtBr} Motor: {team.EngineSupplier}. Pneus: {team.TireSupplier}. Índice proporcional: {team.ProportionalPerformanceIndex:F4}.";
         car.PrimaryLiveryHex = team.PrimaryLiveryHex;
         car.SecondaryLiveryHex = team.SecondaryLiveryHex;
         car.HasActiveSuspension = reg.HasActiveSuspension;
@@ -386,6 +565,19 @@ public sealed class HistoricalSeasonRepository
         car.Has2026ActiveAeroXZ = reg.Has2026ActiveAeroXZ;
 
         return car;
+    }
+
+    private EraCatalog GetOrLoadBaseEraCatalog()
+    {
+        if (_cachedBaseEraCatalog != null)
+            return _cachedBaseEraCatalog;
+
+        string erasPath = Path.Combine(_dataDirectory, "eras", "eras_1950_2026.json");
+        if (!File.Exists(erasPath))
+            throw new FileNotFoundException($"Catálogo base de eras ausente em '{erasPath}'.", erasPath);
+
+        _cachedBaseEraCatalog = EraCatalog.LoadFromFile(erasPath);
+        return _cachedBaseEraCatalog;
     }
 
     /// <summary>

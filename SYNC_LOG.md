@@ -338,3 +338,19 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
   - Atualizado — `SYNC_LOG.md`
 
+
+## 2026-12-18 17:51 UTC — Ligação final C# com Codex (`f5c43b1` + `858f3aa`): `TireSupplierType`, perfil térmico real por construtor, seletor de compostos/trios C1–C5 e `TireSupplier` no snapshot Multiplayer
+- Testes — Base integrada `aec1011` (`ed13c53` + `origin/feat/physics-codex` `858f3aa`). `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **196/196 testes verdes** (`Failed: 0, Skipped: 0`: todos os 174 testes do Codex + 22 testes `CoreGemini` 100% aprovados). Validados: `BuildAnnualProportionalCarConfig(1988, "mclaren") == Goodyear`, `(2004, "ferrari") == Bridgestone`, `(2004, "mclaren") == Michelin`, `(2025, "mclaren") == Pirelli`, preservação exata de `TireHeatGenerationScale`/`FrontRearThermalBias`/`TireCoolingDuctEfficiency` no `EraBakedConfig`, 7 compostos em `2016`, `GroovedSoft`/`GroovedHard` em `2004`, trio `ResolvePirelliWeekendTriad` em `2019–2026` (Silverstone `C1/C2/C3`, Interlagos `C2/C3/C4`, Mônaco `C3/C4/C5`), persistência de `BrakeTireDuctOpening01` na retomada da Carreira e replicação de `ReplicatedVehiclePose.TireSupplier` (`byte`) por `EraBakedConfig[]` e `SessionLobbyService`.
+- Dependências para Claude — Menu de garagem e estrategista de corrida podem consumir diretamente `HistoricalSeasonRepository.GetSeasonTireAllocation(year, trackAbrasion01)` / `GetWeekendTireAllocation(year, circuitId)` / `GetAllowedTireCompoundsForSeason(...)` para listar os compostos permitidos da temporada (ex.: 7 em 2016, `GroovedSoft`/`GroovedHard` em 2004 e o trio `C1–C5` por abrasividade em 2019–2026) e ler `ReplicatedVehiclePose.TireSupplier` (`TireSupplierType`) em rede para pintar a marca visual correta (`TireSupplierSpec.Get(...)`) nos pneus 3D de cada adversário.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/`. Conectados diretamente aos novos contratos de `f5c43b1` e `858f3aa`: `EraPhysicsConfig.TireSupplier` (`TireSupplierType`), `TireHeatGenerationScale`, `FrontRearThermalBias`, `TireCoolingDuctEfficiency`, `TireCompoundSpec.ResolvePirelliWeekendTriad` e `GarageSetupStruct.BrakeTireDuctOpening01` (preservado no snapshot de retomada da Carreira).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `src/NetworkReady/MultiplayerContractsAndLobbyService.cs`
+  - Alterado — `src/Career/DeepCareerEngineService.cs`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Alterado — `build/Tests/Fase3CareerAndSalaryEconomyTests.cs`
+  - Alterado — `build/Tests/Fase4DualEconomyModsTrophiesAndNetworkTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+

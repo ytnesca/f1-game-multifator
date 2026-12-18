@@ -507,4 +507,97 @@ public sealed class Fase1HistoricalDatabaseTests
         Assert.Contains("Dunlop", brands1950To1967);
         Assert.Contains("Firestone", brands1950To1967);
     }
+
+    [Fact]
+    public void BuildAnnualProportionalCarConfig_BindsTireSupplierThermalProfile_AndSeasonCompoundAllocationHelpers()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+
+        // 1. Real constructor TireSupplier + thermal signature preserved on both EraPhysicsConfig and EraBakedConfig
+        var mcl1988Dto = repo.GetSeason(1988).Constructors.Single(c => c.ConstructorId == "mclaren");
+        var mcl1988 = repo.BuildAnnualProportionalCarConfig(1988, "mclaren");
+        var mcl1988Baked = mcl1988.BakeToZeroAllocStruct();
+        Assert.Equal(TireSupplierType.Goodyear, mcl1988.TireSupplier);
+        Assert.Equal(TireSupplierType.Goodyear, mcl1988Baked.TireSupplier);
+        Assert.Equal(mcl1988Dto.TireHeatGenerationScale, mcl1988Baked.TireHeatGenerationScale, 4);
+        Assert.Equal(mcl1988Dto.FrontRearThermalBias, mcl1988Baked.FrontRearThermalBias, 4);
+        Assert.Equal(mcl1988Dto.TireCoolingDuctEfficiency, mcl1988Baked.TireCoolingDuctEfficiency, 4);
+
+        var fer2004Dto = repo.GetSeason(2004).Constructors.Single(c => c.ConstructorId == "ferrari");
+        var fer2004 = repo.BuildAnnualProportionalCarConfig(2004, "ferrari");
+        var fer2004Baked = fer2004.BakeToZeroAllocStruct();
+        Assert.Equal(TireSupplierType.Bridgestone, fer2004.TireSupplier);
+        Assert.Equal(TireSupplierType.Bridgestone, fer2004Baked.TireSupplier);
+        Assert.Equal(fer2004Dto.TireHeatGenerationScale, fer2004Baked.TireHeatGenerationScale, 4);
+        Assert.Equal(fer2004Dto.FrontRearThermalBias, fer2004Baked.FrontRearThermalBias, 4);
+        Assert.Equal(fer2004Dto.TireCoolingDuctEfficiency, fer2004Baked.TireCoolingDuctEfficiency, 4);
+        Assert.Contains(TireCompoundType.GroovedSoft, fer2004.AllowedTireCompounds);
+        Assert.Contains(TireCompoundType.GroovedHard, fer2004.AllowedTireCompounds);
+        Assert.True(fer2004Baked.AllowsCompound(TireCompoundType.GroovedSoft));
+        Assert.True(fer2004Baked.AllowsCompound(TireCompoundType.GroovedHard));
+        Assert.False(fer2004Baked.AllowsCompound(TireCompoundType.Soft));
+
+        var mcl2004Dto = repo.GetSeason(2004).Constructors.Single(c => c.ConstructorId == "mclaren");
+        var mcl2004 = repo.BuildAnnualProportionalCarConfig(2004, "mclaren");
+        var mcl2004Baked = mcl2004.BakeToZeroAllocStruct();
+        Assert.Equal(TireSupplierType.Michelin, mcl2004.TireSupplier);
+        Assert.Equal(TireSupplierType.Michelin, mcl2004Baked.TireSupplier);
+        Assert.Equal(mcl2004Dto.TireHeatGenerationScale, mcl2004Baked.TireHeatGenerationScale, 4);
+        Assert.Equal(mcl2004Dto.FrontRearThermalBias, mcl2004Baked.FrontRearThermalBias, 4);
+        Assert.Equal(mcl2004Dto.TireCoolingDuctEfficiency, mcl2004Baked.TireCoolingDuctEfficiency, 4);
+
+        var mcl2025Dto = repo.GetSeason(2025).Constructors.Single(c => c.ConstructorId == "mclaren");
+        var mcl2025 = repo.BuildAnnualProportionalCarConfig(2025, "mclaren");
+        var mcl2025Baked = mcl2025.BakeToZeroAllocStruct();
+        Assert.Equal(TireSupplierType.Pirelli, mcl2025.TireSupplier);
+        Assert.Equal(TireSupplierType.Pirelli, mcl2025Baked.TireSupplier);
+        Assert.Equal(mcl2025Dto.TireHeatGenerationScale, mcl2025Baked.TireHeatGenerationScale, 4);
+        Assert.Equal(mcl2025Dto.FrontRearThermalBias, mcl2025Baked.FrontRearThermalBias, 4);
+        Assert.Equal(mcl2025Dto.TireCoolingDuctEfficiency, mcl2025Baked.TireCoolingDuctEfficiency, 4);
+
+        // 2. Season compound helper: 7 compounds in 2016, GroovedSoft/GroovedHard in 2004, Pirelli C1-C5 triad in 2019-2026
+        var mer2016 = repo.BuildAnnualProportionalCarConfig(2016, "mercedes");
+        var compounds2016 = HistoricalSeasonRepository.GetAllowedTireCompoundsForSeason(2016);
+        Assert.Equal(7, mer2016.AllowedTireCompounds.Count);
+        Assert.Equal(7, compounds2016.Count);
+        Assert.Equal(mer2016.AllowedTireCompounds, compounds2016);
+        Assert.Contains(TireCompoundType.Ultrasoft, compounds2016);
+        Assert.Contains(TireCompoundType.Supersoft, compounds2016);
+        Assert.Contains(TireCompoundType.ExtremeWet, compounds2016);
+
+        var alloc2004 = HistoricalSeasonRepository.GetSeasonTireAllocation(2004);
+        Assert.False(alloc2004.UsesPirelliWeekendTriad);
+        Assert.Equal(
+            new[] { TireCompoundType.GroovedSoft, TireCompoundType.GroovedHard, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            alloc2004.SeasonAllowedCompounds);
+
+        // High-abrasion circuit (Silverstone) -> C1 / C2 / C3
+        var silverstone2025 = repo.GetWeekendTireAllocation(2025, "silverstone");
+        Assert.True(silverstone2025.UsesPirelliWeekendTriad);
+        Assert.Equal(TireCompoundType.PirelliC1, silverstone2025.WeekendHardCompound);
+        Assert.Equal(TireCompoundType.PirelliC2, silverstone2025.WeekendMediumCompound);
+        Assert.Equal(TireCompoundType.PirelliC3, silverstone2025.WeekendSoftCompound);
+        Assert.Equal(
+            new[] { TireCompoundType.PirelliC3, TireCompoundType.PirelliC2, TireCompoundType.PirelliC1, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            silverstone2025.WeekendSelectableCompounds);
+
+        // Medium-abrasion circuit (Interlagos) -> C2 / C3 / C4
+        var interlagos2026 = repo.GetWeekendTireAllocation(2026, "interlagos");
+        Assert.True(interlagos2026.UsesPirelliWeekendTriad);
+        Assert.Equal(TireCompoundType.PirelliC2, interlagos2026.WeekendHardCompound);
+        Assert.Equal(TireCompoundType.PirelliC3, interlagos2026.WeekendMediumCompound);
+        Assert.Equal(TireCompoundType.PirelliC4, interlagos2026.WeekendSoftCompound);
+
+        // Low-abrasion street circuit (Monaco) -> C3 / C4 / C5
+        var monaco2019 = repo.GetWeekendTireAllocation(2019, "monaco");
+        Assert.True(monaco2019.UsesPirelliWeekendTriad);
+        Assert.Equal(TireCompoundType.PirelliC3, monaco2019.WeekendHardCompound);
+        Assert.Equal(TireCompoundType.PirelliC4, monaco2019.WeekendMediumCompound);
+        Assert.Equal(TireCompoundType.PirelliC5, monaco2019.WeekendSoftCompound);
+
+        var monacoSelectable = HistoricalSeasonRepository.GetAllowedTireCompoundsForSeason(2026, trackAbrasion01: 0.15f, weekendTriadOnly: true);
+        Assert.Equal(
+            new[] { TireCompoundType.PirelliC5, TireCompoundType.PirelliC4, TireCompoundType.PirelliC3, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
+            monacoSelectable);
+    }
 }
