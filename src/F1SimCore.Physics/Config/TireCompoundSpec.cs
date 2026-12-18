@@ -30,6 +30,70 @@ public enum TireCompoundType : byte
     PirelliC5 = 19
 }
 
+// Append only. The byte value identifies the manufacturer in replays and on the wire.
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum TireSupplierType : byte
+{
+    Generic = 0,
+    Pirelli = 1,
+    Goodyear = 2,
+    Bridgestone = 3,
+    Michelin = 4,
+    Dunlop = 5,
+    Firestone = 6,
+    Englebert = 7,
+    Continental = 8,
+    Avon = 9
+}
+
+/// <summary>Estimated construction effects relative to the selected compound.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly struct TireSupplierSpec
+{
+    public readonly TireSupplierType Id;
+    public readonly float DryGripScale;
+    public readonly float WetGripScale;
+    public readonly float WarmupRateScale;
+    public readonly float ThermalWindowWidthScale;
+    public readonly float WearRateScale;
+    public readonly float CliffSharpnessScale;
+    public readonly uint BrandAccentHex; // 0xRRGGBB, independent of the compound sidewall
+
+    private TireSupplierSpec(TireSupplierType id, float dry, float wet, float warmup, float window,
+        float wear, float cliff, uint accent)
+    {
+        Id = id;
+        DryGripScale = dry;
+        WetGripScale = wet;
+        WarmupRateScale = warmup;
+        ThermalWindowWidthScale = window;
+        WearRateScale = wear;
+        CliffSharpnessScale = cliff;
+        BrandAccentHex = accent;
+    }
+
+    private static readonly TireSupplierSpec[] Table =
+    {
+        // Supplier                      dry    wet    heat   width  wear   cliff  accent
+        new(TireSupplierType.Generic,     1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 0xAAAAAA),
+        new(TireSupplierType.Pirelli,     1.02f, 1.00f, 1.00f, 0.90f, 1.00f, 1.12f, 0xE30613),
+        new(TireSupplierType.Goodyear,    1.00f, 1.01f, 1.00f, 1.08f, 0.97f, 0.92f, 0xFFDD00),
+        new(TireSupplierType.Bridgestone, 1.00f, 1.05f, 1.07f, 1.04f, 1.00f, 1.00f, 0xFFFFFF),
+        new(TireSupplierType.Michelin,    1.03f, 0.96f, 0.96f, 0.98f, 0.95f, 0.96f, 0x0055A4),
+        new(TireSupplierType.Dunlop,      1.00f, 1.02f, 0.92f, 1.10f, 0.90f, 0.85f, 0xFFCC00),
+        new(TireSupplierType.Firestone,   1.01f, 0.99f, 0.94f, 1.08f, 0.92f, 0.85f, 0xCD202C),
+        new(TireSupplierType.Englebert,   0.98f, 0.99f, 0.88f, 1.12f, 0.86f, 0.85f, 0xF3E9CE),
+        new(TireSupplierType.Continental, 1.00f, 1.01f, 0.91f, 1.09f, 0.88f, 0.85f, 0xFFA500),
+        new(TireSupplierType.Avon,        0.99f, 1.00f, 0.90f, 1.11f, 0.89f, 0.85f, 0xDB3238)
+    };
+
+    public static int SupplierCount => Table.Length;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref readonly TireSupplierSpec Get(TireSupplierType id) =>
+        ref Table[(uint)id < (uint)Table.Length ? (int)id : 0];
+}
+
 /// <summary>
 /// Pure value-type Pacejka '96 &amp; Two-Layer Thermal parameters (Zero-Allocation lookup by byte enum).
 /// </summary>

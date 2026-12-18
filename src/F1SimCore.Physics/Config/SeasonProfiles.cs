@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using F1SimCore.Physics.Math;
 using static F1SimCore.Physics.Config.TireCompoundType;
+using static F1SimCore.Physics.Config.TireSupplierType;
 
 namespace F1SimCore.Physics.Config;
 
@@ -10,6 +11,43 @@ namespace F1SimCore.Physics.Config;
 public static class SeasonProfiles
 {
     public static int TeamCount(int year) => year == 2026 ? 11 : 10;
+
+    // Teams are numbered performance slots. Model the suppliers present in each period
+    // without assuming those slots identify named historical constructors.
+    private static TireSupplierType SupplierFor(int year, int team) => year switch
+    {
+        1954 or 1955 when team % 3 == 0 => Continental,
+        <= 1957 => team % 2 == 1 ? Pirelli : Englebert,
+        1958 when team % 2 == 0 => Englebert,
+        <= 1964 => Dunlop,
+        <= 1970 when team % 3 == 0 => Dunlop,
+        <= 1974 => team % 2 == 1 ? Goodyear : Firestone,
+        <= 1976 => Goodyear,
+        1981 or 1982 when team == 10 => Avon,
+        >= 1981 and <= 1984 when team % 3 == 0 => Pirelli,
+        <= 1984 => team % 2 == 1 ? Goodyear : Michelin,
+        <= 1996 => Goodyear,
+        <= 1998 => team % 2 == 1 ? Goodyear : Bridgestone,
+        >= 2001 and <= 2006 when team % 2 == 0 => Michelin,
+        <= 2010 => Bridgestone,
+        _ => Pirelli
+    };
+
+    private static void ConfigureTireProfile(EraPhysicsConfig car, int year, int team)
+    {
+        car.TireSupplier = SupplierFor(year, team);
+        // Independent integer cycles give reproducible chassis estimates across runtimes.
+        // Team 1 keeps the reference heat balance regardless of upgrades.
+        if (team == 1)
+        {
+            car.TireHeatGenerationScale = car.TireCoolingDuctEfficiency = 1f;
+            car.FrontRearThermalBias = 0f;
+            return;
+        }
+        car.TireHeatGenerationScale = 1f + 0.032f * (5 - (year * 7 + team * 3) % 11);
+        car.FrontRearThermalBias = 0.025f * ((year * 5 + team * 7) % 13 - 6);
+        car.TireCoolingDuctEfficiency = 1f + 0.010f * ((year * 3 + team * 5) % 17 - 8);
+    }
 
     internal static JsonDocument ReadProfile(string key)
     {
@@ -51,6 +89,7 @@ public static class SeasonProfiles
             >= 1998 and <= 2008 => Grooved1998_2008,
             _ => Soft
         };
+        ConfigureTireProfile(car, year, team);
         car.EraId = FormattableString.Invariant($"formula_{year}_team{team}_rd{upgrades:R}");
         car.YearStart = car.YearEnd = year;
         car.EraTitlePtBr = $"Temporada {year} • Equipe {team:D2}";

@@ -188,6 +188,10 @@ public sealed class EraPhysicsConfig
     public TireCompoundType DefaultTireCompound { get; set; }
     public List<TireCompoundType> AllowedTireCompounds { get; set; } = new();
     public float EraMechanicalGripScale { get; set; } = 1.0f;
+    public TireSupplierType TireSupplier { get; set; } = TireSupplierType.Generic;
+    public float TireHeatGenerationScale { get; set; } = 1f;
+    public float FrontRearThermalBias { get; set; }
+    public float TireCoolingDuctEfficiency { get; set; } = 1f;
     public List<string> AllowedSetupParameters { get; set; } = new();
 
     public ReferenceBenchmarksConfig ReferenceBenchmarks { get; set; } = new();
@@ -207,6 +211,11 @@ public sealed class EraPhysicsConfig
           .Append(MaxRpm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)).Append('|')
           .Append(EraMechanicalGripScale.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)).Append('|')
           .Append(MguKPowerKw.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
+        // Preserve the canonical byte sequence of legacy neutral configurations.
+        if (TireSupplier != TireSupplierType.Generic || TireHeatGenerationScale != 1f ||
+            FrontRearThermalBias != 0f || TireCoolingDuctEfficiency != 1f)
+            sb.Append(FormattableString.Invariant(
+                $"|tires|{(byte)TireSupplier}|{TireHeatGenerationScale:R}|{FrontRearThermalBias:R}|{TireCoolingDuctEfficiency:R}"));
         return SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
@@ -339,6 +348,12 @@ public struct EraBakedConfig
     public float EraMechanicalGripScale;
 
     public uint AllowedTireCompoundsMask;
+    public TireSupplierType TireSupplier;
+    public float TireHeatGenerationScale = 1f;
+    public float FrontRearThermalBias;
+    public float TireCoolingDuctEfficiency = 1f;
+
+    public EraBakedConfig() { }
 
     public readonly bool AllowsCompound(TireCompoundType compound) =>
         (uint)compound < (uint)TireCompoundSpec.CompoundCount &&
@@ -346,6 +361,9 @@ public struct EraBakedConfig
 
     public static EraBakedConfig FromDto(EraPhysicsConfig d, bool isOfficialStock = true)
     {
+        static float Bounded(float value, float min, float max, float neutral) =>
+            float.IsFinite(value) ? System.Math.Clamp(value, min, max) : neutral;
+
         var b = new EraBakedConfig
         {
             FrontWheelDrive = d.FrontWheelDrive,
@@ -449,7 +467,11 @@ public struct EraBakedConfig
             DefaultBrakeBiasFront = d.DefaultBrakeBiasFront,
             BrakeOptimalTempC = d.BrakeOptimalTempC,
             BrakeFadeStartTempC = d.BrakeFadeStartTempC,
-            EraMechanicalGripScale = d.EraMechanicalGripScale
+            EraMechanicalGripScale = d.EraMechanicalGripScale,
+            TireSupplier = TireSupplierSpec.Get(d.TireSupplier).Id,
+            TireHeatGenerationScale = Bounded(d.TireHeatGenerationScale, 0.80f, 1.22f, 1f),
+            FrontRearThermalBias = Bounded(d.FrontRearThermalBias, -0.35f, 0.35f, 0f),
+            TireCoolingDuctEfficiency = Bounded(d.TireCoolingDuctEfficiency, 0.82f, 1.18f, 1f)
         };
 
         foreach (TireCompoundType compound in d.AllowedTireCompounds)
@@ -503,6 +525,9 @@ public struct GarageSetupStruct
     public float DiffPreloadNm;
     public ErsMapMode ErsMode;
     public float ActiveAeroZBalance2026;
+    public float BrakeTireDuctOpening01 = 0.50f;
+
+    public GarageSetupStruct() { }
 
     public static GarageSetupStruct CreateDefault(in EraBakedConfig era)
     {
