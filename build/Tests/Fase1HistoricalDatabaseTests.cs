@@ -5,6 +5,7 @@ using System.Linq;
 using F1Sim.Core;
 using F1Sim.TelemetryCli;
 using F1SimCore.Physics.Config;
+using F1SimCore.Physics.Track;
 using F1SimCore.Physics.Weather;
 using Xunit;
 
@@ -599,5 +600,153 @@ public sealed class Fase1HistoricalDatabaseTests
         Assert.Equal(
             new[] { TireCompoundType.PirelliC5, TireCompoundType.PirelliC4, TireCompoundType.PirelliC3, TireCompoundType.Intermediate, TireCompoundType.ExtremeWet },
             monacoSelectable);
+    }
+
+    [Fact]
+    public void All78Tracks_CompileWithTrackSplineCompiler_MatchLengthWithin1Pct_AndZeroIllegalCrossings()
+    {
+        var repo = new HistoricalSeasonRepository(DataDir);
+        var uniqueCircuitIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int year = 1950; year <= 2026; year++)
+        {
+            foreach (var round in repo.GetCalendar(year).Rounds)
+                uniqueCircuitIds.Add(round.CircuitId);
+        }
+
+        Assert.Equal(78, uniqueCircuitIds.Count);
+        string tracksDir = Path.Combine(DataDir, "tracks");
+        Assert.Equal(78, Directory.GetFiles(tracksDir, "*.json").Length);
+
+        var urbanCircuits = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "monaco", "albert_park", "baku", "jeddah", "marina_bay", "miami", "vegas", "madring",
+            "villeneuve", "adelaide", "long_beach", "detroit", "valencia", "phoenix", "las_vegas",
+            "montjuic", "pedralbes", "boavista", "dallas", "monsanto", "sochi"
+        };
+
+        foreach (string cid in uniqueCircuitIds.OrderBy(x => x, StringComparer.Ordinal))
+        {
+            string trackPath = repo.ResolveTrackDefinitionPath(cid);
+            var dto = TrackDefinitionDto.LoadFromFile(trackPath);
+
+            Assert.Equal(Path.GetFileNameWithoutExtension(trackPath), dto.TrackId);
+            Assert.True(dto.ControlNodes.Count >= 16, $"Track '{cid}' has only {dto.ControlNodes.Count} control nodes (< 16).");
+            Assert.NotEmpty(dto.BrakingZones);
+            Assert.NotEmpty(dto.ActiveAeroZones);
+            Assert.True(dto.PitLane.SpeedLimitKph > 0f && dto.PitLane.EntryDistanceM != dto.PitLane.ExitDistanceM);
+            foreach (var node in dto.ControlNodes)
+            {
+                Assert.InRange(node.WidthM, 10f, 15f);
+                Assert.False(string.IsNullOrWhiteSpace(node.LandmarkName));
+            }
+
+            var baked = TrackSplineCompiler.Compile1To1(dto, 1.25f);
+            float relErr = MathF.Abs(baked.TotalLengthMeters - dto.OfficialLengthMeters) / dto.OfficialLengthMeters;
+            Assert.True(relErr <= 0.01f,
+                $"Track '{cid}' compiled length {baked.TotalLengthMeters:F2}m deviates {relErr * 100f:F3}% (>1%) from official {dto.OfficialLengthMeters:F2}m.");
+            Assert.True(baked.Samples.Length >= 64);
+            Assert.NotEmpty(baked.BrakeBoards);
+            Assert.NotEmpty(baked.AeroZones);
+
+            if (urbanCircuits.Contains(cid))
+            {
+                Assert.Contains("urbano", dto.ProfileCategoryPtBr, StringComparison.OrdinalIgnoreCase);
+                ref readonly var s0 = ref baked.Samples[0];
+                Assert.True(s0.BarrierOffsetLeftM <= 0.5f * s0.TrackWidthM + 2.0f,
+                    $"Urban circuit '{cid}' did not trigger narrow urban barrier offset ({s0.BarrierOffsetLeftM:F2}m).");
+            }
+
+            var meshes = TrackSplineCompiler.BuildSeparatedCollisionAndVisualMeshes(in baked, visualLodStride: 2);
+            Assert.NotEmpty(meshes.CollisionIndices);
+            Assert.NotEmpty(meshes.AsphaltIndices);
+
+            // Spatial-grid full-resolution 2D self-intersection check on compiled 1.25m samples
+            var crossings = FindCompiled2DCrossings(baked.Samples);
+            if (cid.Equals("suzuka", StringComparison.OrdinalIgnoreCase))
+            {
+                Assert.NotEmpty(crossings);
+                foreach (float absDy in crossings)
+                    Assert.True(absDy >= 5.5f, $"Suzuka overpass vertical clearance |ΔY|={absDy:F2}m < 5.5m.");
+            }
+            else
+            {
+                Assert.True(crossings.Count == 0,
+                    $"Track '{cid}' has {crossings.Count} unexpected 2D self-intersection(s).");
+            }
+        }
+    }
+
+    private static List<float> FindCompiled2DCrossings(SplineBakedPoint[] samples)
+    {
+        const float cellSize = 20f;
+        int m = samples.Length;
+        var grid = new Dictionary<(int, int), List<int>>(m);
+        for (int i = 0; i < m; i++)
+        {
+            var a = samples[i].CenterPos;
+            var b = samples[(i + 1) % m].CenterPos;
+            int gx0 = (int)MathF.Floor(MathF.Min(a.X, b.X) / cellSize);
+            int gx1 = (int)MathF.Floor(MathF.Max(a.X, b.X) / cellSize);
+            int gz0 = (int)MathF.Floor(MathF.Min(a.Z, b.Z) / cellSize);
+            int gz1 = (int)MathF.Floor(MathF.Max(a.Z, b.Z) / cellSize);
+            for (int gx = gx0; gx <= gx1; gx++)
+            {
+                for (int gz = gz0; gz <= gz1; gz++)
+                {
+                    if (!grid.TryGetValue((gx, gz), out var bucket))
+                    {
+                        bucket = new List<int>(4);
+                        grid[(gx, gz)] = bucket;
+                    }
+                    bucket.Add(i);
+                }
+            }
+        }
+
+        static float Cross2D(in F1SimCore.Physics.Math.Vec3 o, in F1SimCore.Physics.Math.Vec3 p, in F1SimCore.Physics.Math.Vec3 q) =>
+            (p.X - o.X) * (q.Z - o.Z) - (p.Z - o.Z) * (q.X - o.X);
+
+        var checkedPairs = new HashSet<long>();
+        var crossings = new List<float>();
+        foreach (var bucket in grid.Values)
+        {
+            if (bucket.Count < 2) continue;
+            for (int bi = 0; bi < bucket.Count; bi++)
+            {
+                int i = bucket[bi];
+                var a1 = samples[i].CenterPos;
+                var a2 = samples[(i + 1) % m].CenterPos;
+                float ax0 = MathF.Min(a1.X, a2.X), ax1 = MathF.Max(a1.X, a2.X);
+                float az0 = MathF.Min(a1.Z, a2.Z), az1 = MathF.Max(a1.Z, a2.Z);
+                for (int bj = bi + 1; bj < bucket.Count; bj++)
+                {
+                    int j = bucket[bj];
+                    int lo = i < j ? i : j;
+                    int hi = i < j ? j : i;
+                    if (hi - lo <= 1 || (lo == 0 && hi == m - 1)) continue;
+                    long key = ((long)lo << 20) | (uint)hi;
+                    if (!checkedPairs.Add(key)) continue;
+
+                    var b1 = samples[j].CenterPos;
+                    var b2 = samples[(j + 1) % m].CenterPos;
+                    if (MathF.Max(b1.X, b2.X) < ax0 || MathF.Min(b1.X, b2.X) > ax1) continue;
+                    if (MathF.Max(b1.Z, b2.Z) < az0 || MathF.Min(b1.Z, b2.Z) > az1) continue;
+
+                    float d1 = Cross2D(in a1, in a2, in b1);
+                    float d2 = Cross2D(in a1, in a2, in b2);
+                    if (!((d1 > 0f && d2 < 0f) || (d1 < 0f && d2 > 0f))) continue;
+                    float d3 = Cross2D(in b1, in b2, in a1);
+                    float d4 = Cross2D(in b1, in b2, in a2);
+                    if (!((d3 > 0f && d4 < 0f) || (d3 < 0f && d4 > 0f))) continue;
+
+                    float t = d3 / (d3 - d4);
+                    float u = d1 / (d1 - d2);
+                    float ya = a1.Y + t * (a2.Y - a1.Y);
+                    float yb = b1.Y + u * (b2.Y - b1.Y);
+                    crossings.Add(MathF.Abs(ya - yb));
+                }
+            }
+        }
+        return crossings;
     }
 }

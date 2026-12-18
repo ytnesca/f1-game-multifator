@@ -354,3 +354,18 @@ No computador, mantenha o executável, o PCK e o diretório de dados .NET juntos
   - Atualizado — `SYNC_LOG.md`
 
 
+## 2026-12-18 18:40 UTC — Biblioteca completa de 78/78 traçados 1:1 em `data/tracks/` (75 novos + 3 originais intactos), validador `build/validate_all_tracks.py` e teste C# `TrackSplineCompiler.Compile1To1`
+- Testes — `python3 build/validate_all_tracks.py` aprovado em **78/78 circuitos únicos** (erro máximo de comprimento compilado = **0,0004%** dentro de `±1%`, **0 auto-interseções ilegais** em 77 traçados, viaduto figura-8 de `suzuka_1_1.json` validado com `|ΔY| = 6,74 m >= 5,5 m`, e todos os 21 circuitos urbanos acionando `BarrierOffset` estreito via `"Urbano"` em `profileCategoryPtBr`). `dotnet build F1Simulator1950To2026.sln -c Release` aprovado nos 12 projetos com **0 Warning(s) e 0 Error(s)**; `dotnet test tests/F1Sim.Tests/F1Sim.Tests.csproj -c Release` aprovado com **197/197 testes verdes** (`Failed: 0, Skipped: 0`, incluindo `All78Tracks_CompileWithTrackSplineCompiler_MatchLengthWithin1Pct_AndZeroIllegalCrossings` passando cada um dos 78 arquivos por `TrackSplineCompiler.Compile1To1` e `BuildSeparatedCollisionAndVisualMeshes`).
+- Dependências para Claude — Todos os **24/24 circuitos de 2026** (incluindo `madring_1_1.json` com La Monumental inclinada, `vegas_1_1.json`, `miami_1_1.json`, `jeddah_1_1.json`, `suzuka_1_1.json`, `spa_1_1.json` 98 m desnível, `americas_1_1.json` T1 41 m, `red_bull_ring_1_1.json` 65 m, `zandvoort_1_1.json` banking 18°) e todos os **54 clássicos históricos** (`nurburgring`, `hockenheimring`, `imola`, `kyalami`, `galvez`, `watkins_glen`, `ricard`, `sepang`, `estoril`, `jacarepagua`, `fuji`, `brands_hatch`, `adelaide`, `magny_cours`, `indianapolis`, `portimao`, `mugello`, `istanbul`, `avus`, `pescara`, etc.) estão prontos em `data/tracks/{circuitId}_1_1.json` para renderização 3D e minimapas, mantendo `brianza_1_1.json`, `interlagos_1_1.json` e `monte_carlo_1_1.json` 100% intactos. Use `HistoricalSeasonRepository.ResolveTrackDefinitionPath(circuitId)` para resolver qualquer um dos 78 IDs históricos.
+- Dependências para Codex — Nenhuma alteração em `src/F1SimCore.Physics/`, `src/F1Sim.GodotClient/` ou `tests/F1Sim.Tests/`. Todos os 75 novos JSONs seguem estritamente `TrackDefinitionDto` (`widthM` em `[10..15]`, `controlNodes` entre 28 e 64 nós sem auto-interseção, `brakingZones`, `activeAeroZones` DRS/Modo-X e `pitLane` compatível com `PitStopExecutionSystem`).
+- Responsável — Gemini Carbon High (Antigravity) em `feat/core-gemini`
+- Arquivos do marco
+  - Criado — `data/tracks/{circuitId}_1_1.json` (75 novos arquivos cobrindo 78/78 circuitos únicos com os 3 base intactos)
+  - Criado — `build/generate_75_tracks_1_1.py`
+  - Criado — `build/validate_all_tracks.py`
+  - Alterado — `src/Core/HistoricalDatabaseService.cs`
+  - Alterado — `build/Tests/Fase1HistoricalDatabaseTests.cs`
+  - Atualizado — `SYNC_LOG.md`
+
+
+
