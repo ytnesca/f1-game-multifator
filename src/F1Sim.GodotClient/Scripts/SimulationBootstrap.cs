@@ -44,6 +44,7 @@ public partial class SimulationBootstrap : Node3D
     private readonly VehiclePhysicsState[] _vehiclesBuffer = new VehiclePhysicsState[20];
     private readonly DriverCommandStruct[] _commandsBuffer = new DriverCommandStruct[20];
     private int _activeGridCarCount = 8;
+    private bool _standingStartLights;
 
     private TrackBakedLookup _bakedTrack;
     private WeatherTrackLutState _weatherLut;
@@ -123,19 +124,19 @@ public partial class SimulationBootstrap : Node3D
             _udpTelemetry = null;
         }
 
-        RebuildTrackAndGridSession(standingStartLights: false);
+        if (GameAppState.HasRaceSelection)
+        {
+            ConfigureSelectedRace(GameAppState.Current);
+            StartGameMode(ActiveGameMode.QuickRace3LapsWarmTires);
+        }
+        else RebuildTrackAndGridSession(standingStartLights: false);
         _hudUi.BindSimulation(this);
 
         // Automated CLI Smoke-Test Gate (`-- --smoke-test`)
-        foreach (string arg in OS.GetCmdlineUserArgs())
-        {
-            if (arg == "--smoke-test")
-            {
-                ExecuteHeadlessSmokeTestAndQuit();
-                return;
-            }
-        }
+        if (ScreenRouter.HasArg("--smoke-test")) ExecuteHeadlessSmokeTestAndQuit();
     }
+
+    public override void _ExitTree() => _udpTelemetry?.Dispose();
 
     public override void _PhysicsProcess(double delta)
     {
@@ -276,6 +277,7 @@ public partial class SimulationBootstrap : Node3D
 
     public void SelectTrackAndRebuild(int trackIndex)
     {
+        _selectedRound = null;
         CurrentTrackIndex = System.Math.Clamp(trackIndex, 0, _tracksList.Count - 1);
         RebuildTrackAndGridSession(standingStartLights: CurrentMode != ActiveGameMode.FreePracticeHotlap);
         _hudUi?.ShowToast($"Circuito 1:1 carregado: {CurrentTrackDto.IpSafeOfficialNamePtBr} ({_bakedTrack.TotalLengthMeters:F1} m)");
@@ -288,7 +290,7 @@ public partial class SimulationBootstrap : Node3D
         _trackBuilder3D.UploadWeatherLutTexture(in _weatherLut);
 
         // Weather-Intelligent Auto-Preset Suggestion
-        if (condition != WeatherCondition.Dry)
+        if (_weatherLut.Condition != WeatherCondition.Dry)
         {
             ApplySetupPreset(SetupPresetKind.WetWeather_Safe);
             _hudUi?.ShowToast($"Clima alterado para {condition}: Preset de Chuva & Pneus de Chuva aplicados automaticamente!");
@@ -302,7 +304,7 @@ public partial class SimulationBootstrap : Node3D
     public void ApplyHardwareTier(HardwareBudgetTier tier)
     {
         FrameGovernor.ApplyProfile(tier, WorldSubViewport3D, _sunLight, _worldEnvironment);
-        RebuildTrackAndGridSession(standingStartLights: false);
+        // Keep the running grid intact. The new car budget applies at the next start.
         _hudUi?.ShowToast($"Perfil aplicado: {FrameGovernor.GetProfileBadgePtBr()} (Escala 3D: {FrameGovernor.Current3DScale * 100f:F0}%, HUD 100% Nativo)");
     }
 
@@ -341,6 +343,7 @@ public partial class SimulationBootstrap : Node3D
                 _challengeCursor++;
                 ResetSeasonOverride();
                 CurrentEraIndex = ch.EraIndex;
+                _selectedRound = null;
                 CurrentTrackIndex = ch.TrackIndex;
                 ActiveObjectiveBannerPtBr = $"{ch.TitlePtBr} (Alvo {ch.TargetLapSec:F1}s): {ch.NarrativePtBr}";
                 RebuildTrackAndGridSession(standingStartLights: false, overrideGridCars: 4);
@@ -387,7 +390,7 @@ public partial class SimulationBootstrap : Node3D
         {
             EraId = CurrentEraDto.EraId,
             TrackId = CurrentTrackDto.TrackId,
-            DriverTag = "PilotoLocal",
+            DriverTag = $"#{PlayerDriverNumber} {PlayerDriverName}",
             LapTimeMilliseconds = (uint)(System.Math.Max(15f, _vehiclesBuffer[0].CurrentLapTimeSec) * 1000f),
             IsOfficialStockPhysics = _bakedEras[CurrentEraIndex].IsOfficialStock,
             ControlScheme = InputAndCamera.ActiveControlScheme,
@@ -412,6 +415,8 @@ public partial class SimulationBootstrap : Node3D
         var snapshot = new
         {
             SavedAtUtc = DateTime.UtcNow,
+            PlayerDriverName,
+            PlayerDriverNumber,
             EraId = CurrentEraDto.EraId,
             TrackId = CurrentTrackDto.TrackId,
             CurrentLap = _vehiclesBuffer[0].CurrentLap,
@@ -426,6 +431,7 @@ public partial class SimulationBootstrap : Node3D
 
     private void RebuildTrackAndGridSession(bool standingStartLights, int? overrideGridCars = null)
     {
+        _standingStartLights = standingStartLights;
         RefreshDevelopedProfile();
         bool isMobileLod = FrameGovernor.CurrentTier != HardwareBudgetTier.PcDesktopUltra_240HzAll20;
         _bakedTrack = TrackSplineCompiler.Compile1To1(CurrentTrackDto, 1.25f);
@@ -446,13 +452,15 @@ public partial class SimulationBootstrap : Node3D
         if (CurrentMode == ActiveGameMode.FreePracticeHotlap) defaultCars = 1;
         _activeGridCarCount = System.Math.Clamp(overrideGridCars ?? defaultCars, 1, FrameGovernor.MaxRecommendedGridCars);
 
+        if (_teamProfiles.Length > 0)
+            _activeGridCarCount = System.Math.Min(_activeGridCarCount, _teamProfiles.Length * 2);
+
         foreach (var oldCar in _carNodes3D)
             oldCar.QueueFree();
         _carNodes3D.Clear();
         _ghostCarNode3D?.QueueFree();
         _ghostCarNode3D = null;
 
-        ref readonly EraBakedConfig eraBaked = ref _bakedEras[CurrentEraIndex];
         AssistSettingsStruct playerAssists = PlayerAids.SolverSettings;
         _warningsAtLapStart = 0;
 
@@ -463,24 +471,28 @@ public partial class SimulationBootstrap : Node3D
                 ? SetupPresetKind.MaxDownforce_Urban
                 : SetupPresetKind.Balanced_AllRound);
 
+        if (_weatherLut.Condition != WeatherCondition.Dry) autoPreset = SetupPresetKind.WetWeather_Safe;
+
         uint[] aiTeamColors = { 0xD81820, 0x1E5BC6, 0xFF8000, 0x00A19B, 0x154734, 0xE6C229, 0xF2F4F7, 0x8B0000 };
         bool desktopVfx = FrameGovernor.CurrentTier == HardwareBudgetTier.PcDesktopUltra_240HzAll20;
 
         for (int i = 0; i < _activeGridCarCount; i++)
         {
             bool isPlayer = i == 0;
+            int eraIndex = GridEraIndex(i);
+            ref readonly EraBakedConfig eraBaked = ref _bakedEras[eraIndex];
             GarageSetupStruct setup = GarageSetupStruct.CreatePreset(in eraBaked, autoPreset);
-            _vehiclesBuffer[i] = VehiclePhysicsState.Create(i + 1, CurrentEraIndex, in eraBaked, isPlayer, in setup, isPlayer ? playerAssists : AssistSettingsStruct.ProAuthentic);
+            _vehiclesBuffer[i] = VehiclePhysicsState.Create(i + 1, eraIndex, in eraBaked, isPlayer, in setup, isPlayer ? playerAssists : AssistSettingsStruct.ProAuthentic);
 
             float gridSlotDistM = _bakedTrack.WrapDistance(_bakedTrack.TotalLengthMeters - 18f - i * 8.5f);
             float gridLateralM = i == 0 ? 0f : ((i % 2 == 0) ? -2.4f : 2.4f);
             float rollingSpeedMps = standingStartLights ? 0f : 32f;
             _vehiclesBuffer[i].PlaceOnTrack(in eraBaked, in _bakedTrack, in _weatherLut, gridSlotDistM, gridLateralM, rollingSpeedMps);
-            if (!isPlayer) ApplyOpponentTeam(ref _vehiclesBuffer[i], i);
 
             var carNode = new ProceduralCarNode3D { Name = $"Monoposto_{i:00}" };
-            uint? customColor = isPlayer ? null : aiTeamColors[i % aiTeamColors.Length];
-            carNode.BuildForEra(CurrentEraDto, desktopVfx && i < 4, isGhostVisual: false, customPrimaryHex: customColor);
+            uint? customColor = isPlayer || _teamProfiles.Length != 0 ? null : aiTeamColors[i % aiTeamColors.Length];
+            var profile = eraIndex == CurrentEraIndex ? CurrentEraDto : _teamProfiles[eraIndex - ErasCatalog.Eras.Count];
+            carNode.BuildForEra(profile, desktopVfx && i < 4, isGhostVisual: false, customPrimaryHex: customColor);
             _world3DRoot.AddChild(carNode);
             carNode.SyncInterpolatedPose(in _vehiclesBuffer[i], 1f);
             _carNodes3D.Add(carNode);
@@ -542,7 +554,7 @@ public partial class SimulationBootstrap : Node3D
         {
             EraId = CurrentEraDto.EraId,
             TrackId = CurrentTrackDto.TrackId,
-            DriverTag = "PilotoLocal",
+            DriverTag = $"#{PlayerDriverNumber} {PlayerDriverName}",
             LapTimeMilliseconds = (uint)(lapTimeSec * 1000f),
             IsOfficialStockPhysics = _bakedEras[CurrentEraIndex].IsOfficialStock,
             ControlScheme = InputAndCamera.ActiveControlScheme,
@@ -708,6 +720,14 @@ public partial class SimulationBootstrap : Node3D
         {
             using var fa = Godot.FileAccess.Open(resPath, Godot.FileAccess.ModeFlags.Read);
             return fa.GetAsText();
+        }
+
+        // Standalone exports may omit loose JSON files from the PCK.
+        using Stream? embedded = typeof(GameAppState).Assembly.GetManifestResourceStream("Catalog/" + diskRelative["data/".Length..]);
+        if (embedded != null)
+        {
+            using var reader = new StreamReader(embedded);
+            return reader.ReadToEnd();
         }
 
         string[] candidates =

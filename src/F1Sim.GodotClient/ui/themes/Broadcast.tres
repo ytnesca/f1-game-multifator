@@ -1,0 +1,16 @@
+[gd_resource type="Theme" load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://ui/themes/Barlow-Medium.ttf" id="1_regular"]
+[ext_resource type="FontFile" path="res://ui/themes/Barlow-Bold.ttf" id="2_bold"]
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[resource]
+default_font = ExtResource("1_regular")
+default_font_size = 23
+Label/colors/font_color = Color(0.96, 0.975, 1, 1)
+Button/fonts/font = ExtResource("2_bold")
+Button/styles/focus = SubResource("Empty")
+CheckButton/styles/focus = SubResource("Empty")
+CheckBox/styles/focus = SubResource("Empty")
+OptionButton/styles/focus = SubResource("Empty")

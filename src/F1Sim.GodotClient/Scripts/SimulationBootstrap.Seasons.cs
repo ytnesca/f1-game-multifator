@@ -1,12 +1,16 @@
 using System;
+using F1Sim.Core;
 using F1SimCore.Physics.Config;
 using F1SimCore.Physics.Physics;
+using F1SimCore.Physics.Track;
 using F1SimCore.Physics.Weather;
 
 namespace F1Sim.GodotClient.Scripts;
 
 public partial class SimulationBootstrap
 {
+    private CalendarRoundDto? _selectedRound;
+    private EraPhysicsConfig[] _teamProfiles = Array.Empty<EraPhysicsConfig>();
     private EraPhysicsConfig? _eraBeforeSeason;
     private EraBakedConfig _originalBaked;
     private bool _developmentPending;
@@ -14,6 +18,27 @@ public partial class SimulationBootstrap
     public int SelectedTeam { get; private set; } = 1;
     public bool GolfSelected { get; private set; }
     public float PracticeDevelopment { get; private set; }
+    public string PlayerDriverName { get; private set; } = "Piloto local";
+    public int PlayerDriverNumber { get; private set; } = 1;
+    public ref readonly EraBakedConfig PlayerEra => ref _bakedEras[CurrentEraIndex];
+
+    private void ConfigureSelectedRace(GameAppState app)
+    {
+        _selectedRound = app.Repository.GetCalendar(app.Year).Rounds[app.RoundIndex];
+        var track = TrackDefinitionDto.LoadFromFile(app.Repository.ResolveTrackDefinitionPath(_selectedRound.CircuitId));
+        int index = _tracksList.FindIndex(item => item.TrackId == track.TrackId);
+        if (index < 0)
+        {
+            index = _tracksList.Count;
+            _tracksList.Add(track);
+        }
+        else _tracksList[index] = track;
+        CurrentTrackIndex = index;
+        _weatherLut.Condition = app.Weather;
+        ConfigureSeason(app.Year, app.TeamIndex + 1, 0f, golf: false);
+        PlayerDriverName = app.DriverName;
+        PlayerDriverNumber = app.DriverNumber;
+    }
 
     private void ResetSeasonOverride()
     {
@@ -21,6 +46,7 @@ public partial class SimulationBootstrap
         ErasCatalog.Eras[CurrentEraIndex] = _eraBeforeSeason;
         _bakedEras[CurrentEraIndex] = _originalBaked;
         _eraBeforeSeason = null;
+        _teamProfiles = Array.Empty<EraPhysicsConfig>();
         GolfSelected = false;
         _developmentPending = false;
         PracticeDevelopment = 0f;
@@ -28,39 +54,51 @@ public partial class SimulationBootstrap
 
     public void SelectSeasonAndRebuild(int year, int team = 1, float upgrades = 0f, bool golf = false)
     {
+        ConfigureSeason(year, team, upgrades, golf);
+        RebuildTrackAndGridSession(standingStartLights: CurrentMode != ActiveGameMode.FreePracticeHotlap);
+        _hudUi.ShowToast(CurrentEraDto.EraTitlePtBr);
+    }
+
+    private void ConfigureSeason(int year, int team, float upgrades, bool golf)
+    {
         ResetSeasonOverride();
         int index = ErasCatalog.Eras.FindIndex(e => year >= e.YearStart && year <= e.YearEnd);
         if (index < 0) throw new ArgumentOutOfRangeException(nameof(year));
-        var basis = ErasCatalog.Eras[index];
-        var profile = golf ? SeasonProfiles.GolfGti() : SeasonProfiles.Formula(basis, year, team, upgrades);
+
+        EraPhysicsConfig profile;
+        if (golf) profile = SeasonProfiles.GolfGti();
+        else
+        {
+            // Resolve every constructor against the unchanged era, then install the player's override.
+            var repository = GameAppState.Current.Repository;
+            var constructors = repository.GetSeason(year).Constructors;
+            team = Math.Clamp(team, 1, constructors.Count);
+            int first = ErasCatalog.Eras.Count;
+            _teamProfiles = new EraPhysicsConfig[constructors.Count];
+            Array.Resize(ref _bakedEras, first + constructors.Count);
+            for (int i = 0; i < constructors.Count; i++)
+            {
+                _teamProfiles[i] = repository.BuildAnnualConstructorCarConfig(ErasCatalog, year,
+                    constructors[i].ConstructorId, i == team - 1 ? upgrades : 0f);
+                _bakedEras[first + i] = _teamProfiles[i].BakeToZeroAllocStruct(isOfficialStock: false);
+            }
+            profile = _teamProfiles[team - 1];
+        }
+
         CurrentEraIndex = index;
         SelectedYear = year;
         SelectedTeam = team;
         GolfSelected = golf;
-        _eraBeforeSeason = basis;
+        _eraBeforeSeason = ErasCatalog.Eras[index];
         _originalBaked = _bakedEras[index];
         PracticeDevelopment = golf ? 0f : upgrades;
         ErasCatalog.Eras[index] = profile;
         _bakedEras[index] = profile.BakeToZeroAllocStruct(isOfficialStock: false);
-        if (!golf)
-        {
-            // Additional indices address immutable team variants, not menu entries.
-            int count = SeasonProfiles.TeamCount(year);
-            int first = ErasCatalog.Eras.Count;
-            Array.Resize(ref _bakedEras, first + count);
-            for (int i = 0; i < count; ++i)
-                _bakedEras[first + i] = SeasonProfiles.Formula(basis, year, i + 1).BakeToZeroAllocStruct(false);
-        }
-        RebuildTrackAndGridSession(standingStartLights: CurrentMode != ActiveGameMode.FreePracticeHotlap);
-        _hudUi.ShowToast(profile.EraTitlePtBr);
     }
 
-    private void ApplyOpponentTeam(ref VehiclePhysicsState vehicle, int slot)
-    {
-        if (_eraBeforeSeason == null || GolfSelected) return;
-        int team = (SelectedTeam - 1 + slot / 2) % SeasonProfiles.TeamCount(SelectedYear);
-        vehicle.EraIndex = ErasCatalog.Eras.Count + team;
-    }
+    private int GridEraIndex(int slot) => slot == 0 || _teamProfiles.Length == 0
+        ? CurrentEraIndex
+        : ErasCatalog.Eras.Count + (SelectedTeam - 1 + slot / 2) % _teamProfiles.Length;
 
     private void OnPracticeCompleted()
     {
@@ -72,14 +110,53 @@ public partial class SimulationBootstrap
     private void RefreshDevelopedProfile()
     {
         if (!_developmentPending || _eraBeforeSeason == null || GolfSelected) return;
-        var profile = SeasonProfiles.Formula(_eraBeforeSeason, SelectedYear, SelectedTeam, PracticeDevelopment);
-        ErasCatalog.Eras[CurrentEraIndex] = profile;
+        var repository = GameAppState.Current.Repository;
+        string id = repository.GetSeason(SelectedYear).Constructors[SelectedTeam - 1].ConstructorId;
+        var profile = repository.BuildAnnualProportionalCarConfig(SelectedYear, id, PracticeDevelopment);
+        _teamProfiles[SelectedTeam - 1] = ErasCatalog.Eras[CurrentEraIndex] = profile;
         _bakedEras[CurrentEraIndex] = profile.BakeToZeroAllocStruct(isOfficialStock: false);
+        _bakedEras[ErasCatalog.Eras.Count + SelectedTeam - 1] = _bakedEras[CurrentEraIndex];
         _developmentPending = false;
     }
 
     private void ConfigureClimate(ref WeatherTrackLutState weather)
     {
-        weather.ApplyCircuitClimate(CurrentTrackDto.TrackId);
+        if (_selectedRound == null)
+        {
+            weather.ApplyCircuitClimate(CurrentTrackDto.TrackId);
+            return;
+        }
+        bool dryOnly = _selectedRound.RainDisabled || _selectedRound.CircuitId is "losail" or "yas_marina";
+        weather = GameAppState.Current.Repository.SampleGeographicWeatherForGrandPrix(
+            _selectedRound.CircuitId, _selectedRound.Month, 0f, dryOnly ? WeatherCondition.Dry : weather.Condition);
+    }
+
+    public bool TryOrderPit(TireCompoundType next, bool repair, float wingScale, float refuelKg, out string reason)
+    {
+        ref var car = ref _vehiclesBuffer[0];
+        if (_bakedTrack.IsFlatProvingGround || _bakedTrack.PitEntryM == _bakedTrack.PitExitM ||
+            _bakedTrack.PitSpeedLimitMps <= 0f || car.Damage.IsTerminalFailure || car.IsRetiredDnf)
+        {
+            reason = "Parada indisponível nesta pista ou para este carro.";
+            return false;
+        }
+        // The UI chooses an absolute front-wing setting. Core validates a change per stop.
+        float delta = Math.Clamp(wingScale, 0.70f, 1.35f) - car.Setup.FrontWingScale;
+        if (!GameAppState.Current.Repository.TryBuildValidatedPitStopOrder(in PlayerEra,
+                next, repair, delta, refuelKg, out var order, out reason)) return false;
+
+        uint seed = car.FailureSeed ^ (uint)car.CarId ^ ((uint)car.PitStop.PitStopsCompleted * 0x9e3779b9u);
+        if (PitStopExecutionSystem.TryRequestStop(ref car, in PlayerEra, in order, 0.02f, seed)) return true;
+        reason = "Já existe uma parada solicitada ou em andamento.";
+        return false;
+    }
+
+    public void RestartRace()
+    {
+        _sessionElapsedSec = 0f;
+        _replayRing.Count = _replayRing.WriteIndex = 0;
+        _activeBestGhost = null;
+        _lastPlayerCmd = default;
+        RebuildTrackAndGridSession(_standingStartLights, _activeGridCarCount);
     }
 }

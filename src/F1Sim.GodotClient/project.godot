@@ -7,7 +7,8 @@ config_version=5
 config/name="F1 Simulador Histórico & Moderno (1950-2026)"
 config/description="Simulador Realista Zero-Allocation 120Hz/240Hz de Fórmula 1 (1950-2026) com Circuitos 1:1 (PC + Mobile Offline)"
 config/version="2.0.0"
-run/main_scene="res://Scenes/MainSimulation.tscn"
+config/quit_on_go_back=false
+run/main_scene="res://ui/screens/SplashEntry.tscn"
 config/features=PackedStringArray("4.3", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -19,6 +20,7 @@ driver/mix_rate=44100
 
 window/size/viewport_width=1600
 window/size/viewport_height=900
+window/handheld/orientation=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
@@ -51,3 +53,7 @@ lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/size.mobile=1024
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/msaa_3d.mobile=0
+
+[internationalization]
+
+locale/fallback="pt_BR"

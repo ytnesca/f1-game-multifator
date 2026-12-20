@@ -8,5 +8,17 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\F1SimCore.Physics\F1SimCore.Physics.csproj" />
+    <ProjectReference Include="..\Core\F1Sim.Core.csproj" />
+    <ProjectReference Include="..\Career\F1Sim.Career.csproj" />
+    <ProjectReference Include="..\ModularDownload\F1Sim.ModularDownload.csproj" />
+    <ProjectReference Include="..\EconomySocial\F1Sim.EconomySocial.csproj" />
+    <ProjectReference Include="..\StorePremium\F1Sim.StorePremium.csproj" />
+    <ProjectReference Include="..\TrophiesCollection\F1Sim.TrophiesCollection.csproj" />
+    <ProjectReference Include="..\Mods\F1Sim.Mods.csproj" />
+    <ProjectReference Include="..\NetworkReady\F1Sim.NetworkReady.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Godot exports do not include files outside res://. Preserve the repository layout for Core. -->
+    <EmbeddedResource Include="../../data/**/*.json" LogicalName="Catalog/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
