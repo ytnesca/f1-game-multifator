@@ -68,16 +68,16 @@ public static class AssistPanel
         return file.Save(FileName) == Error.Ok;
     }
 
-    public static Control Create(Action back) => Create(back, null);
+    public static Control Create(Action? back) => Create(back, null);
 
-    public static Control Create(Action back, SimulationBootstrap? sim)
+    public static Control Create(Action? back, SimulationBootstrap? sim)
     {
         bool mobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
         var aids = sim?.PlayerAids ?? Load(DrivingAssists.Defaults(mobile));
         var content = Broadcast.VBox(12);
         content.Name = "AssistPanel";
         content.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        content.AddChild(Broadcast.Text("Assistências de pilotagem", 32, Broadcast.White, true));
+        if (back != null) content.AddChild(Broadcast.Text("Assistências de pilotagem", 32, Broadcast.White, true));
 
         var actions = Broadcast.HBox();
         content.AddChild(actions);
@@ -111,8 +111,8 @@ public static class AssistPanel
             return button;
         }
 
-        actions.AddChild(ActionButton("EnableAll", "Ativar todas", () => { aids = DrivingAssists.All; Refresh(true); }));
-        actions.AddChild(ActionButton("DisableAll", "Desativar todas", () => { aids = default; Refresh(true); }));
+        actions.AddChild(ActionButton("EnableAll", "Ativar tudo", () => { aids = DrivingAssists.All; Refresh(true); }));
+        actions.AddChild(ActionButton("DisableAll", "Desativar tudo", () => { aids = default; Refresh(true); }));
 
         var scroll = new ScrollContainer
         {
@@ -152,10 +152,13 @@ public static class AssistPanel
         content.AddChild(footer);
         status.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         footer.AddChild(status);
-        var close = ActionButton("Back", "Voltar", back);
-        close.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
-        close.CustomMinimumSize = new Vector2(190, 56);
-        footer.AddChild(close);
+        if (back != null)
+        {
+            var close = ActionButton("Back", "Voltar", back);
+            close.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+            close.CustomMinimumSize = new Vector2(190, 56);
+            footer.AddChild(close);
+        }
         Refresh(false);
         return content;
     }

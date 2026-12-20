@@ -12,7 +12,7 @@ public static class ScreenRouter
 
     public static void Go(Node source, string screen)
     {
-        if (screen == "MainMenu") GameAppState.Current.Racing = false;
+        if (screen is "MainMenu" or "CareerHub" or "SessionStepWizard") GameAppState.Current.LeaveRace();
         Change(source, $"res://ui/screens/{screen}.tscn");
     }
 

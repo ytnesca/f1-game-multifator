@@ -31,7 +31,7 @@ public sealed class MultiSchemeInputAndCameraDirector
     public HaloCockpitVisibility HaloMode { get; set; } = HaloCockpitVisibility.SemiTransparent22Percent;
     public int SpectatorTargetCarIndex { get; set; }
 
-    private const string TouchConfig = "user://touch.cfg";
+    internal const string TouchConfig = "user://touch.cfg";
     private readonly bool _mobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
     private bool _analog;
     public TrackTouchInput Touch { get; } = new();
@@ -44,6 +44,7 @@ public sealed class MultiSchemeInputAndCameraDirector
             _analog = value;
             Touch.Reset();
             using var prefs = new ConfigFile();
+            prefs.Load(TouchConfig);
             prefs.SetValue("mobile", "analog_side_throttle", value);
             if (prefs.Save(TouchConfig) != Error.Ok)
                 GD.PushWarning("Não foi possível salvar a configuração do acelerador lateral.");
@@ -61,6 +62,8 @@ public sealed class MultiSchemeInputAndCameraDirector
     public float GyroLowPassAlpha { get; set; } = 0.18f;
     public float GyroSensitivity { get; set; } = 1.75f;
 
+    private readonly float _steeringResponse;
+    private readonly float _gamepadDeadzone;
     private float _smoothedSteer;
     private float _filteredGyroTilt;
     private bool _prevShiftUpKey;
@@ -73,10 +76,20 @@ public sealed class MultiSchemeInputAndCameraDirector
     public MultiSchemeInputAndCameraDirector()
     {
         ActiveControlScheme = _mobile ? ControlInputTag.MobileCasual2Buttons : ControlInputTag.PcKeyboard;
-        if (!_mobile) return;
         using var prefs = new ConfigFile();
-        if (prefs.Load(TouchConfig) == Error.Ok)
-            _analog = prefs.GetValue("mobile", "analog_side_throttle", false).AsBool();
+        prefs.Load(TouchConfig);
+        _steeringResponse = ReadSetting(prefs, "pc", "steering_response", 1f, 0.5f, 1.5f);
+        _gamepadDeadzone = ReadSetting(prefs, "pc", "gamepad_deadzone", 0.07f, 0f, 0.30f);
+        if (!_mobile) return;
+        _analog = prefs.GetValue("mobile", "analog_side_throttle", false).AsBool();
+        MobilePedalScale = ReadSetting(prefs, "mobile", "pedal_scale", 1f, 0.85f, 1.25f);
+        GyroSensitivity = ReadSetting(prefs, "mobile", "gyro_sensitivity", 1.75f, 0.5f, 3f);
+    }
+
+    internal static float ReadSetting(ConfigFile prefs, string section, string key, float fallback, float min, float max)
+    {
+        float value = prefs.GetValue(section, key, fallback).AsSingle();
+        return float.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;
     }
 
     public DriverCommandStruct SampleDriverCommand(
@@ -110,7 +123,7 @@ public sealed class MultiSchemeInputAndCameraDirector
         {
             int dev = connectedPads[0];
             float padSteer = Input.GetJoyAxis(dev, JoyAxis.LeftX);
-            if (MathF.Abs(padSteer) > 0.07f)
+            if (MathF.Abs(padSteer) > _gamepadDeadzone)
             {
                 rawSteer = padSteer;
                 if (ActiveControlScheme is ControlInputTag.PcKeyboard or ControlInputTag.MobileCasual2Buttons)
@@ -154,6 +167,7 @@ public sealed class MultiSchemeInputAndCameraDirector
             float highSpeedClamp = System.Math.Clamp(1.0f - (currentSpeedKph / 380f) * 0.56f, 0.36f, 1.0f);
             float target = rawSteer * highSpeedClamp;
             float rate = MathF.Abs(target) > MathF.Abs(_smoothedSteer) ? 7.2f : 11.5f;
+            if (ActiveControlScheme == ControlInputTag.PcKeyboard) rate *= _steeringResponse;
             _smoothedSteer = Mathf.MoveToward(_smoothedSteer, target, rate * dt);
         }
         else

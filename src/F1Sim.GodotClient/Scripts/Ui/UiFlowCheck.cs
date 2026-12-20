@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using F1Sim.Core;
+using F1SimCore.Physics.Physics;
 using F1SimCore.Physics.Track;
 using F1SimCore.Physics.Weather;
 using Godot;
@@ -33,7 +34,9 @@ internal partial class UiFlowCheck : Node
 
     private async Task Press(string label, string? shot = null)
     {
-        var button = Buttons.SingleOrDefault(b => b.Name == label || b.Text == label);
+        var buttons = Buttons;
+        var button = buttons.SingleOrDefault(b => b.Name == label)
+            ?? buttons.SingleOrDefault(b => b.Text == label);
         if (button == null || button.Disabled)
             throw new InvalidOperationException($"Botão indisponível em {Scene.Name}: {label}");
         button.EmitSignal(BaseButton.SignalName.Pressed);
@@ -54,22 +57,28 @@ internal partial class UiFlowCheck : Node
             Check(texts.SequenceEqual(new[] { "Créditos", OfficialCreditsMetadata.RolePtBr,
                 OfficialCreditsMetadata.ProducerFullName }), "Créditos");
             await Press("Close");
-            foreach (string item in new[] { "Options", "Trophies", "Store", "Multiplayer" })
-            {
-                await Press(item);
-                if (item == "Multiplayer")
-                {
-                    await Press("Entrar na sala local");
-                    Check(GameAppState.Current.Lobby.ConnectedPlayers.Count == 1, "Sala local");
-                }
-                await Press("Close");
-            }
+            CheckModArchive();
+            await CheckSettings();
+            await CheckLobby();
+            await CheckGallery();
+            await CheckGarage();
             Check(RaceHud.Speed(-0.49f) == 0 && RaceHud.Speed(0.5f) == 1, "Arredondamento de velocidade");
             CheckCircuits(GameAppState.Current.Repository);
             await CheckRace(2026);
             await CheckRace(2004);
             await CheckRace(1950);
-            GD.Print("[UI-TEST-OK] 8 telas, créditos, 77 temporadas, clima, pilotos, 3 HUDs, assistências e boxes.");
+            await CheckCareer();
+            await CheckStore();
+            await CheckReserveSeason();
+            await CheckCollectionTrial();
+            await CheckMobileStorage();
+            // Allow native resources from the many test scenes to drain before Mono shuts down.
+            GetTree().UnloadCurrentScene();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print("[UI-TEST-OK] 16 telas, lobby 20/20, 77 temporadas, 78 circuitos, 3 HUDs, carreira, retomada e carteiras.");
             GetTree().Quit();
         }
         catch (Exception error)
@@ -97,6 +106,7 @@ internal partial class UiFlowCheck : Node
         bool modern = year == 2026;
         var app = GameAppState.Current;
         await Press("Play");
+        await Press("Detailed");
         Check(Scene is SeasonSelection && Choices == 77, "Temporadas");
         await Press($"Choice{2026 - year}", modern ? "06-temporada" : null);
         await Press("Continue");
@@ -130,8 +140,23 @@ internal partial class UiFlowCheck : Node
         name.EmitSignal(LineEdit.SignalName.TextChanged, "   ");
         Check(Buttons.Single(b => b.Name == "Continue").Disabled, "Bloqueio de perfil em branco");
         await Press("Choice0");
-        await Press("Continue", $"04-hud-{year}");
+        await Press("Continue", modern ? "15-sessao" : null);
+        Check(Scene is SessionStepWizard, "Seleção detalhada no assistente");
+        await Press("WizardNext", modern ? "15-clima" : null);
+        if (modern)
+            Check(!Buttons.Any(b => b.Name == "LightDrizzle" || b.Name == "HeavyRain"),
+                "Resumo climático em Yas Marina");
+        await Press("WizardNext");
+        await Press("DamageReduced");
+        await Press("Hard", modern ? "15-regras" : null);
+        Field<HSlider>("SessionLaps").Value = 5;
+        await Press("WizardNext", modern ? "15-resumo" : null);
+        Check(app.Laps == 5 && app.Difficulty == "Difícil" && app.DamageMode == DamageSimulationMode.Reduced,
+            "Regras da sessão");
+        await AwaitPackages();
+        await Press("WizardLaunch", $"04-hud-{year}");
         var sim = (SimulationBootstrap)Scene;
+        Check(sim.PlayerVehicle.DamageMode == DamageSimulationMode.Reduced, "Danos reduzidos na pista");
         Check(sim.PlayerEra.YearStart == year && sim.PlayerDriverName == drivers[0].FullName
             && sim.PlayerDriverNumber == drivers[0].CarNumber && sim.SelectedTeam == app.TeamIndex + 1
             && sim.WeatherLut.Condition == app.Weather, $"Grid de {year}");

@@ -12,7 +12,7 @@ using Godot;
 namespace F1Sim.GodotClient.Scripts;
 
 /// <summary>Session services and the pending grid selection survive Godot scene changes.</summary>
-public sealed class GameAppState
+public sealed partial class GameAppState
 {
     private static GameAppState? _current;
     public static GameAppState Current => _current ??= new GameAppState();
@@ -28,8 +28,8 @@ public sealed class GameAppState
 
     public string DataDirectory => Repository.DataDirectory;
     public HistoricalSeasonRepository Repository { get; }
-    public EthicalPremiumStoreService Store { get; }
-    public TrophiesAndTeamGiftCollectionService Trophies { get; }
+    public EthicalPremiumStoreService Store { get; private set; }
+    public TrophiesAndTeamGiftCollectionService Trophies { get; private set; }
     public MobileModularDownloadManager Downloads { get; }
     public ModManagerService Mods { get; }
     private SessionLobbyService? _lobby;
@@ -42,18 +42,22 @@ public sealed class GameAppState
                 _lobby = new SessionLobbyService("local", Year, circuit, OnlineLobbyVehicleClass.HistoricalOrModernF1Grid);
             return _lobby;
         }
+        set => _lobby = value;
     }
 
-    private GameAppState()
+    private GameAppState(bool reloadTest = false)
     {
-        bool mobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile");
+        bool mobile = OS.GetName() is "Android" or "iOS" || OS.HasFeature("mobile") ||
+            (Testing && ScreenRouter.HasArg("--mobile-packages"));
         Repository = new HistoricalSeasonRepository(ExtractCatalog(), maxCachedSeasonsInRam: mobile ? 2 : 4,
             isMobileBudget: mobile);
         Store = new EthicalPremiumStoreService(new PremiumCurrencyVault());
         Trophies = new TrophiesAndTeamGiftCollectionService(Repository);
         Downloads = new MobileModularDownloadManager(mobile ? PlatformDistributionKind.MobileModular
             : PlatformDistributionKind.PcFullInstallation, Repository);
-        Mods = new ModManagerService(ProjectSettings.GlobalizePath("user://mods"));
+        Mods = new ModManagerService(ProjectSettings.GlobalizePath(Testing ? "user://qa-mods" : "user://mods"));
+        SettingsAndPackages.Restore(Mods, Downloads);
+        if (!Testing || reloadTest) LoadSave();
         _ = Lobby;
     }
 

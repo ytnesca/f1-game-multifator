@@ -32,6 +32,7 @@ public partial class SplashEntry : Control
         _status.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(_status);
         CheckData();
+        Callable.From(() => GetTree().Root.AddChild(new PackageProgress())).CallDeferred();
         if (ScreenRouter.HasArg("--ui-test"))
             Callable.From(() => GetTree().Root.AddChild(new UiFlowCheck())).CallDeferred();
     }

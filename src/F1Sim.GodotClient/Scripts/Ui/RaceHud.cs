@@ -98,7 +98,7 @@ public partial class RaceHud : Control
         DrawRect(new Rect2(22, 33, 5, 73), Red);
         PrintAt(42, 54, $"#{_sim.PlayerDriverNumber}   {_sim.PlayerDriverName}", 25, White, 260, true);
         PrintAt(314, 53, $"{year}", 23, Muted, 90);
-        PrintAt(42, 95, $"VOLTA  {car.CurrentLap:00}", 22, Muted, 112);
+        PrintAt(42, 95, _sim.TargetLaps > 0 ? $"VOLTA {_sim.LapNumber}/{_sim.TargetLaps}" : $"VOLTA  {car.CurrentLap:00}", 22, Muted, 112);
         int ms = (int)MathF.Round(car.CurrentLapTimeSec * 1000);
         PrintAt(166, 95, $"{ms / 60000}:{ms / 1000 % 60:00}.{ms % 1000:000}", 27, White, 130);
         PrintAt(314, 95, $"PIT  {pit.PitStopsCompleted:00}", 21, Muted, 100);

@@ -126,8 +126,7 @@ public partial class SimulationBootstrap : Node3D
 
         if (GameAppState.HasRaceSelection)
         {
-            ConfigureSelectedRace(GameAppState.Current);
-            StartGameMode(ActiveGameMode.QuickRace3LapsWarmTires);
+            BeginSession(GameAppState.Current);
         }
         else RebuildTrackAndGridSession(standingStartLights: false);
         _hudUi.BindSimulation(this);
@@ -140,7 +139,7 @@ public partial class SimulationBootstrap : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_activeGridCarCount <= 0 || _hudUi.IsMenuOpen) return;
+        if (_activeGridCarCount <= 0 || _finished || _hudUi.IsMenuOpen) return;
 
         float dt = ZeroAllocPhysicsWorld.OuterDt;
         _sessionElapsedSec += dt;
@@ -154,7 +153,7 @@ public partial class SimulationBootstrap : Node3D
         // 2. Compute Zero-Allocation Physics-Based AI Commands for Remaining Grid Cars (Up to 19 Opponents)
         for (int i = 1; i < _activeGridCarCount; i++)
         {
-            float skill = 0.91f + (i % 5) * 0.018f;
+            float skill = Math.Clamp(0.91f + (i % 5) * 0.018f + _skillOffset, 0.5f, 1f);
             ZeroAllocPhysicsWorld.ComputeAiCommandZeroAlloc(
                 in _vehiclesBuffer[i],
                 in _bakedEras[_vehiclesBuffer[i].EraIndex],
@@ -201,6 +200,8 @@ public partial class SimulationBootstrap : Node3D
         // 6. Auto-Save .f1ghost on Completed Personal Best or Quick 3-Lap Race Finish!
         if (_vehiclesBuffer[0].CurrentLap > prevPlayerLap)
         {
+            // The grid sits just before the timing line. Crossing it on launch is not a completed lap.
+            if (_session != null && lapDuration > 20f) _completedLaps++;
             bool improvedBest = _vehiclesBuffer[0].BestLapTimeSec > 0.1f &&
                                 (prevBestLap <= 0.1f || _vehiclesBuffer[0].BestLapTimeSec <= prevBestLap + 0.001f);
             bool finishedQuick3Lap = CurrentMode == ActiveGameMode.QuickRace3LapsWarmTires && _vehiclesBuffer[0].CurrentLap > 3;
@@ -217,12 +218,14 @@ public partial class SimulationBootstrap : Node3D
                 OnPracticeCompleted();
             _warningsAtLapStart = PlayerVehicle.Sporting.TrackLimitWarnings;
         }
+        if (_session != null && (PlayerVehicle.IsRetiredDnf || _completedLaps >= TargetLaps)) _finished = true;
     }
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        if (!_hudUi.IsMenuOpen) HandleDesktopKeyboardShortcuts();
+        if (_finished) ShowResults();
+        if (!_finished && !_hudUi.IsMenuOpen) HandleDesktopKeyboardShortcuts();
 
         // 1. Govern 3D SubViewport Resolution Scale (65%–100%) with 15/90-frame Temporal Hysteresis!
         FrameGovernor.MonitorFrameAndGovern3DViewport(dt, WorldSubViewport3D, _sunLight);
@@ -482,13 +485,17 @@ public partial class SimulationBootstrap : Node3D
             int eraIndex = GridEraIndex(i);
             ref readonly EraBakedConfig eraBaked = ref _bakedEras[eraIndex];
             GarageSetupStruct setup = GarageSetupStruct.CreatePreset(in eraBaked, autoPreset);
+            if (isPlayer) ApplySelectedSetup(ref setup);
             _vehiclesBuffer[i] = VehiclePhysicsState.Create(i + 1, eraIndex, in eraBaked, isPlayer, in setup, isPlayer ? playerAssists : AssistSettingsStruct.ProAuthentic);
 
-            float gridSlotDistM = _bakedTrack.WrapDistance(_bakedTrack.TotalLengthMeters - 18f - i * 8.5f);
-            float gridLateralM = i == 0 ? 0f : ((i % 2 == 0) ? -2.4f : 2.4f);
+            if (_session != null) _vehiclesBuffer[i].DamageMode = _session.DamageMode;
+            int slot = StartSlot(i);
+            float gridSlotDistM = _bakedTrack.WrapDistance(_bakedTrack.TotalLengthMeters - 18f - slot * 8.5f);
+            float gridLateralM = slot == 0 ? 0f : ((slot % 2 == 0) ? -2.4f : 2.4f);
             float rollingSpeedMps = standingStartLights ? 0f : 32f;
             _vehiclesBuffer[i].PlaceOnTrack(in eraBaked, in _bakedTrack, in _weatherLut, gridSlotDistM, gridLateralM, rollingSpeedMps);
 
+            if (isPlayer && InCareer) _session!.Career!.ApplyPersistedComponentsToCar(ref _vehiclesBuffer[i]);
             var carNode = new ProceduralCarNode3D { Name = $"Monoposto_{i:00}" };
             uint? customColor = isPlayer || _teamProfiles.Length != 0 ? null : aiTeamColors[i % aiTeamColors.Length];
             var profile = eraIndex == CurrentEraIndex ? CurrentEraDto : _teamProfiles[eraIndex - ErasCatalog.Eras.Count];
@@ -747,7 +754,7 @@ public partial class SimulationBootstrap : Node3D
     {
         int[] anchors = { 0, 4, 7, 11 };
         Key[] anchorKeys = { Key.Key1, Key.Key2, Key.Key3, Key.Key4 };
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; _session == null && i < 4; i++)
         {
             bool down = Input.IsKeyPressed(anchorKeys[i]);
             if (down && !_prevAnchorKeys[i]) SelectEraAndRebuild(anchors[i]);

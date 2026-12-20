@@ -10,7 +10,7 @@ namespace F1Sim.GodotClient.Scripts;
 /// <summary>The simulation checks IsMenuOpen before stepping. UI remains responsive while stopped.</summary>
 public partial class PauseMenu : Control
 {
-    private enum Page { Pause, Options, Assists, Pit }
+    private enum Page { Pause, Options, Assists, Pit, Results }
     private Page _page;
     private SimulationBootstrap _sim = null!;
     private DualHudAndModalsPtBr _hud = null!;
@@ -47,7 +47,7 @@ public partial class PauseMenu : Control
     private VBoxContainer Header(string title)
     {
         var body = Broadcast.VBox(16);
-        body.AddChild(Broadcast.Text($"F1SIM     /     {_sim.PlayerEra.YearStart}     /     VOLTA {_sim.PlayerVehicle.CurrentLap:00}",
+        body.AddChild(Broadcast.Text($"F1SIM     /     {_sim.PlayerEra.YearStart}     /     VOLTA {_sim.LapNumber:00}",
             18, Broadcast.Red, true));
         body.AddChild(Broadcast.Text(title, 42, Broadcast.White, true));
         return body;
@@ -75,14 +75,44 @@ public partial class PauseMenu : Control
         Pair(body, Broadcast.Button("Opções", Options), Broadcast.Button("Garagem", () => { Hide(); _hud.ToggleGarageModal(); }));
         Pair(body, Broadcast.Button("Reiniciar", () => { _sim.RestartRace(); Hide(); }),
             Broadcast.Button("Sair para o menu", () => ScreenRouter.Go(this, "MainMenu")));
+        if (_sim.InCareer)
+        {
+            var save = Broadcast.Button("Salvar e voltar à carreira", _sim.SaveToCareerHub, true);
+            save.Name = "CareerSave";
+            body.AddChild(save);
+        }
         Replace(Page.Pause, body, 840);
     }
 
     public void Back()
     {
+        if (_page == Page.Results) return;
         if (_page == Page.Pause) Hide();
         else if (_page == Page.Assists) Options();
         else Open();
+    }
+
+    internal void Results(int position)
+    {
+        var app = GameAppState.Current;
+        var car = _sim.PlayerVehicle;
+        var body = Header(car.IsRetiredDnf ? "Abandono" : app.Mode == F1Sim.ModularDownload.SessionGameMode.TimeTrial
+            ? "Time Trial" : $"Chegada    /    P{position}");
+        body.AddChild(Broadcast.Text($"{app.DriverName}     /     {app.Year}", 25, Broadcast.White, true));
+        if (car.BestLapTimeSec > 0f)
+            body.AddChild(Broadcast.Text($"Melhor volta   {car.BestLapTimeSec:F3} s", 24, Broadcast.Green));
+        if (app.Mode == F1Sim.ModularDownload.SessionGameMode.Championship &&
+            app.RoundIndex + 1 < app.Repository.GetCalendar(app.Year).Rounds.Count)
+            body.AddChild(Broadcast.Button("Próxima etapa", () =>
+            {
+                app.RoundIndex++;
+                app.SelectedCompound = null;
+                app.Weather = F1SimCore.Physics.Weather.WeatherCondition.Dry;
+                ScreenRouter.Go(this, "SessionStepWizard");
+            }, true));
+        if (app.CareerRace) body.AddChild(Broadcast.Button("Voltar à carreira", () => ScreenRouter.Go(this, "CareerHub"), true));
+        body.AddChild(Broadcast.Button("Sair para o menu", () => ScreenRouter.Go(this, "MainMenu")));
+        Replace(Page.Results, body, 850);
     }
 
     internal void Assists() => Replace(Page.Assists, AssistPanel.Create(Back, _sim), 1100);
@@ -177,7 +207,7 @@ public partial class PauseMenu : Control
             Name = "NextCompound", FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 62)
         };
         compound.AddThemeFontSizeOverride("font_size", 23);
-        foreach (var candidate in _sim.CurrentEraDto.AllowedTireCompounds)
+        foreach (var candidate in _sim.PitChoices)
         {
             if (!era.AllowsCompound(candidate)) continue;
             compound.AddItem(RaceHud.CompoundName(candidate), (int)candidate);

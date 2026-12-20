@@ -56,6 +56,8 @@ public partial class DualHudAndModalsPtBr
         RefreshTouchOverlay();
     }
 
+    public void ShowResults(int position) => _pause.Results(position);
+
     private void NavigateBack()
     {
         if (_garageModal.Visible) ToggleGarageModal();

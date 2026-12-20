@@ -1,9 +1,5 @@
 using System;
 using F1Sim.Core;
-using F1Sim.NetworkReady;
-using F1Sim.StorePremium;
-using F1Sim.TrophiesCollection;
-using F1SimCore.Physics.Streaming;
 using Godot;
 
 namespace F1Sim.GodotClient.Scripts;
@@ -28,11 +24,11 @@ public partial class MainMenu : Control
         menu.AddChild(new Control { CustomMinimumSize = new(0, 26) });
         (string Id, string Label, Action Open)[] entries =
         [
-            ("Play", "Jogar", () => ScreenRouter.Go(this, "SeasonSelection")),
-            ("Multiplayer", "Multiplayer", Lobby),
-            ("Options", "Opções", Options),
-            ("Trophies", "Troféus e premiações", Trophies),
-            ("Store", "Loja", Store),
+            ("Play", "Jogar", Play),
+            ("Multiplayer", "Multiplayer", () => ScreenRouter.Go(this, "MultiplayerLobby")),
+            ("Options", "Opções", () => ScreenRouter.Go(this, "SettingsAndPackages")),
+            ("Trophies", "Troféus e premiações", () => ScreenRouter.Go(this, "TrophyAndVehicleCollection")),
+            ("Store", "Loja", () => ScreenRouter.Go(this, "PremiumStore")),
             ("Credits", "Créditos", Credits)
         ];
         for (int i = 0; i < entries.Length; i++)
@@ -155,97 +151,25 @@ public partial class MainMenu : Control
         Back(box);
     }
 
-    private void Options()
+    private void Play()
     {
-        var box = Dialog("Opções");
-        box.AddChild(Broadcast.Button("Assistências de pilotagem",
-            () => OpenModal(1150).AddChild(AssistPanel.Create(Options)), true));
-        var full = Broadcast.Button("");
-        void UpdateWindowLabel() => full.Text = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen
-            ? "Usar modo janela" : "Usar tela cheia";
-        if (!OS.HasFeature("mobile"))
+        var app = GameAppState.Current;
+        var box = Dialog("Jogar", 920);
+        void Route(string id, string label, string destination, bool primary = false)
         {
-            UpdateWindowLabel();
-            full.Pressed += () =>
+            var button = Broadcast.Button(label, () =>
             {
-                DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen
-                    ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
-                UpdateWindowLabel();
-            };
-            box.AddChild(full);
+                app.ResetSelection();
+                ScreenRouter.Go(this, destination);
+            }, primary);
+            button.Name = id;
+            box.AddChild(button);
         }
-        else full.Free();
-        Back(box);
-    }
-
-    private void Lobby()
-    {
-        var lobby = GameAppState.Current.Lobby;
-        var box = Dialog("Multiplayer");
-        box.AddChild(Broadcast.Text($"Sala local   /   {lobby.SeasonYear}   /   {lobby.CircuitId.ToUpperInvariant()}", 26, Broadcast.Red, true));
-        var status = Broadcast.Text($"{lobby.ConnectedPlayers.Count} de {SessionLobbyService.MaxSimultaneousPlayers} pilotos na sala");
-        box.AddChild(status);
-        box.AddChild(Broadcast.Text("Modo local de preparação. Servidor online desconectado.", 22, Broadcast.Muted));
-        if (lobby.ConnectedPlayers.Count == 0)
-        {
-            var join = Broadcast.Button("Entrar na sala local", primary: true);
-            join.Pressed += () =>
-            {
-                var state = GameAppState.Current;
-                if (lobby.TryAdmitPlayer("local", state.DriverName, OS.HasFeature("mobile"), "formula",
-                    VehicleOrigin.Unknown, true, out var reason))
-                {
-                    join.Disabled = true;
-                    status.Text = $"1 de {SessionLobbyService.MaxSimultaneousPlayers} pilotos na sala";
-                    join.Text = state.DriverName;
-                }
-                else status.Text = reason;
-            };
-            box.AddChild(join);
-        }
-        Back(box);
-    }
-
-    private static VBoxContainer List(VBoxContainer parent)
-    {
-        var scroll = new ScrollContainer { CustomMinimumSize = new(0, 390), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        parent.AddChild(scroll);
-        var items = Broadcast.VBox(22);
-        items.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        scroll.AddChild(items);
-        return items;
-    }
-
-    private void Trophies()
-    {
-        var service = GameAppState.Current.Trophies;
-        var box = Dialog("Troféus e premiações", 1010);
-        box.AddChild(Broadcast.Text($"{service.EarnedTrophies.Count} troféus   /   {service.GiftedF1Collection.Count} carros conquistados", 25, Broadcast.Muted));
-        var items = List(box);
-        foreach (var car in TrophiesAndTeamGiftCollectionService.OfficialConstructorGiftCatalog)
-        {
-            var detail = Broadcast.VBox(3);
-            detail.AddChild(Broadcast.Text(car.DisplayName, 24, Broadcast.White, true));
-            detail.AddChild(Broadcast.Text($"{car.CanonicalTeamName}   •   Por mérito a partir de {car.MinAwardSeason}", 21, Broadcast.Muted));
-            items.AddChild(detail);
-        }
-        Back(box);
-    }
-
-    private void Store()
-    {
-        var box = Dialog("Loja", 1100);
-        var premium = new Color("F1C40F");
-        box.AddChild(Broadcast.Text($"Créditos Premium   •   PM {GameAppState.Current.Store.Vault.Balance}", 26, premium, true));
-        box.AddChild(Broadcast.Text("Catálogo para consulta. Compras indisponíveis nesta versão.", 22, Broadcast.Muted));
-        var items = List(box);
-        foreach (var item in EthicalPremiumStoreService.Catalog)
-        {
-            var detail = Broadcast.VBox(2);
-            detail.AddChild(Broadcast.Text(item.DisplayNamePtBr, 24, Broadcast.White, true));
-            detail.AddChild(Broadcast.Text($"PM {item.PricePremiumCurrency}    •    {item.UiComplianceBadgePtBr}", 21, premium));
-            items.AddChild(detail);
-        }
+        Route("Wizard", "Preparar sessão", "SessionStepWizard", true);
+        Route("Detailed", "Explorar temporadas, circuitos, equipes e pilotos", "SeasonSelection");
+        Route("Career", app.Career == null ? "Iniciar carreira" : $"Continuar carreira    /    {app.Profile.FullName}",
+            app.Career == null ? "CharacterCreationDobFirst" : "CareerHub");
+        if (app.Career != null) Route("NewCareer", "Criar outro piloto", "CharacterCreationDobFirst");
         Back(box);
     }
 }

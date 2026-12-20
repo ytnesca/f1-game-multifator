@@ -35,7 +35,15 @@ public partial class SimulationBootstrap
         else _tracksList[index] = track;
         CurrentTrackIndex = index;
         _weatherLut.Condition = app.Weather;
-        ConfigureSeason(app.Year, app.TeamIndex + 1, 0f, golf: false);
+        ConfigureSeason(app.Year, app.TeamIndex + 1,
+            app.CareerRace ? app.Career!.CurrentSeasonRdPerformanceBonus : 0f, golf: false);
+        if (app.VehicleId != "formula")
+        {
+            var model = VehicleCatalog.Resolve(app, app.VehicleId);
+            ErasCatalog.Eras[CurrentEraIndex] = model;
+            _bakedEras[CurrentEraIndex] = model.BakeToZeroAllocStruct(isOfficialStock: false);
+            GolfSelected = model.FrontWheelDrive;
+        }
         PlayerDriverName = app.DriverName;
         PlayerDriverNumber = app.DriverNumber;
     }
@@ -80,6 +88,9 @@ public partial class SimulationBootstrap
             {
                 _teamProfiles[i] = repository.BuildAnnualConstructorCarConfig(ErasCatalog, year,
                     constructors[i].ConstructorId, i == team - 1 ? upgrades : 0f);
+                var presentation = GameAppState.Current.Mods.ResolveSeasonTeamOverlay(year, constructors[i]);
+                _teamProfiles[i].PrimaryLiveryHex = presentation.PrimaryLiveryHex;
+                _teamProfiles[i].SecondaryLiveryHex = presentation.SecondaryLiveryHex;
                 _bakedEras[first + i] = _teamProfiles[i].BakeToZeroAllocStruct(isOfficialStock: false);
             }
             profile = _teamProfiles[team - 1];
@@ -145,6 +156,12 @@ public partial class SimulationBootstrap
         if (!GameAppState.Current.Repository.TryBuildValidatedPitStopOrder(in PlayerEra,
                 next, repair, delta, refuelKg, out var order, out reason)) return false;
 
+        if (InCareer)
+        {
+            if (_session!.Career!.TryRequestCareerPitStop(ref car, in PlayerEra, in order)) return true;
+            reason = "A equipe já recebeu uma ordem de parada.";
+            return false;
+        }
         uint seed = car.FailureSeed ^ (uint)car.CarId ^ ((uint)car.PitStop.PitStopsCompleted * 0x9e3779b9u);
         if (PitStopExecutionSystem.TryRequestStop(ref car, in PlayerEra, in order, 0.02f, seed)) return true;
         reason = "Já existe uma parada solicitada ou em andamento.";
@@ -154,6 +171,8 @@ public partial class SimulationBootstrap
     public void RestartRace()
     {
         _sessionElapsedSec = 0f;
+        _completedLaps = 0;
+        _resultsShown = _finished = false;
         _replayRing.Count = _replayRing.WriteIndex = 0;
         _activeBestGhost = null;
         _lastPlayerCmd = default;

@@ -21,7 +21,16 @@ public partial class DriverSelection : SelectionPage
 
     protected override int Populate()
     {
-        _drivers.AddRange(Team.Drivers.DistinctBy(d => d.CarNumber));
+        // Cosmetic mods can rename a driver without changing the official grid or its numbers.
+        foreach (var driver in Team.Drivers.DistinctBy(d => d.CarNumber))
+        {
+            string? display = LocalModLibrary.Entries.Where(e => e.Enabled).SelectMany(e => e.Manifest.DriverOverrides)
+                .LastOrDefault(d => d.SeasonYear == App.Year && d.TargetDriverId == driver.DriverId)?.DisplayDriverName;
+            _drivers.Add(string.IsNullOrWhiteSpace(display) ? driver : new HistoricalDriverEntryDto
+            {
+                DriverId = driver.DriverId, FullName = display, CarNumber = driver.CarNumber, DriverPoints = driver.DriverPoints
+            });
+        }
         foreach (var driver in _drivers)
             AddOption($"#{driver.CarNumber}", driver.FullName, "Titular");
 
@@ -41,7 +50,8 @@ public partial class DriverSelection : SelectionPage
     protected override void ShowChoice(int index)
     {
         _custom = index == _drivers.Count;
-        Kicker($"{App.Year}   /   {Team.ConstructorName}   /   {Team.ChassisCode}");
+        var team = App.Mods.ResolveSeasonTeamOverlay(App.Year, Team);
+        Kicker($"{App.Year}   /   {team.DisplayConstructorName}   /   {team.DisplayChassisCode}");
         if (_custom)
         {
             Kicker("Nome do jogador");
@@ -106,6 +116,6 @@ public partial class DriverSelection : SelectionPage
             if (_profile.Save(ProfilePath) != Error.Ok)
                 GD.PushWarning("Perfil disponível apenas nesta sessão. Falha ao salvar o arquivo local do jogador.");
         }
-        ScreenRouter.Race(this);
+        ScreenRouter.Go(this, "SessionStepWizard");
     }
 }

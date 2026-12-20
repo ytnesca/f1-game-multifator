@@ -86,7 +86,7 @@ public abstract partial class SelectionPage : Control
         back.CustomMinimumSize = new Vector2(218, 68);
         footer.AddChild(back);
         footer.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        string[] labels = ["Escolher circuito", "Escolher equipe", "Escolher piloto", "Ir para a pista"];
+        string[] labels = ["Escolher circuito", "Escolher equipe", "Escolher piloto", "Configurar sessão"];
         Next = Broadcast.Button(labels[Step], Continue, true);
         Next.Name = "Continue";
         Next.CustomMinimumSize = new Vector2(360, 68);

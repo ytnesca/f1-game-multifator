@@ -1,5 +1,5 @@
 using System;
-using F1Sim.Core;
+using F1Sim.Mods;
 using Godot;
 
 namespace F1Sim.GodotClient.Scripts;
@@ -9,15 +9,18 @@ public partial class TeamSelection : SelectionPage
     protected override int Step => 2;
     protected override string Heading => $"Escolha a equipe   /   {App.Year}";
 
-    private static Color Livery(HistoricalConstructorDto team) =>
+    private static Color Livery(ResolvedTeamPresentation team) =>
         Color.FromHtml($"{team.PrimaryLiveryHex:X6}");
 
     protected override int Populate()
     {
         var teams = Season.Constructors;
         foreach (var entry in teams)
-            AddOption(entry.ChampionshipPosition.ToString("00"), entry.ConstructorName,
-                entry.ProportionalPerformanceIndex.ToString("0.0%", PtBr), Livery(entry));
+        {
+            var presentation = App.Mods.ResolveSeasonTeamOverlay(App.Year, entry);
+            AddOption(entry.ChampionshipPosition.ToString("00"), presentation.DisplayConstructorName,
+                entry.ProportionalPerformanceIndex.ToString("0.0%", PtBr), Livery(presentation));
+        }
         return Math.Clamp(App.TeamIndex, 0, teams.Count - 1);
     }
 
@@ -25,17 +28,20 @@ public partial class TeamSelection : SelectionPage
     {
         App.TeamIndex = index;
         var team = Team;
+        var presentation = App.Mods.ResolveSeasonTeamOverlay(App.Year, team);
         var stripe = Broadcast.HBox(4);
-        foreach (var color in new[] { team.PrimaryLiveryHex, team.SecondaryLiveryHex, team.AccentLiveryHex })
+        foreach (var color in new[] { presentation.PrimaryLiveryHex, presentation.SecondaryLiveryHex, presentation.AccentLiveryHex })
             stripe.AddChild(new ColorRect
             {
                 Color = Color.FromHtml($"{color:X6}"), CustomMinimumSize = new Vector2(0, 8),
                 SizeFlagsHorizontal = SizeFlags.ExpandFill
             });
         Info.AddChild(stripe);
-        Kicker($"Construtor    /    {team.ChassisCode}");
-        Info.AddChild(Wrap(team.ConstructorName, 44, Broadcast.White, true));
-        Metrics(("Motor", team.EngineSupplier), ("Pneus", team.TireSupplier));
+        Kicker($"Construtor    /    {presentation.DisplayChassisCode}");
+        Info.AddChild(Wrap(presentation.DisplayConstructorName, 44, Broadcast.White, true));
+        if (!string.IsNullOrWhiteSpace(presentation.HistoricalSponsorTitle))
+            Info.AddChild(Wrap(presentation.HistoricalSponsorTitle, 20, Broadcast.Muted));
+        Metrics(("Motor", presentation.DisplayEngineBadge), ("Pneus", team.TireSupplier));
         Rule();
         Kicker("Desempenho em relação ao líder");
         var row = Broadcast.HBox(20);
@@ -46,7 +52,7 @@ public partial class TeamSelection : SelectionPage
             SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore
         };
         gauge.AddThemeStyleboxOverride("background", Broadcast.Box(Broadcast.Line, 0, 3));
-        gauge.AddThemeStyleboxOverride("fill", Broadcast.Box(Livery(team).Lerp(Broadcast.White, 0.25f), 0, 3));
+        gauge.AddThemeStyleboxOverride("fill", Broadcast.Box(Livery(presentation).Lerp(Broadcast.White, 0.25f), 0, 3));
         row.AddChild(gauge);
         row.AddChild(Broadcast.Text(team.ProportionalPerformanceIndex.ToString("0.0%", PtBr), 27, Broadcast.White, true));
         Info.AddChild(row);
