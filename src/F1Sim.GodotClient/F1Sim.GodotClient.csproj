@@ -20,5 +20,7 @@
   <ItemGroup>
     <!-- Godot exports do not include files outside res://. Preserve the repository layout for Core. -->
     <EmbeddedResource Include="../../data/**/*.json" LogicalName="Catalog/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../assets/textures/tires/sidewall_*.png" LogicalName="Tires/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../schemas/art_manifest.json" LogicalName="ArtManifest.json" />
   </ItemGroup>
 </Project>

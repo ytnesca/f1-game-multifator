@@ -62,7 +62,10 @@ public partial class CarSelection : StudioPage
             spec.PrimaryLiveryHex = presentation.PrimaryLiveryHex;
             spec.SecondaryLiveryHex = presentation.SecondaryLiveryHex;
         }
-        _view.Display(spec, id);
+        var round = App.Repository.GetCalendar(App.Year).Rounds[App.RoundIndex];
+        var skin = VehicleAppearance.ForGrid(App, spec, id, App.TeamIndex, 0, App.DriverNumber,
+            round.CircuitId, ReturnTo == "CareerHub");
+        _view.Display(spec, id, skin);
         _name.Text = spec.IpSafeCarName;
         string drive = spec.FrontWheelDrive ? "Tração dianteira" : "Tração traseira";
         _description.Text = $"{drive}     /     {spec.DryMassKg:0} kg a seco     /     {spec.MaxRpm.ToString("N0", Pt)} rpm";
@@ -76,7 +79,6 @@ public partial class CarSelection : StudioPage
         if (premium)
             _setup.AddChild(Txt(EthicalPremiumStoreService.ExclusiveVehicleBadgePtBr, 20, new Color("F1C40F"), true));
 
-        var round = App.Repository.GetCalendar(App.Year).Rounds[App.RoundIndex];
         var brand = TireSupplierSpec.Get(spec.TireSupplier);
         var supplier = Broadcast.HBox(12);
         _setup.AddChild(supplier);
@@ -85,7 +87,7 @@ public partial class CarSelection : StudioPage
         supplier.AddChild(Txt($"{manufacturer}    /    {round.Locality}", 25, Broadcast.White, true));
 
         // A reward retains its own homologation year, even when driven on a modern circuit.
-        var weekend = historic ? App.Repository.GetWeekendTireAllocation(spec.YearStart, round.CircuitId) : null;
+        var weekend = historic ? skin.Weekend : null;
         var season = weekend == null ? null :
             HistoricalSeasonRepository.GetSeasonTireAllocation(spec.YearStart, weekend.TrackAbrasion01);
         var options = (weekend?.WeekendSelectableCompounds ?? spec.AllowedTireCompounds)
@@ -94,13 +96,9 @@ public partial class CarSelection : StudioPage
         if (season != null)
             _setup.AddChild(Txt($"{season.SeasonYear}   /   {season.SeasonAllowedCompounds.Count} opções anuais   /   Abrasão {season.TrackAbrasion01:0%}", 20, Broadcast.Muted));
 
-        TireCompoundType Role(TireCompoundType compound) =>
-            compound == weekend?.WeekendSoftCompound ? TireCompoundType.Soft :
-            compound == weekend?.WeekendMediumCompound ? TireCompoundType.Medium :
-            compound == weekend?.WeekendHardCompound ? TireCompoundType.Hard : compound;
-        string NameOf(TireCompoundType compound) => compound == Role(compound)
+        string NameOf(TireCompoundType compound) => compound == skin.Role(compound)
             ? RaceHud.CompoundName(compound)
-            : $"{RaceHud.CompoundName(compound)}   /   {RaceHud.CompoundName(Role(compound))}";
+            : $"{RaceHud.CompoundName(compound)}   /   {RaceHud.CompoundName(skin.Role(compound))}";
 
         var preferred = App.Weather switch
         {
@@ -117,8 +115,8 @@ public partial class CarSelection : StudioPage
         {
             selected = options[index];
             var tire = TireCompoundSpec.Get(selected);
-            stripe.Color = Color.FromHtml($"{TireCompoundSpec.Get(Role(selected)).SidewallColorHex:X6}");
-            _view.SetStripe(stripe.Color);
+            stripe.Color = ProceduralCarNode3D.ColorFromRgbHex(skin.Stripe(selected));
+            _view.SetCompound(selected, spec.TireSupplier);
             window.Text = $"Janela ideal     {tire.OptTempMinC:F0} – {tire.OptTempMaxC:F0} °C";
         }
         SessionFields.Choice(_setup, "Composto para a etapa", "GarageCompound", options.Select(NameOf), initial, SelectTire);

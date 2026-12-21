@@ -9,7 +9,7 @@ public partial class GarageTurntable : Control
 {
     private readonly Node3D _stage = new();
     private readonly Camera3D _camera = new() { Current = true };
-    private readonly StandardMaterial3D _stripe = Finish(new Color("FFFFFF"), 0.42f);
+    private ProceduralCarNode3D _displayCar = null!;
     private float _pitch = 0.25f;
     private float _width = 6f;
     private float _targetHeight = 0.45f;
@@ -82,9 +82,16 @@ public partial class GarageTurntable : Control
         Frame();
     }
 
-    public void SetStripe(Color color) => _stripe.AlbedoColor = color;
+    public void SetCompound(TireCompoundType compound, TireSupplierType supplier) => _displayCar.SetCompound(compound, supplier);
 
     public void Display(EraPhysicsConfig spec, string id)
+    {
+        var app = GameAppState.Current;
+        string circuit = app.Repository.GetCalendar(app.Year).Rounds[app.RoundIndex].CircuitId;
+        Display(spec, id, VehicleAppearance.ForGrid(app, spec, id, app.TeamIndex, 0, app.DriverNumber, circuit, false));
+    }
+
+    internal void Display(EraPhysicsConfig spec, string id, VehicleAppearance skin)
     {
         foreach (var child in _stage.GetChildren())
         {
@@ -99,62 +106,18 @@ public partial class GarageTurntable : Control
         _stage.AddChild(root);
         var carbon = Finish(new Color("15191F"), 0.48f);
         var paint = Finish(Color.FromHtml($"{spec.PrimaryLiveryHex:X6}"), 0.21f, 0.28f);
-        var accent = Finish(Color.FromHtml($"{spec.SecondaryLiveryHex:X6}"), 0.31f);
-        if (!closed)
+        _displayCar = new ProceduralCarNode3D { Position = new(0, spec.CgHeightM, 0) };
+        root.AddChild(_displayCar);
+        _displayCar.BuildVehicle(spec, skin, false, showroom: true);
+        if (_displayCar.Imported) { Frame(); return; }
+        if (spec.FrontWheelDrive)
         {
-            var car = new ProceduralCarNode3D { Position = new(0, spec.CgHeightM, 0) };
-            root.AddChild(car);
-            car.BuildForEra(spec, desktopParticles: false);
-            // External GLBs already contain their own suspension and trim.
-            var body = car.GetNodeOrNull<Node3D>("chassis_root");
-            if (body == null) { Frame(); return; }
-            if (spec.FrontWheelDrive)
-            {
-                body.Hide();
-                Hatch(root, center, spec, paint, carbon);
-            }
+            _displayCar.GetNode<Node3D>("chassis_root").Hide();
+            Hatch(root, center, spec, paint, carbon);
         }
-        else Coupe(root, center, id == "hyperion_valkyrie_track_pro", paint, carbon);
 
         float frontZ = center - spec.WheelbaseM / 2;
         float rearZ = center + spec.WheelbaseM / 2;
-        bool open = !closed && !spec.FrontWheelDrive;
-        if (open)
-        {
-            if (spec.YearStart >= 1970)
-            {
-                Box(root, new(1.32f, 0.045f, spec.WheelbaseM * 0.7f), carbon, new(0, 0.045f, center + 0.17f));
-                Box(root, new(0.15f, 0.34f, 0.14f), carbon, new(0, 0.53f, rearZ + 0.35f));
-                var rearFlap = Finish(new Color("2E3744"), 0.34f, 0.23f);
-                Box(root, new(0.92f, 0.03f, 0.24f), rearFlap, new(0, 0.79f, rearZ + 0.29f), -0.24f);
-                Box(root, new(0.91f, 0.018f, 0.036f), paint, new(0, 0.82f, rearZ + 0.4f));
-                Box(root, new(0.06f, 0.13f, 0.046f), Finish(new Color("E02B34"), 0.3f), new(0, 0.225f, rearZ + 0.48f));
-                // Inclined engine cover and intake behind the driver.
-                Box(root, new(0.27f, 0.28f, 1.35f), paint, new(0, 0.49f, 0.93f), 0.26f);
-                Box(root, new(0.18f, 0.13f, 0.035f), carbon, new(0, 0.66f, 0.23f));
-                foreach (int side in new[] { -1, 1 })
-                {
-                    Box(root, new(0.055f, 0.30f, 0.38f), paint, new(side * 0.476f, 0.69f, rearZ + 0.29f));
-                    Box(root, new(0.49f, 0.025f, 0.14f), rearFlap, new(side * 0.48f, 0.145f, frontZ - 0.37f), 0.32f);
-                    Box(root, new(0.68f, 0.018f, 0.038f), paint, new(side * 0.41f, 0.084f, frontZ - 0.69f));
-                    Box(root, new(0.355f, 0.134f, 0.06f), carbon, new(side * 0.45f, 0.245f, -spec.WheelbaseM * 0.28f - 0.085f));
-                    for (int fin = 0; fin < 6; fin++)
-                        Box(root, new(0.22f, 0.035f, 0.037f), rearFlap, new(side * 0.45f, 0.297f, 0.13f + fin * 0.072f), 0.28f);
-                    float wingX = side * spec.FrontTrackM * (spec.YearStart >= 2026 ? 0.46f : 0.49f);
-                    Box(root, new(0.023f, 0.16f, 0.42f), paint, new(wingX, 0.12f, frontZ - 0.48f));
-                    Box(root, new(0.033f, 0.065f, 1.4f), accent, new(side * 0.652f, 0.12f, 0.025f));
-                    Box(root, new(0.035f, 0.17f, 0.06f), carbon, new(side * 0.11f, 0.17f, frontZ - 0.46f));
-                    Box(root, new(0.14f, 0.075f, 0.08f), accent, new(side * 0.35f, 0.445f, -0.45f));
-                }
-            }
-            else if (spec.YearStart < 1968)
-            {
-                Box(root, new(0.28f, 0.17f, 0.045f), carbon, new(0, 0.23f, frontZ - 0.55f));
-                for (int i = -3; i <= 3; i++)
-                    Box(root, new(0.006f, 0.145f, 0.009f), accent, new(i * 0.036f, 0.23f, frontZ - 0.577f));
-            }
-        }
-
         var rim = Finish(new Color("B2BBCB"), 0.24f, 0.54f);
         var supplier = TireSupplierSpec.Get(spec.TireSupplier);
         var brand = Finish(Color.FromHtml($"{supplier.BrandAccentHex:X6}"), 0.5f);
@@ -164,24 +127,13 @@ public partial class GarageTurntable : Control
             float x = (front ? spec.FrontTrackM : spec.RearTrackM) * side * 0.5f;
             float z = front ? frontZ : rearZ;
             float r = front ? spec.WheelRadiusFrontM : spec.WheelRadiusRearM;
-            float width = !open ? 0.225f : spec.YearStart < 1966 ? 0.17f : front ? 0.31f : spec.YearStart <= 1992 ? 0.43f : 0.39f;
-            if (open)
-            {
-                foreach (float offset in new[] { -0.18f, 0.18f })
-                {
-                    var arm = Box(root, new(Mathf.Abs(x) * 0.92f, 0.037f, 0.04f), carbon,
-                        new(x * 0.53f, r, z + offset));
-                    arm.Rotation = new Vector3(0, side * offset * 3f, side * 0.14f);
-                }
-            }
-            if (closed) Piece(root, Disc(r, width), carbon, new(x, r, z)).RotateZ(Mathf.Pi / 2);
+            float width = DynamicTires.Width(spec, front ? 0 : 2);
             var hub = new Node3D { Position = new Vector3(x + side * (width / 2 + 0.011f), r, z),
                 Rotation = new Vector3(0, 0, -side * Mathf.Pi / 2) };
             root.AddChild(hub);
             Piece(hub, Disc(r * 0.62f, 0.012f), carbon, Vector3.Zero);
             Piece(hub, Ring(r * 0.48f, 0.012f), Finish(new Color("535B69"), 0.45f), new(0, 0.008f, 0));
             Piece(hub, Ring(r * 0.58f, 0.009f), rim, Vector3.Zero);
-            Piece(hub, Ring(r * 0.88f, open ? 0.009f : 0.004f), _stripe, Vector3.Zero);
             Piece(hub, Disc(0.052f, 0.04f), brand, Vector3.Zero);
             for (int spoke = 0; spoke < 5; spoke++)
                 Box(hub, new(0.016f, 0.009f, r * 1.11f), rim, new(0, 0.01f, 0)).RotateY(spoke * Mathf.Pi / 5);
@@ -322,7 +274,7 @@ public partial class GarageTurntable : Control
         }
     }
 
-    private static void Coupe(Node3D root, float center, bool prototype, Material paint, Material dark)
+    internal static void Coupe(Node3D root, float center, bool prototype, Material paint, Material dark)
     {
         var body = new Node3D { Position = new Vector3(0, 0, center) };
         root.AddChild(body);

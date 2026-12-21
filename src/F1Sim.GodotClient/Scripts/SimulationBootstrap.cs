@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using F1Sim.NetworkReady;
 using F1SimCore.Physics.Config;
 using F1SimCore.Physics.Contracts;
 using F1SimCore.Physics.Ghost;
@@ -133,6 +134,7 @@ public partial class SimulationBootstrap : Node3D
 
         // Automated CLI Smoke-Test Gate (`-- --smoke-test`)
         if (ScreenRouter.HasArg("--smoke-test")) ExecuteHeadlessSmokeTestAndQuit();
+        else if (ScreenRouter.HasArg("--visual-test")) RunVisualChecks();
     }
 
     public override void _ExitTree() => _udpTelemetry?.Dispose();
@@ -221,6 +223,48 @@ public partial class SimulationBootstrap : Node3D
         if (_session != null && (PlayerVehicle.IsRetiredDnf || _completedLaps >= TargetLaps)) _finished = true;
     }
 
+    // Network callers submit complete authoritative snapshots on the main thread.
+    // Visual overrides never mutate simulation state. Slot 0 remains the local driver.
+    private readonly ReplicatedVehiclePose[] _remotePoses = new ReplicatedVehiclePose[20];
+    private uint _lastRemoteTick;
+    private uint _remoteSlots;
+    private bool _hasSnapshot;
+
+    public bool ApplyRemoteSnapshot(RaceStateSnapshot snapshot)
+    {
+        if (snapshot.SeasonYear != SelectedYear || snapshot.CircuitId != (_selectedRound?.CircuitId ?? CurrentTrackDto.TrackId) ||
+            (_hasSnapshot && unchecked((int)(snapshot.AuthoritativeTick120Hz - _lastRemoteTick)) <= 0)) return false;
+
+        uint active = 0;
+        foreach (ref readonly var pose in snapshot.Vehicles.AsSpan())
+        {
+            int slot = pose.PlayerSlot;
+            if (slot == 0 || slot >= _activeGridCarCount || slot >= _carNodes3D.Count) continue;
+            _remotePoses[slot] = pose;
+            active |= 1u << slot;
+        }
+        _lastRemoteTick = snapshot.AuthoritativeTick120Hz;
+        _hasSnapshot = true;
+        _remoteSlots = active;
+        return true;
+    }
+
+    public void ClearRemoteVisuals()
+    {
+        _hasSnapshot = false;
+        _remoteSlots = 0;
+    }
+
+    private void SyncGridVisuals(float alpha, float dt)
+    {
+        for (int i = 0; i < _activeGridCarCount && i < _carNodes3D.Count; i++)
+        {
+            if ((_remoteSlots & (1u << i)) != 0)
+                _carNodes3D[i].SyncRemote(in _remotePoses[i], dt);
+            else _carNodes3D[i].SyncInterpolatedPose(in _vehiclesBuffer[i], alpha, dt);
+        }
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
@@ -232,10 +276,7 @@ public partial class SimulationBootstrap : Node3D
 
         // 2. Interpolate 3D Vehicle Poses Smoothly Between 120 Hz Physics Ticks
         float alpha = (float)Engine.GetPhysicsInterpolationFraction();
-        for (int i = 0; i < _activeGridCarCount && i < _carNodes3D.Count; i++)
-        {
-            _carNodes3D[i].SyncInterpolatedPose(in _vehiclesBuffer[i], alpha);
-        }
+        SyncGridVisuals(alpha, dt);
         if (_hasGhostReplayActive && _ghostCarNode3D != null)
         {
             _ghostCarNode3D.Visible = true;
@@ -461,6 +502,7 @@ public partial class SimulationBootstrap : Node3D
         foreach (var oldCar in _carNodes3D)
             oldCar.QueueFree();
         _carNodes3D.Clear();
+        ClearRemoteVisuals();
         _ghostCarNode3D?.QueueFree();
         _ghostCarNode3D = null;
 
@@ -499,7 +541,15 @@ public partial class SimulationBootstrap : Node3D
             var carNode = new ProceduralCarNode3D { Name = $"Monoposto_{i:00}" };
             uint? customColor = isPlayer || _teamProfiles.Length != 0 ? null : aiTeamColors[i % aiTeamColors.Length];
             var profile = eraIndex == CurrentEraIndex ? CurrentEraDto : _teamProfiles[eraIndex - ErasCatalog.Eras.Count];
-            carNode.BuildForEra(profile, desktopVfx && i < 4, isGhostVisual: false, customPrimaryHex: customColor);
+            var skin = VehicleAppearance.Default(profile, customColor) with { Number = isPlayer ? PlayerDriverNumber : i + 1 };
+            if (_teamProfiles.Length != 0 || (isPlayer && GolfSelected))
+            {
+                int team = isPlayer ? SelectedTeam - 1 : eraIndex - ErasCatalog.Eras.Count;
+                string id = isPlayer ? GolfSelected ? "vw_golf_gti" : _session?.VehicleId ?? "formula" : "formula";
+                skin = VehicleAppearance.ForGrid(GameAppState.Current, profile, id, team, i, PlayerDriverNumber,
+                    _selectedRound?.CircuitId ?? CurrentTrackDto.TrackId, InCareer);
+            }
+            carNode.BuildVehicle(profile, skin, desktopVfx && i < 4);
             _world3DRoot.AddChild(carNode);
             carNode.SyncInterpolatedPose(in _vehiclesBuffer[i], 1f);
             _carNodes3D.Add(carNode);

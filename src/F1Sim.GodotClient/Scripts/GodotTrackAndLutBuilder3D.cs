@@ -20,7 +20,6 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
     private Image _lutImage256 = null!;
     private ImageTexture _lutTexture256 = null!;
     private readonly byte[] _lutRgbBytes = new byte[256 * 3];
-    private ShaderMaterial? _asphaltLutMaterial;
 
     private MultiMeshInstance3D? _brakeBoardsMultiMesh;
     private readonly MeshInstance3D[] _gantryRedLights = new MeshInstance3D[5];
@@ -42,8 +41,6 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
             child.QueueFree();
 
         // 1. Initialize 256x1 RGB8 LUT Texture for 0-extra-draw-call Rubber & Rain Dry-Trail Shader
-        _lutImage256 = Image.CreateEmpty(256, 1, false, Image.Format.Rgb8);
-        _lutTexture256 = ImageTexture.CreateFromImage(_lutImage256);
         UploadWeatherLutTexture(in weather);
 
         int visualStride = isMobileLod ? 3 : 1;
@@ -55,19 +52,20 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         // 3. Visual LOD Track Mesh with Unified Vulkan 1.1 & OpenGL ES 3.2 LUT Shader
         Shader? lutShader = GD.Load<Shader>("res://Shaders/TrackWeatherLutUnified.gdshader");
         ShaderCompiledCleanly = lutShader != null;
-        if (lutShader != null)
+        var asphaltTint = new Color(0.18f, 0.19f, 0.21f);
+        var kerbTint = eraYearStart < 1975 ? new Color(0.65f, 0.60f, 0.52f) : new Color(0.86f, 0.17f, 0.16f);
+        float kerbCycles = MathF.Round(baked.TotalLengthMeters / 4f);
+        Material RoadMaterial(bool kerb, Color tint)
         {
-            _asphaltLutMaterial = new ShaderMaterial { Shader = lutShader };
-            _asphaltLutMaterial.SetShaderParameter("weather_rubber_lut", _lutTexture256);
-            _asphaltLutMaterial.SetShaderParameter("base_asphalt_color", new Color(0.18f, 0.19f, 0.21f, 1.0f));
-            _asphaltLutMaterial.SetShaderParameter("racing_line_center_uv", 0.50f);
+            if (lutShader == null)
+                return new StandardMaterial3D { AlbedoColor = tint, Roughness = kerb ? 0.70f : 0.82f };
+            var material = new ShaderMaterial { Shader = lutShader };
+            material.SetShaderParameter("weather_rubber_lut", _lutTexture256);
+            material.SetShaderParameter("surface_color", tint);
+            material.SetShaderParameter("is_kerb", kerb);
+            material.SetShaderParameter("kerb_cycles", kerbCycles);
+            return material;
         }
-
-        var kerbMat = new StandardMaterial3D
-        {
-            AlbedoColor = eraYearStart < 1975 ? new Color(0.84f, 0.82f, 0.76f) : new Color(0.86f, 0.17f, 0.16f),
-            Roughness = 0.70f
-        };
         var runoffMat = new StandardMaterial3D
         {
             AlbedoColor = dto.TrackId.Contains("monte_carlo", StringComparison.OrdinalIgnoreCase)
@@ -81,9 +79,32 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         Vector3[] gNorms = ConvertVec3List(separated.VisualNormals);
         Vector2[] gUvs = ConvertUvList(separated.VisualUvs);
 
-        Material fallbackAsphalt = new StandardMaterial3D { AlbedoColor = new Color(0.18f, 0.19f, 0.21f), Roughness = 0.82f };
-        AddIndexedSurface(trackMesh, gVerts, gNorms, gUvs, separated.AsphaltIndices, (Material?)_asphaltLutMaterial ?? fallbackAsphalt);
-        AddIndexedSurface(trackMesh, gVerts, gNorms, gUvs, separated.KerbIndices, kerbMat);
+        // TrackSplineCompiler emits seven vertices per cross-section. The closing ring must
+        // reach UV.y = 1, even when the mobile stride leaves a partial step before the line.
+        const int columns = 7;
+        var distances = new Vector2[gUvs.Length];
+        for (int row = 0; row < gUvs.Length / columns; row++)
+        {
+            bool closing = row == gUvs.Length / columns - 1;
+            ref readonly var pt = ref baked.Samples[closing ? 0 : row * visualStride];
+            for (int col = 0; col < columns; col++)
+            {
+                int i = row * columns + col;
+                if (closing)
+                {
+                    gVerts[i] = gVerts[col];
+                    gNorms[i] = gNorms[col];
+                    gUvs[i] = new Vector2(gUvs[col].X, 1f);
+                }
+                // UV2 stores signed metres from the ideal line and metres to the asphalt edge.
+                float halfWidth = pt.TrackWidthM * 0.5f;
+                float lateral = (col - 3) * halfWidth;
+                distances[i] = new Vector2(lateral - pt.RacingLineLateralM, halfWidth - MathF.Abs(lateral));
+            }
+        }
+
+        AddIndexedSurface(trackMesh, gVerts, gNorms, gUvs, separated.AsphaltIndices, RoadMaterial(false, asphaltTint), distances);
+        AddIndexedSurface(trackMesh, gVerts, gNorms, gUvs, separated.KerbIndices, RoadMaterial(true, kerbTint));
         AddIndexedSurface(trackMesh, gVerts, gNorms, gUvs, separated.RunoffIndices, runoffMat);
 
         AddChild(new MeshInstance3D { Name = "TrackVisualLod1To1", Mesh = trackMesh });
@@ -107,22 +128,42 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
 
     public void UploadWeatherLutTexture(in WeatherTrackLutState weather)
     {
-        if (_lutImage256 == null || _lutTexture256 == null) return;
+        bool changed = EncodeWeatherLut(in weather, _lutRgbBytes);
+        if (_lutImage256 == null)
+        {
+            _lutImage256 = Image.CreateFromData(256, 1, false, Image.Format.Rgb8, _lutRgbBytes);
+            _lutTexture256 = ImageTexture.CreateFromImage(_lutImage256);
+        }
+        else if (changed)
+        {
+            _lutImage256.SetData(256, 1, false, Image.Format.Rgb8, _lutRgbBytes);
+            _lutTexture256.Update(_lutImage256);
+        }
+    }
 
-        ReadOnlySpan<float> rub = weather.SectorRubber01;
-        ReadOnlySpan<float> dry = weather.SectorDryGroove01;
-        byte globalWetByte = (byte)System.Math.Clamp((int)(weather.BaseStandingWaterMm / 6.0f * 255f), 0, 255);
+    // Sample the physics model on both sides of the groove. Compress millimetres to
+    // optical coverage to retain drizzle detail while allowing deeper puddles to saturate.
+    internal static bool EncodeWeatherLut(in WeatherTrackLutState weather, Span<byte> rgb)
+    {
+        static byte Coverage(float mm) => (byte)MathF.Round(255f * mm / (mm + 0.60f));
 
+        bool changed = false;
         for (int i = 0; i < 256; i++)
         {
+            float u = (i + 0.5f) / 256f;
+            weather.SampleSectorLut(u, true, out float rubber, out float onLineMm);
+            weather.SampleSectorLut(u, false, out _, out float offLineMm);
             int o = i * 3;
-            _lutRgbBytes[o + 0] = (byte)System.Math.Clamp((int)(rub[i] * 255f), 0, 255);
-            _lutRgbBytes[o + 1] = (byte)System.Math.Clamp((int)(dry[i] * 255f), 0, 255);
-            _lutRgbBytes[o + 2] = globalWetByte;
+            byte r = (byte)MathF.Round(255f * System.Math.Clamp(rubber, 0f, 1f));
+            byte g = Coverage(onLineMm);
+            byte b = Coverage(offLineMm);
+            if (rgb[o] == r && rgb[o + 1] == g && rgb[o + 2] == b) continue;
+            rgb[o] = r;
+            rgb[o + 1] = g;
+            rgb[o + 2] = b;
+            changed = true;
         }
-
-        _lutImage256.SetData(256, 1, false, Image.Format.Rgb8, _lutRgbBytes);
-        _lutTexture256.Update(_lutImage256);
+        return changed;
     }
 
     public void SyncDynamicTrackSignage(in TrackBakedLookup baked, in RaceRulesState rules, LineHelp lineMode)
@@ -431,7 +472,7 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         return arr;
     }
 
-    private static void AddIndexedSurface(ArrayMesh mesh, Vector3[] verts, Vector3[] norms, Vector2[] uvs, List<int> indices, Material mat)
+    private static void AddIndexedSurface(ArrayMesh mesh, Vector3[] verts, Vector3[] norms, Vector2[] uvs, List<int> indices, Material mat, Vector2[]? distances = null)
     {
         if (indices.Count < 3) return;
         // ToGodotVec3 already reflects Z. The resulting top faces are clockwise in Godot.
@@ -440,6 +481,7 @@ public partial class GodotTrackAndLutBuilder3D : Node3D
         arrays[(int)Mesh.ArrayType.Vertex] = verts;
         arrays[(int)Mesh.ArrayType.Normal] = norms;
         arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+        if (distances != null) arrays[(int)Mesh.ArrayType.TexUV2] = distances;
         arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
 
         int sIdx = mesh.GetSurfaceCount();

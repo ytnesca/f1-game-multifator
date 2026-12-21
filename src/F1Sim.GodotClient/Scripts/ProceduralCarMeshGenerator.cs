@@ -1,5 +1,5 @@
 using System;
-using System.IO;
+using F1Sim.NetworkReady;
 using F1SimCore.Physics.Config;
 using F1SimCore.Physics.Math;
 using F1SimCore.Physics.Physics;
@@ -36,113 +36,169 @@ public partial class ProceduralCarNode3D : Node3D
 
     private EraPhysicsConfig _eraDto = null!;
     private bool _isGhostVisual;
+    private Node3D? _frontWing;
+    private Node3D? _rearWing;
+    private readonly Vector3[] _mounts = new Vector3[4];
+    private Basis _steeringRest, _frontRest, _rearRest;
+    private float _remoteSpin;
+    private bool _remote;
+    private static readonly string[] WheelNames = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"];
 
-    public void BuildForEra(EraPhysicsConfig era, bool desktopParticles, bool isGhostVisual = false, uint? customPrimaryHex = null)
+    internal DynamicTires? Tires { get; private set; }
+    internal CarDamageAndVfxController? Effects { get; private set; }
+    internal VehicleAppearance Appearance { get; private set; } = null!;
+    internal bool Imported { get; private set; }
+
+    public void BuildForEra(EraPhysicsConfig era, bool desktopParticles, bool isGhostVisual = false, uint? customPrimaryHex = null) =>
+        BuildVehicle(era, VehicleAppearance.Default(era, customPrimaryHex), desktopParticles, isGhostVisual);
+
+    internal void BuildVehicle(EraPhysicsConfig era, VehicleAppearance skin, bool desktopParticles,
+        bool ghost = false, bool showroom = false)
     {
-        _eraDto = era;
-        _isGhostVisual = isGhostVisual;
-
         foreach (Node child in GetChildren())
+        {
+            RemoveChild(child);
             child.QueueFree();
-
-        uint priHex = customPrimaryHex ?? era.PrimaryLiveryHex;
-        Color primaryCol = ColorFromRgbHex(priHex);
-        Color accentCol = ColorFromRgbHex(era.SecondaryLiveryHex);
-
-        if (isGhostVisual)
-        {
-            primaryCol = new Color(0.25f, 0.88f, 1.0f, 0.38f);
-            accentCol = new Color(0.85f, 0.96f, 1.0f, 0.38f);
         }
+        _eraDto = era;
+        Appearance = skin;
+        _isGhostVisual = ghost;
+        _remote = false;
+        _remoteSpin = 0;
+        _frontWing = _rearWing = _steeringWheelVisual = _rearWingFlap = _frontWingFlap = null;
+        _haloCenterPillar = null;
+        _haloPillarMaterial = null;
+        _titaniumSparks = _lockupSmoke = null;
+        Tires = null;
+        Effects = null;
+        var paint = new VehiclePaint(skin, ghost);
+        var scene = ghost ? null : GlbAssetVehicleLoader.TryLoad(era, skin.AssetPath);
+        Imported = scene != null;
+        if (scene != null) BindImported(scene, paint);
+        else BuildProcedural(era, paint);
 
-        // Check external .glb mod override first (`user://mods/<eraId>.glb` or `./mods/<eraId>.glb`)
-        if (!isGhostVisual && TryLoadExternalGlbMod(era.EraId))
+        _steeringRest = _steeringWheelVisual?.Basis ?? Basis.Identity;
+        _frontRest = _frontWingFlap?.Basis ?? Basis.Identity;
+        _rearRest = _rearWingFlap?.Basis ?? Basis.Identity;
+        if (ghost) return;
+        Tires = new DynamicTires(_wheelSpinNodes, era, Imported);
+        SetCompound(era.DefaultTireCompound, era.TireSupplier);
+        if (showroom) return;
+        Effects = new CarDamageAndVfxController(this, _frontWing, _rearWing, _wheelPivots, era, desktopParticles);
+        SetupDesktopVfx(era, desktopParticles);
+    }
+
+    private void BindImported(Node3D root, VehiclePaint paint)
+    {
+        AddChild(root);
+        Node3D? Part(string name) => GlbAssetVehicleLoader.FindPart(root, name);
+        _chassisRoot = Part("chassis_root")!;
+        paint.PaintScene(root);
+        _frontWing = Part("wing_front");
+        _rearWing = Part("wing_rear");
+        _frontWingFlap = Part("front_wing_flap") ?? _frontWing;
+        _rearWingFlap = Part("rear_wing_flap") ?? _rearWing;
+        _steeringWheelVisual = Part("steering_wheel");
+        if (Part("halo") is { } halo)
         {
-            SetupDesktopVfx(era, desktopParticles);
-            return;
+            halo.Visible = _eraDto.YearStart >= 2018;
+            _haloCenterPillar = Part("halo_center") as MeshInstance3D;
+            if (_haloCenterPillar?.GetActiveMaterial(0) is StandardMaterial3D mat)
+                _haloCenterPillar.MaterialOverride = _haloPillarMaterial = (StandardMaterial3D)mat.Duplicate();
         }
+        if (Part("driver_number_badge") is { } badge)
+            paint.AddNumber(badge, new Vector3(0, 0, 0.002f), Vector3.Zero);
+        else AddNoseNumber(paint);
+        for (int i = 0; i < 4; i++)
+        {
+            var wheel = Part(WheelNames[i])!;
+            var parent = wheel.GetParent();
+            _mounts[i] = wheel.Position;
+            parent.RemoveChild(wheel);
+            var pivot = new Node3D { Name = $"Suspension_{i}", Position = _mounts[i] };
+            parent.AddChild(pivot);
+            var spin = new Node3D { Name = "SpinHub" };
+            pivot.AddChild(spin);
+            wheel.Position = Vector3.Zero; // keep authored basis, scale and wheel geometry
+            spin.AddChild(wheel);
+            _wheelPivots[i] = pivot;
+            _wheelSpinNodes[i] = spin;
+        }
+    }
 
-        var bodyMat = CreateBodyMaterial(primaryCol, isGhostVisual, roughness: era.YearStart < 1970 ? 0.36f : 0.22f);
-        var accentMat = CreateBodyMaterial(accentCol, isGhostVisual, roughness: 0.28f);
-        var carbonMat = CreateBodyMaterial(new Color(0.11f, 0.12f, 0.14f, primaryCol.A), isGhostVisual, roughness: 0.48f);
-        var tireMat = CreateBodyMaterial(new Color(0.09f, 0.09f, 0.10f, primaryCol.A), isGhostVisual, roughness: 0.86f);
+    private void AddNoseNumber(VehiclePaint paint)
+    {
+        float z = -_eraDto.WheelbaseM * (1 - _eraDto.FrontWeightDistribution);
+        float y = _eraDto.YearStart < 1968 ? 0.515f : _eraDto.YearStart is >= 1998 and <= 2013 ? 0.435f : 0.362f;
+        if (_eraDto.FrontWheelDrive) y = 0.73f;
+        paint.AddNumber(_chassisRoot, new Vector3(0, y - _eraDto.CgHeightM, z),
+            new Vector3(-Mathf.Pi / 2 - 0.05f, 0, Mathf.Pi));
+    }
 
+    private void BuildProcedural(EraPhysicsConfig era, VehiclePaint paint)
+    {
         _chassisRoot = new Node3D { Name = "chassis_root" };
         AddChild(_chassisRoot);
-
-        float wb = era.WheelbaseM;
-        float zFront = (1f - era.FrontWeightDistribution) * wb;
-        float zRear = -era.FrontWeightDistribution * wb;
+        float zFront = (1f - era.FrontWeightDistribution) * era.WheelbaseM;
+        float zRear = -era.FrontWeightDistribution * era.WheelbaseM;
         float yUnder = -era.CgHeightM;
+        _chassisRoot.AddChild(new Node3D { Name = "driver_seat", Position = new Vector3(0, yUnder + 0.2f, 0) });
 
-        if (era.FrontWheelDrive)
-            BuildTouringBody(yUnder, -(zFront + zRear) * 0.5f, bodyMat, accentMat, carbonMat);
-        else
-            BuildSingleSeaterBody(era, zFront, zRear, yUnder, bodyMat, accentMat, carbonMat);
-
-        // 7. Four Independent Wheels (Bias-Ply Narrow / Wide Slick / 4-Groove 1998-2008 / 18" Rim Covers 2022-2026)
-        string[] wheelNames = { "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr" };
-        float xF = 0.5f * era.FrontTrackM;
-        float xR = 0.5f * era.RearTrackM;
-        Vector3[] mounts =
+        bool closed = Appearance.AssetPath?.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal) == true
+            && era.EraId != "milano_tipo_159_oro_edition" && !era.FrontWheelDrive;
+        if (closed)
         {
-            new(-xF, yUnder + era.WheelRadiusFrontM, -zFront),
-            new(+xF, yUnder + era.WheelRadiusFrontM, -zFront),
-            new(-xR, yUnder + era.WheelRadiusRearM, -zRear),
-            new(+xR, yUnder + era.WheelRadiusRearM, -zRear)
-        };
-
-        bool grooved98 = era.DefaultTireCompound == TireCompoundType.Grooved1998_2008;
+            var shell = new Node3D { Position = new Vector3(0, yUnder, 0) };
+            _chassisRoot.AddChild(shell);
+            GarageTurntable.Coupe(shell, -(zFront + zRear) * 0.5f, era.EraId == "hyperion_valkyrie_track_pro",
+                paint.Primary, paint.Carbon);
+        }
+        else if (era.FrontWheelDrive)
+            BuildTouringBody(yUnder, -(zFront + zRear) * 0.5f, paint.Primary, paint.Secondary, paint.Carbon);
+        else
+        {
+            _frontWing = new Node3D { Name = "wing_front" };
+            _rearWing = new Node3D { Name = "wing_rear" };
+            _chassisRoot.AddChild(_frontWing);
+            _chassisRoot.AddChild(_rearWing);
+            BuildSingleSeaterBody(era, zFront, zRear, yUnder, paint.Primary, paint.Secondary, paint.Carbon, paint.Accent);
+            AddFormulaDetails(paint, -zFront, -zRear, yUnder);
+        }
+        if (!closed) AddNoseNumber(paint);
         for (int i = 0; i < 4; i++)
         {
             bool front = i < 2;
-            float rad = front ? era.WheelRadiusFrontM : era.WheelRadiusRearM;
-            float width = era.FrontWheelDrive ? 0.225f : era.YearStart < 1966 ? 0.17f : (front ? 0.31f : (era.YearStart <= 1992 ? 0.43f : 0.39f));
-
-            var pivot = new Node3D { Name = wheelNames[i], Position = mounts[i] };
+            float radius = front ? era.WheelRadiusFrontM : era.WheelRadiusRearM;
+            float width = DynamicTires.Width(era, i);
+            float x = (i % 2 == 0 ? -0.5f : 0.5f) * (front ? era.FrontTrackM : era.RearTrackM);
+            _mounts[i] = new Vector3(x, yUnder + radius, front ? -zFront : -zRear);
+            var pivot = new Node3D { Name = WheelNames[i], Position = _mounts[i] };
             var spin = new Node3D { Name = "SpinHub" };
-
-            var tireCyl = new MeshInstance3D
+            float rim = radius * (era.YearStart >= 2022 ? 0.64f : era.YearStart < 1966 ? 0.60f : 0.48f);
+            void Cylinder(float r, float w, Material material)
             {
-                Mesh = new CylinderMesh { TopRadius = rad, BottomRadius = rad, Height = width, RadialSegments = 22 },
-                MaterialOverride = tireMat,
-                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-            };
-            spin.AddChild(tireCyl);
-
-            float rimRad = era.YearStart >= 2022 ? rad * 0.64f : (era.YearStart < 1966 ? rad * 0.60f : rad * 0.48f);
-            var rimCyl = new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = rimRad, BottomRadius = rimRad, Height = width + 0.012f, RadialSegments = 16 },
-                MaterialOverride = era.YearStart >= 2022 ? carbonMat : accentMat,
-                Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-            };
-            spin.AddChild(rimCyl);
-
-            if (grooved98)
-            {
-                // 4 longitudinal FIA grooves (1998–2008)
-                for (int g = -2; g <= 1; g++)
+                spin.AddChild(new MeshInstance3D
                 {
-                    float xOff = (g + 0.5f) * (width * 0.18f);
-                    spin.AddChild(new MeshInstance3D
-                    {
-                        Mesh = new CylinderMesh { TopRadius = rad + 0.002f, BottomRadius = rad + 0.002f, Height = 0.012f, RadialSegments = 18 },
-                        MaterialOverride = carbonMat,
-                        Position = new Vector3(xOff, 0f, 0f),
-                        Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
-                    });
-                }
+                    Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = w, RadialSegments = 32 },
+                    MaterialOverride = material, Rotation = new Vector3(0f, 0f, Mathf.Pi * 0.5f)
+                });
             }
-
+            if (_isGhostVisual) Cylinder(radius, width, paint.Carbon);
+            Cylinder(rim, width + 0.012f, paint.Secondary);
+            Cylinder(rim * 0.82f, width + 0.014f, paint.Carbon);
+            Cylinder(rim * 0.27f, width + 0.019f, paint.Secondary);
+            Cylinder(rim * 0.15f, width + 0.026f, paint.Accent);
             pivot.AddChild(spin);
             AddChild(pivot);
             _wheelPivots[i] = pivot;
             _wheelSpinNodes[i] = spin;
         }
+    }
 
-        if (!isGhostVisual)
-            SetupDesktopVfx(era, desktopParticles);
+    internal void SetCompound(TireCompoundType compound, TireSupplierType supplier)
+    {
+        if ((int)compound >= TireCompoundSpec.CompoundCount) compound = _eraDto.DefaultTireCompound;
+        Tires?.Apply(compound, supplier, Appearance.Stripe(compound));
     }
 
     private void BuildTouringBody(float floor, float center, Material paint, Material trim, Material dark)
@@ -169,7 +225,7 @@ public partial class ProceduralCarNode3D : Node3D
         Panel(0, 0.32f, 2.15f, 1.29f, 0.29f, 0.024f, dark);
         Panel(0, 0.36f, 2.17f, 0.47f, 0.105f, 0.035f, trim);
         Panel(0, 1.16f, 1.89f, 1.63f, 0.056f, 0.30f, paint);
-        var rearLight = CreateBodyMaterial(new Color(1, 0.045f, 0.015f), _isGhostVisual, 0.2f);
+        Material rearLight = _isGhostVisual ? trim : new StandardMaterial3D { AlbedoColor = new Color(1, 0.045f, 0.015f), Roughness = 0.2f };
         for (int sign = -1; sign <= 1; sign += 2)
         {
             Panel(sign * 0.76f, 0.28f, 0, 0.245f, 0.56f, 1.88f, paint);
@@ -184,7 +240,7 @@ public partial class ProceduralCarNode3D : Node3D
     }
 
     private void BuildSingleSeaterBody(EraPhysicsConfig era, float zFront, float zRear, float yUnder,
-        Material bodyMat, Material accentMat, Material carbonMat)
+        Material bodyMat, Material accentMat, Material carbonMat, Material highlight)
     {
         // 1. Sculpted Tapered Fuselage Profile by Era (1950 Cigar -> 2004 Needle Nose -> 2026 Compact Spec)
         MeshInstance3D fuselage = new()
@@ -194,6 +250,12 @@ public partial class ProceduralCarNode3D : Node3D
             MaterialOverride = bodyMat
         };
         _chassisRoot.AddChild(fuselage);
+        if (era.YearStart >= 1970)
+            _chassisRoot.AddChild(new MeshInstance3D
+            {
+                Name = "floor", Mesh = new BoxMesh { Size = new Vector3(1.34f, 0.035f, era.WheelbaseM * 0.7f) },
+                MaterialOverride = carbonMat, Position = new Vector3(0, yUnder + 0.037f, 0.14f)
+            });
 
         // 2. Sidepods & Sliding Skirts (1970–2026)
         if (era.YearStart >= 1970)
@@ -211,6 +273,13 @@ public partial class ProceduralCarNode3D : Node3D
                     Position = new Vector3(side * (0.24f + podW * 0.46f), yUnder + podH * 0.54f, -0.08f)
                 };
                 _chassisRoot.AddChild(pod);
+                _chassisRoot.AddChild(new MeshInstance3D
+                {
+                    Mesh = new BoxMesh { Size = new Vector3(0.035f, 0.046f, podL * 0.87f) },
+                    Position = new Vector3(side * (0.24f + podW * 0.968f), yUnder + 0.105f, -0.10f),
+                    Rotation = new Vector3(0, side * (era.YearStart >= 2014 ? -0.037f : 0), 0),
+                    MaterialOverride = highlight
+                });
 
                 if (era.HasSlidingSkirts)
                 {
@@ -253,6 +322,7 @@ public partial class ProceduralCarNode3D : Node3D
 
         _steeringWheelVisual = new Node3D
         {
+            Name = "steering_wheel",
             Position = new Vector3(0f, yUnder + (era.YearStart < 1968 ? 0.54f : 0.43f), -0.38f)
         };
         var rimMesh = new MeshInstance3D
@@ -265,7 +335,7 @@ public partial class ProceduralCarNode3D : Node3D
         _chassisRoot.AddChild(_steeringWheelVisual);
 
         // 5. Front & Rear Wings (1968–2026) with Movable DRS & 2026 Active Mode X/Z Dual Flaps!
-        if (era.BaseClFront > 0.05f || era.YearStart >= 1968)
+        if (era.YearStart >= 1968)
         {
             float fwWidth = era.FrontTrackM * (era.YearStart >= 2026 ? 0.92f : 0.98f);
             float rwWidth = era.YearStart >= 2017 ? 0.96f : 0.84f;
@@ -274,14 +344,14 @@ public partial class ProceduralCarNode3D : Node3D
             var fwMain = new MeshInstance3D
             {
                 Mesh = new BoxMesh { Size = new Vector3(fwWidth, 0.035f, 0.26f) },
-                MaterialOverride = accentMat,
+                MaterialOverride = carbonMat,
                 Position = new Vector3(0f, yUnder + 0.06f, -(zFront + 0.56f))
             };
-            _chassisRoot.AddChild(fwMain);
+            _frontWing!.AddChild(fwMain);
 
             _frontWingFlap = new Node3D
             {
-                Name = "wing_front",
+                Name = "front_wing_flap",
                 Position = new Vector3(0f, yUnder + 0.10f, -(zFront + 0.44f))
             };
             _frontWingFlap.AddChild(new MeshInstance3D
@@ -289,12 +359,18 @@ public partial class ProceduralCarNode3D : Node3D
                 Mesh = new BoxMesh { Size = new Vector3(fwWidth * 0.88f, 0.025f, 0.16f) },
                 MaterialOverride = bodyMat
             });
-            _chassisRoot.AddChild(_frontWingFlap);
+            _frontWing.AddChild(_frontWingFlap);
 
             // Rear wing endplates + movable flap
             for (int side = -1; side <= 1; side += 2)
             {
-                _chassisRoot.AddChild(new MeshInstance3D
+                _frontWing.AddChild(new MeshInstance3D
+                {
+                    Mesh = new BoxMesh { Size = new Vector3(0.022f, 0.15f, 0.39f) },
+                    MaterialOverride = highlight,
+                    Position = new Vector3(side * fwWidth * 0.5f, yUnder + 0.105f, -(zFront + 0.5f))
+                });
+                _rearWing!.AddChild(new MeshInstance3D
                 {
                     Mesh = new BoxMesh { Size = new Vector3(0.025f, rwHeight * 0.55f, 0.36f) },
                     MaterialOverride = carbonMat,
@@ -304,7 +380,7 @@ public partial class ProceduralCarNode3D : Node3D
 
             _rearWingFlap = new Node3D
             {
-                Name = "wing_rear",
+                Name = "rear_wing_flap",
                 Position = new Vector3(0f, yUnder + rwHeight, -(zRear - 0.34f))
             };
             _rearWingFlap.AddChild(new MeshInstance3D
@@ -312,11 +388,12 @@ public partial class ProceduralCarNode3D : Node3D
                 Mesh = new BoxMesh { Size = new Vector3(rwWidth, 0.035f, 0.25f) },
                 MaterialOverride = accentMat
             });
-            _chassisRoot.AddChild(_rearWingFlap);
+            _rearWing!.AddChild(_rearWingFlap);
         }
 
         // 6. Titanium Halo Hoop + Toggleable Semi-Transparent/Hidden Center Pillar (2018–2026)
-        if (era.YearStart >= 2018)
+        if (era.YearStart < 2018) _chassisRoot.AddChild(new Node3D { Name = "halo" });
+        else
         {
             var haloHoop = new MeshInstance3D
             {
@@ -367,7 +444,7 @@ public partial class ProceduralCarNode3D : Node3D
         }
     }
 
-    public void SyncInterpolatedPose(in VehiclePhysicsState state, float interpAlpha)
+    public void SyncInterpolatedPose(in VehiclePhysicsState state, float interpAlpha, float dt = 0f)
     {
         RenderPoseSnapshot pose = RenderPoseSnapshot.Interpolate(in state.PrevPose, in state.CurrPose, interpAlpha);
         Position = ToGodotVec3(in pose.Position);
@@ -375,35 +452,28 @@ public partial class ProceduralCarNode3D : Node3D
 
         ReadOnlySpan<float> spin = pose.WheelSpinRad;
         ReadOnlySpan<float> comp = pose.SuspCompressionM;
-        float zF = (1f - _eraDto.FrontWeightDistribution) * _eraDto.WheelbaseM;
-        float zR = -_eraDto.FrontWeightDistribution * _eraDto.WheelbaseM;
-        float yUnder = -_eraDto.CgHeightM;
-
+        _remote = false;
+        ReadOnlySpan<WheelCornerStruct> wheels = state.Wheels;
+        SetCompound(state.Setup.Compound, _eraDto.TireSupplier);
         for (int i = 0; i < 4; i++)
         {
-            if (_wheelPivots[i] == null) continue;
-            bool front = i < 2;
-            float x = (i % 2 == 0 ? -0.5f : 0.5f) * (front ? _eraDto.FrontTrackM : _eraDto.RearTrackM);
-            float rad = front ? _eraDto.WheelRadiusFrontM : _eraDto.WheelRadiusRearM;
-            float z = front ? -zF : -zR;
-
-            _wheelPivots[i].Position = new Vector3(x, yUnder + rad + comp[i] * 0.55f, z);
-            _wheelPivots[i].Rotation = front ? new Vector3(0f, -pose.SteerWheelAngleRad, 0f) : Vector3.Zero;
-            if (_wheelSpinNodes[i] != null)
-                _wheelSpinNodes[i].Rotation = new Vector3(-spin[i], 0f, 0f);
+            _wheelPivots[i].Position = _mounts[i] + Vector3.Up * comp[i] * 0.55f;
+            _wheelPivots[i].Rotation = i < 2 ? new Vector3(0f, -pose.SteerWheelAngleRad, 0f) : Vector3.Zero;
+            _wheelSpinNodes[i].Rotation = new Vector3(-spin[i], 0f, 0f);
+            Tires?.SetWear(i, wheels[i].Wear01, wheels[i].Graining01, wheels[i].Blistering01);
         }
-
+        Effects?.Apply(in state, dt);
         if (_steeringWheelVisual != null)
-            _steeringWheelVisual.Rotation = new Vector3(0f, 0f, -pose.SteerWheelAngleRad * 6.5f);
+            _steeringWheelVisual.Basis = _steeringRest * new Basis(Vector3.Back, -pose.SteerWheelAngleRad * 6.5f);
 
         // Animate DRS (2011–2025) & 2026 Dual Active Aero Mode X / Mode Z flaps!
         bool openRear = state.LastAero.DrsActive || state.LastAero.Mode2026 == ActiveAero2026Mode.ModeX_StraightLowDrag;
         bool openFront = state.LastAero.Mode2026 == ActiveAero2026Mode.ModeX_StraightLowDrag;
 
         if (_rearWingFlap != null)
-            _rearWingFlap.Rotation = new Vector3(openRear ? Mathf.DegToRad(-19f) : Mathf.DegToRad(8f), 0f, 0f);
+            _rearWingFlap.Basis = _rearRest * new Basis(Vector3.Right, Mathf.DegToRad(openRear ? -19f : Imported ? 0f : 8f));
         if (_frontWingFlap != null)
-            _frontWingFlap.Rotation = new Vector3(openFront ? Mathf.DegToRad(-14f) : Mathf.DegToRad(4f), 0f, 0f);
+            _frontWingFlap.Basis = _frontRest * new Basis(Vector3.Right, Mathf.DegToRad(openFront ? -14f : Imported ? 0f : 4f));
 
         if (!_isGhostVisual)
         {
@@ -419,9 +489,38 @@ public partial class ProceduralCarNode3D : Node3D
         }
     }
 
+    internal void SyncRemote(in ReplicatedVehiclePose pose, float dt)
+    {
+        Position = ToGodotVec3(pose.PositionWorld);
+        Basis = ToGodotBasis(pose.OrientationWorld.Normalized());
+        if (!_remote)
+        {
+            _remote = true;
+            if (_titaniumSparks != null) _titaniumSparks.Emitting = false;
+            if (_lockupSmoke != null) _lockupSmoke.Emitting = false;
+            if (_steeringWheelVisual != null) _steeringWheelVisual.Basis = _steeringRest;
+            if (_rearWingFlap != null) _rearWingFlap.Basis = _rearRest;
+            if (_frontWingFlap != null) _frontWingFlap.Basis = _frontRest;
+            for (int i = 0; i < 4; i++)
+            {
+                _wheelPivots[i].Position = _mounts[i];
+                _wheelPivots[i].Rotation = Vector3.Zero;
+                Tires?.SetWear(i, 0, 0, 0);
+            }
+        }
+        SetCompound((TireCompoundType)pose.ActiveTireCompound, (TireSupplierType)pose.TireSupplier);
+        if (pose.IsRetiredDnf == 0 && pose.PitStopPhase != (byte)PitStopPhase.Servicing)
+        {
+            float speed = -ToGodotVec3(pose.LinearVelocityWorld).Dot(Basis.Z);
+            _remoteSpin = (_remoteSpin + speed * dt / _eraDto.WheelRadiusFrontM) % Mathf.Tau;
+            foreach (var hub in _wheelSpinNodes) hub.Rotation = new Vector3(-_remoteSpin, 0, 0);
+        }
+        Effects?.ApplyRemote(in pose, dt);
+    }
+
     private static ArrayMesh BuildTaperedFuselageArrayMesh(EraPhysicsConfig era, float zFront, float zRear, float yUnder)
     {
-        var st = new SurfaceTool();
+        using var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
 
         bool cigar50s = era.YearStart < 1968;
@@ -444,12 +543,12 @@ public partial class ProceduralCarNode3D : Node3D
             : new[] { 0.08f, 0.19f, 0.31f, 0.34f, 0.28f, 0.15f };
         float[] heights = cigar50s
             ? new[] { 0.22f, 0.44f, 0.54f, 0.52f, 0.44f, 0.26f }
-            : new[] { 0.12f, 0.26f, 0.40f, 0.58f, 0.46f, 0.24f };
+            : new[] { 0.12f, 0.26f, 0.40f, 0.51f, 0.37f, 0.24f };
         float[] yOffsets = needle2000s && era.YearEnd <= 2013
             ? new[] { yUnder + 0.24f, yUnder + 0.16f, yUnder + 0.05f, yUnder + 0.04f, yUnder + 0.05f, yUnder + 0.08f }
             : new[] { yUnder + 0.12f, yUnder + 0.08f, yUnder + 0.04f, yUnder + 0.04f, yUnder + 0.05f, yUnder + 0.08f };
 
-        const int segs = 10;
+        const int segs = 16;
         var ringVerts = new Vector3[zSlices.Length, segs];
         for (int s = 0; s < zSlices.Length; s++)
         {
@@ -472,8 +571,14 @@ public partial class ProceduralCarNode3D : Node3D
                 Vector3 v10 = ringVerts[s + 1, k];
                 Vector3 v11 = ringVerts[s + 1, kNext];
 
-                st.AddVertex(v00); st.AddVertex(v10); st.AddVertex(v01);
-                st.AddVertex(v01); st.AddVertex(v10); st.AddVertex(v11);
+                float u = (float)k / segs, u1 = (float)(k + 1) / segs;
+                float v = (float)s / (zSlices.Length - 1), v1 = (float)(s + 1) / (zSlices.Length - 1);
+                st.SetUV(new(u, v)); st.AddVertex(v00);
+                st.SetUV(new(u, v1)); st.AddVertex(v10);
+                st.SetUV(new(u1, v)); st.AddVertex(v01);
+                st.SetUV(new(u1, v)); st.AddVertex(v01);
+                st.SetUV(new(u, v1)); st.AddVertex(v10);
+                st.SetUV(new(u1, v1)); st.AddVertex(v11);
             }
         }
 
@@ -483,7 +588,7 @@ public partial class ProceduralCarNode3D : Node3D
 
     private static ArrayMesh BuildChamferedSidepodMesh(float w, float h, float len, bool cokeBottleTaper)
     {
-        var st = new SurfaceTool();
+        using var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         float rearScale = cokeBottleTaper ? 0.58f : 0.88f;
 
@@ -505,8 +610,12 @@ public partial class ProceduralCarNode3D : Node3D
         for (int i = 0; i < 4; i++)
         {
             int n = (i + 1) % 4;
-            st.AddVertex(f[i]); st.AddVertex(r[i]); st.AddVertex(f[n]);
-            st.AddVertex(f[n]); st.AddVertex(r[i]); st.AddVertex(r[n]);
+            st.SetUV(new(0, 0)); st.AddVertex(f[i]);
+            st.SetUV(new(1, 0)); st.AddVertex(r[i]);
+            st.SetUV(new(0, 1)); st.AddVertex(f[n]);
+            st.SetUV(new(0, 1)); st.AddVertex(f[n]);
+            st.SetUV(new(1, 0)); st.AddVertex(r[i]);
+            st.SetUV(new(1, 1)); st.AddVertex(r[n]);
         }
         st.AddVertex(f[0]); st.AddVertex(f[1]); st.AddVertex(f[2]);
         st.AddVertex(f[0]); st.AddVertex(f[2]); st.AddVertex(f[3]);
@@ -515,38 +624,6 @@ public partial class ProceduralCarNode3D : Node3D
 
         st.GenerateNormals();
         return st.Commit();
-    }
-
-    private bool TryLoadExternalGlbMod(string eraId)
-    {
-        string[] candidates =
-        {
-            ProjectSettings.GlobalizePath($"user://mods/{eraId}.glb"),
-            Path.Combine(OS.GetExecutablePath(), "..", "mods", $"{eraId}.glb"),
-            Path.Combine(System.Environment.CurrentDirectory, "mods", $"{eraId}.glb")
-        };
-
-        foreach (string path in candidates)
-        {
-            if (!File.Exists(path)) continue;
-            var doc = new GltfDocument();
-            var state = new GltfState();
-            if (doc.AppendFromFile(path, state) == Error.Ok)
-            {
-                Node root = doc.GenerateScene(state);
-                AddChild(root);
-                _chassisRoot = root.GetNodeOrNull<Node3D>("chassis_root") ?? (root as Node3D) ?? new Node3D();
-                _wheelPivots[0] = root.GetNodeOrNull<Node3D>("wheel_fl")!;
-                _wheelPivots[1] = root.GetNodeOrNull<Node3D>("wheel_fr")!;
-                _wheelPivots[2] = root.GetNodeOrNull<Node3D>("wheel_rl")!;
-                _wheelPivots[3] = root.GetNodeOrNull<Node3D>("wheel_rr")!;
-                _frontWingFlap = root.GetNodeOrNull<Node3D>("wing_front");
-                _rearWingFlap = root.GetNodeOrNull<Node3D>("wing_rear");
-                _haloCenterPillar = root.GetNodeOrNull<MeshInstance3D>("halo");
-                return true;
-            }
-        }
-        return false;
     }
 
     private void SetupDesktopVfx(EraPhysicsConfig era, bool desktopParticles)
@@ -597,14 +674,6 @@ public partial class ProceduralCarNode3D : Node3D
         };
         AddChild(_lockupSmoke);
     }
-
-    private static StandardMaterial3D CreateBodyMaterial(Color col, bool transparent, float roughness) => new()
-    {
-        AlbedoColor = col,
-        Roughness = roughness,
-        Metallic = transparent ? 0.1f : 0.28f,
-        Transparency = transparent ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled
-    };
 
     public static Color ColorFromRgbHex(uint hex) => new(
         ((hex >> 16) & 0xFF) / 255f,

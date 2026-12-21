@@ -13,7 +13,7 @@ public partial class SplashEntry : Control
     {
         GetWindow().Theme = GD.Load<Theme>("res://ui/themes/Broadcast.tres");
         TranslationServer.SetLocale("pt_BR");
-        if (ScreenRouter.HasArg("--smoke-test"))
+        if (ScreenRouter.HasArg("--smoke-test") || ScreenRouter.HasArg("--visual-test"))
         {
             Callable.From(() => ScreenRouter.Change(this, ScreenRouter.SimulationPath)).CallDeferred();
             return;

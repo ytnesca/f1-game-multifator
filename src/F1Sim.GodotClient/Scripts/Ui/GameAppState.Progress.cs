@@ -37,7 +37,7 @@ public sealed partial class GameAppState
         .TakeWhile(op => op.Action != "advance").Count(op => op.Action == "interview");
     internal RaceCheckpoint? Checkpoint => _data.Snapshot;
     public SegregatedTimeTrialLeaderboardService Trials { get; } = new();
-    internal static bool Testing { get; } = ScreenRouter.HasArg("--ui-test");
+    internal static bool Testing { get; } = ScreenRouter.HasArg("--ui-test") || ScreenRouter.HasArg("--visual-test");
     private static string SavePath => ProjectSettings.GlobalizePath(Testing ? "user://qa-paddock.json" : "user://paddock-v1.json");
     private ProgressData _data = new();
 
