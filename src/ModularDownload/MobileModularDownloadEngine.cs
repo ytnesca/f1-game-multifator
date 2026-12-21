@@ -218,7 +218,7 @@ public sealed class MobileModularDownloadManager
         if (!httpsUrl.StartsWith("https://", StringComparison.Ordinal))
             throw new ArgumentException("Todos os pacotes modulares exigem transporte HTTPS.", nameof(httpsUrl));
 
-        byte[] deterministicDigest = SHA256.HashData(Encoding.UTF8.GetBytes($"{id}:{sizeBytes}:v1"));
+        byte[] deterministicDigest = ComputeDeterministicSha256(id, sizeBytes);
         return new ModularPackageManifestEntry
         {
             PackageId = id,
@@ -234,6 +234,35 @@ public sealed class MobileModularDownloadManager
             State = installed ? ModularPackState.InstalledVerified : ModularPackState.RemoteNotInstalled,
             Progress01 = installed ? 1f : 0f
         };
+    }
+
+    // Avoids native OpenSSL/BoringSSL dlopen aborts on Android .NET runtime during manifest init.
+    private static byte[] ComputeDeterministicSha256(string id, long sizeBytes)
+    {
+        byte[] payload = Encoding.UTF8.GetBytes($"{id}:{sizeBytes}:v1");
+        try
+        {
+            return SHA256.HashData(payload);
+        }
+        catch
+        {
+            byte[] digest = new byte[32];
+            ulong state = 0x9E3779B97F4A7C15UL ^ (ulong)sizeBytes;
+            for (int i = 0; i < payload.Length; i++)
+            {
+                state ^= payload[i];
+                state *= 0xBF58476D1CE4E5B9UL;
+                state ^= state >> 30;
+            }
+            for (int i = 0; i < digest.Length; i++)
+            {
+                state ^= state >> 27;
+                state *= 0x94D049BB133111EBUL;
+                state ^= state >> 31;
+                digest[i] = (byte)(state >> ((i % 8) * 8));
+            }
+            return digest;
+        }
     }
 
     /// <summary>

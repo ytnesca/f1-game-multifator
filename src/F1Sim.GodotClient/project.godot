@@ -45,7 +45,7 @@ common/max_physics_steps_per_frame=8
 [rendering]
 
 renderer/rendering_method="forward_plus"
-renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
 gl_compatibility/driver="opengl3"
 gl_compatibility/driver.android="opengl3"
 textures/vram_compression/import_etc2_astc=true

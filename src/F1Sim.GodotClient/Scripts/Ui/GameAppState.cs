@@ -15,6 +15,7 @@ namespace F1Sim.GodotClient.Scripts;
 public sealed partial class GameAppState
 {
     private static GameAppState? _current;
+    public static bool IsInitialized => _current != null;
     public static GameAppState Current => _current ??= new GameAppState();
     public static bool HasRaceSelection => _current?.Racing == true;
 
@@ -69,36 +70,81 @@ public sealed partial class GameAppState
         return false;
     }
 
-    // Core reads ordinary paths. Extract once per build, outside res:// and the simulation tick.
-    // Atomic replacement keeps an interrupted first launch from leaving a partial JSON in the cache.
-    private static string ExtractCatalog()
+    internal static string GetCatalogCacheDirectory()
     {
-        const string prefix = "Catalog/";
         var assembly = typeof(GameAppState).Assembly;
-        string directory = ProjectSettings.GlobalizePath($"user://catalog/{assembly.ManifestModule.ModuleVersionId:N}");
-        foreach (string resource in assembly.GetManifestResourceNames())
+        return ProjectSettings.GlobalizePath($"user://catalog/{assembly.ManifestModule.ModuleVersionId:N}");
+    }
+
+    internal static bool IsCatalogExtracted(string directory) =>
+        File.Exists(Path.Combine(directory, ".complete")) && File.Exists(Path.Combine(directory, "climates.json"));
+
+    // Pure System.IO extraction so SplashEntry can execute it off the UI thread on Android.
+    internal static string ExtractCatalogToDirectory(string directory, byte[]? packBytes)
+    {
+        if (IsCatalogExtracted(directory)) return directory;
+
+        Directory.CreateDirectory(directory);
+        if (packBytes != null)
         {
-            if (!resource.StartsWith(prefix, StringComparison.Ordinal)) continue;
-            string relative = resource[prefix.Length..].Replace('\\', '/');
-            string path = Path.Combine(directory, relative);
-            using Stream input = assembly.GetManifestResourceStream(resource)
-                ?? throw new FileNotFoundException($"Recurso ausente: {resource}");
-            var file = new FileInfo(path);
-            if (file.Exists && file.Length == input.Length) continue;
-            Directory.CreateDirectory(file.DirectoryName!);
-            string temporary = $"{path}.{Guid.NewGuid():N}.tmp";
-            try
+            foreach (var (relative, offset, length) in F1AssetPackReader.EnumerateFromBytes(packBytes))
             {
-                using (var output = File.Create(temporary)) input.CopyTo(output);
-                File.Move(temporary, path, overwrite: true);
-            }
-            finally
-            {
-                File.Delete(temporary);
+                string path = Path.Combine(directory, relative);
+                var file = new FileInfo(path);
+                if (file.Exists && file.Length == length) continue;
+                Directory.CreateDirectory(file.DirectoryName!);
+                string temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    using (var output = File.Create(temporary)) output.Write(packBytes, offset, length);
+                    File.Move(temporary, path, overwrite: true);
+                }
+                finally
+                {
+                    if (File.Exists(temporary)) File.Delete(temporary);
+                }
             }
         }
+        else
+        {
+            const string prefix = "Catalog/";
+            var assembly = typeof(GameAppState).Assembly;
+            foreach (string resource in assembly.GetManifestResourceNames())
+            {
+                if (!resource.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                string relative = resource[prefix.Length..].Replace('\\', '/');
+                string path = Path.Combine(directory, relative);
+                using Stream input = assembly.GetManifestResourceStream(resource)
+                    ?? throw new FileNotFoundException($"Recurso ausente: {resource}");
+                var file = new FileInfo(path);
+                if (file.Exists && file.Length == input.Length) continue;
+                Directory.CreateDirectory(file.DirectoryName!);
+                string temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    using (var output = File.Create(temporary)) input.CopyTo(output);
+                    File.Move(temporary, path, overwrite: true);
+                }
+                finally
+                {
+                    if (File.Exists(temporary)) File.Delete(temporary);
+                }
+            }
+        }
+
         if (!File.Exists(Path.Combine(directory, "climates.json")))
             throw new FileNotFoundException("Catálogo de temporadas ausente no pacote do jogo.");
+
+        File.WriteAllText(Path.Combine(directory, ".complete"), "ok");
         return directory;
+    }
+
+    // Core reads ordinary paths. Extract once per build, outside res:// and the simulation tick.
+    private static string ExtractCatalog()
+    {
+        string directory = GetCatalogCacheDirectory();
+        if (IsCatalogExtracted(directory)) return directory;
+        byte[]? packBytes = F1AssetPackReader.TryReadWholePack(F1AssetPackReader.CatalogPack);
+        return ExtractCatalogToDirectory(directory, packBytes);
     }
 }

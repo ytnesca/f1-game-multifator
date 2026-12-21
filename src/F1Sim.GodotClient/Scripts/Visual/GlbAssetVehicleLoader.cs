@@ -95,10 +95,16 @@ internal static class GlbAssetVehicleLoader
 
     internal static Node3D? ImportBundled(string path)
     {
-        if (!Resources.TryGetValue(path, out var resource)) return null;
-        using var source = typeof(GlbAssetVehicleLoader).Assembly.GetManifestResourceStream(resource);
-        return source == null ? null : Import(source, Mobile,
-            path.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal));
+        bool collection = path.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal);
+        if (Resources.TryGetValue(path, out var resource))
+        {
+            using var source = typeof(GlbAssetVehicleLoader).Assembly.GetManifestResourceStream(resource);
+            return source == null ? null : Import(source, Mobile, collection);
+        }
+        byte[]? packed = F1AssetPackReader.TryReadEntry(F1AssetPackReader.MobileVehiclesPack, path);
+        if (packed == null) return null;
+        using var stream = new MemoryStream(packed, writable: false);
+        return Import(stream, Mobile, collection);
     }
 
     private static Node3D? Import(Stream source, bool mobile, bool collection)
@@ -173,7 +179,8 @@ internal static class GlbAssetVehicleLoader
                 string file = Path.Combine(root, path);
                 if (File.Exists(file)) yield return (path, file);
             }
-            if (Resources.ContainsKey(path)) yield return (path, null);
+            if (Resources.ContainsKey(path) || F1AssetPackReader.Contains(F1AssetPackReader.MobileVehiclesPack, path))
+                yield return (path, null);
         }
     }
 

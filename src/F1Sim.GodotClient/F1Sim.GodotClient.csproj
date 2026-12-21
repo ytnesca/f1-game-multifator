@@ -18,16 +18,17 @@
     <ProjectReference Include="..\NetworkReady\F1Sim.NetworkReady.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Godot exports do not include files outside res://. Preserve the repository layout for Core. -->
-    <EmbeddedResource Include="../../data/**/*.json" LogicalName="Catalog/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Godot exports do not include files outside res://. Desktop embeds catalog JSONs;
+         Android/iOS read res://bundles/catalog.f1pak & vehicles_mobile.f1pak to keep the DLL < 1 MB. -->
+    <EmbeddedResource Include="../../data/**/*.json"
+                      Condition="'$(GodotTargetPlatform)' != 'android' And '$(GodotTargetPlatform)' != 'ios'"
+                      LogicalName="Catalog/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../assets/textures/tires/sidewall_*.png" LogicalName="Tires/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../schemas/art_manifest.json" LogicalName="ArtManifest.json" />
   </ItemGroup>
-  <!-- Keep cars outside res:// so Godot does not reimport or ship both LODs. -->
+  <!-- Keep cars outside res:// so Godot does not reimport or ship both LODs.
+       On mobile, *_mobile.glb are packaged into res://bundles/vehicles_mobile.f1pak instead of the .NET DLL. -->
   <ItemGroup>
-    <EmbeddedResource Include="../../assets/models_3d/**/*_mobile.glb"
-                      Condition="'$(GodotTargetPlatform)' == 'android' Or '$(GodotTargetPlatform)' == 'ios'"
-                      LogicalName="assets/models_3d/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../assets/models_3d/**/*.glb" Exclude="../../assets/models_3d/**/*_mobile.glb"
                       Condition="'$(GodotTargetPlatform)' != 'android' And '$(GodotTargetPlatform)' != 'ios'"
                       LogicalName="assets/models_3d/%(RecursiveDir)%(Filename)%(Extension)" />

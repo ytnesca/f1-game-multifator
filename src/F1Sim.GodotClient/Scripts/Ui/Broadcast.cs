@@ -8,8 +8,10 @@ public static class Broadcast
 {
     public static readonly Color Red = new("FF354A"), Ink = new("090E18"), Surface = new("161F30"),
         White = new("F5F8FF"), Muted = new("A2B2CA"), Line = new("35425A"), Green = new("5CE9B0");
-    public static Font Bold => GD.Load<FontFile>("res://ui/themes/Barlow-Bold.ttf");
-    public static Font Display => GD.Load<FontFile>("res://ui/themes/Barlow-BlackItalic.ttf");
+    private static Font? _bold;
+    private static Font? _display;
+    public static Font Bold => _bold ??= GD.Load<FontFile>("res://ui/themes/Barlow-Bold.ttf") ?? ThemeDB.FallbackFont;
+    public static Font Display => _display ??= GD.Load<FontFile>("res://ui/themes/Barlow-BlackItalic.ttf") ?? ThemeDB.FallbackFont;
 
     public static MarginContainer Mount(Control root)
     {
@@ -28,15 +30,27 @@ public static class Broadcast
     {
         void Update()
         {
-            var bounds = DisplayServer.GetDisplaySafeArea();
-            var window = DisplayServer.WindowGetSize();
-            bool mobile = OS.HasFeature("mobile") && window.X > 0 && window.Y > 0 && bounds.HasArea();
-            Vector2 scale = mobile ? area.GetViewportRect().Size / (Vector2)window : Vector2.Zero;
-            int Margin(int inset, float factor, int min) => min + Mathf.CeilToInt(Mathf.Max(0, inset) * factor);
-            area.AddThemeConstantOverride("margin_left", Margin(bounds.Position.X, scale.X, horizontal));
-            area.AddThemeConstantOverride("margin_top", Margin(bounds.Position.Y, scale.Y, vertical));
-            area.AddThemeConstantOverride("margin_right", Margin(window.X - bounds.End.X, scale.X, horizontal));
-            area.AddThemeConstantOverride("margin_bottom", Margin(window.Y - bounds.End.Y, scale.Y, vertical));
+            if (!GodotObject.IsInstanceValid(area) || !area.IsInsideTree()) return;
+            try
+            {
+                var bounds = DisplayServer.GetDisplaySafeArea();
+                var window = DisplayServer.WindowGetSize();
+                var vpSize = area.GetViewportRect().Size;
+                bool mobile = OS.HasFeature("mobile") && window.X > 0 && window.Y > 0 && bounds.HasArea() && vpSize.X > 0 && vpSize.Y > 0;
+                Vector2 scale = mobile ? vpSize / (Vector2)window : Vector2.Zero;
+                int Margin(int inset, float factor, int min) => min + Mathf.CeilToInt(Mathf.Max(0, inset) * factor);
+                area.AddThemeConstantOverride("margin_left", Margin(bounds.Position.X, scale.X, horizontal));
+                area.AddThemeConstantOverride("margin_top", Margin(bounds.Position.Y, scale.Y, vertical));
+                area.AddThemeConstantOverride("margin_right", Margin(window.X - bounds.End.X, scale.X, horizontal));
+                area.AddThemeConstantOverride("margin_bottom", Margin(window.Y - bounds.End.Y, scale.Y, vertical));
+            }
+            catch
+            {
+                area.AddThemeConstantOverride("margin_left", horizontal);
+                area.AddThemeConstantOverride("margin_top", vertical);
+                area.AddThemeConstantOverride("margin_right", horizontal);
+                area.AddThemeConstantOverride("margin_bottom", vertical);
+            }
         }
         void Bind()
         {

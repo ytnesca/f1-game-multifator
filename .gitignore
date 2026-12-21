@@ -11,3 +11,4 @@
 *.aab
 *.pck
 /dist/
+src/F1Sim.GodotClient/bundles/*.f1pak
