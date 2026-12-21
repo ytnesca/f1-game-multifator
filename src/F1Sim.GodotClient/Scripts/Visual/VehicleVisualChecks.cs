@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
@@ -181,18 +182,78 @@ public partial class SimulationBootstrap
         GD.Print("[Visual] Replicação, pacote atrasado e retorno ao estado local OK");
     }
 
+    private void CheckBundledModels(GameAppState app, ProceduralCarNode3D probe)
+    {
+        bool mobile = GlbAssetVehicleLoader.Mobile;
+        string suffix = mobile ? "_mobile.glb" : ".glb";
+        var paths = new HashSet<string>(StringComparer.Ordinal);
+        for (int year = 1950; year <= 2026; year++)
+            foreach (string path in GlbAssetVehicleLoader.ModelPaths(year, null, false, mobile))
+                paths.Add(path);
+        Verify(paths.Count == 16, "Cobertura das 12 eras e dos 4 portões anuais");
+        foreach (var (id, _) in VehicleCatalog.List(app))
+            if (VehicleAppearance.CatalogPath(id) is { } catalog) paths.Add(catalog[..^4] + suffix);
+        Verify(paths.Count == 30, "Catálogo de carros-prêmio e de coleção");
+        foreach (string path in paths)
+        {
+            // A loose checkout must never hide an incomplete export.
+            var model = GlbAssetVehicleLoader.ImportBundled(path);
+            Verify(model != null, $"GLB ausente ou inválido no pacote: {path}");
+            // Defer disposal until the render server has processed this batch of GLB imports.
+            model!.QueueFree();
+        }
+
+        string active = $"assets/models_3d/f1/2026/f1_2026_active_aero_xz{suffix}";
+        foreach (var car in _carNodes3D)
+            Verify(car.ImportedPath == active &&
+                   GlbAssetVehicleLoader.FindPart(car, "front_wing_flap") != null &&
+                   GlbAssetVehicleLoader.FindPart(car, "rear_wing_flap") != null, "Grid com aero ativa 2026");
+
+        foreach (var id in new[] { "ferrari_f2004_2004", "vw_golf_gti" })
+        {
+            var vehicle = VehicleCatalog.Resolve(app, id);
+            var skin = VehicleAppearance.ForGrid(app, vehicle, id, 0, 0, 12, "monza", false);
+            probe.BuildVehicle(vehicle, skin, false, showroom: true);
+            Verify(probe.ImportedPath == skin.AssetPath![..^4] + suffix, $"Modelo específico de {id}");
+            Verify((probe.Tires == null) == vehicle.FrontWheelDrive, $"Banda de rodagem de {id}");
+        }
+
+        for (int year = 2014; year <= 2017; year++)
+        {
+            var season = app.Repository.GetSeason(year);
+            var spec = app.Repository.BuildAnnualProportionalCarConfig(year, season.Constructors[0].ConstructorId);
+            probe.BuildVehicle(spec, VehicleAppearance.ForGrid(app, spec, "formula", 0, 0, 12, "monza", false),
+                false, showroom: true);
+            Verify(probe.ImportedPath == $"assets/models_3d/f1/eras/era_09_2014_2017{suffix}", $"Base híbrida de {year}");
+            var left = GlbAssetVehicleLoader.FindPart(probe, "wheel_fl")!;
+            var rear = GlbAssetVehicleLoader.FindPart(probe, "wheel_rl")!;
+            var bounds = DynamicTires.WheelBounds(left)!.Value;
+            float width = 2 * MathF.Abs(left.GlobalPosition.X) + bounds.Size.X * left.Scale.X;
+            Verify(MathF.Abs(width - (year == 2017 ? 2f : 1.8f)) < 0.005f &&
+                MathF.Abs(rear.GlobalPosition.Z - left.GlobalPosition.Z - spec.WheelbaseM) < 0.005f,
+                $"Largura e entre-eixos de {year}");
+            if (year == 2017)
+                Verify(MathF.Abs(bounds.Size.X * left.Scale.X - 0.305f) < 0.001f &&
+                       MathF.Abs(DynamicTires.WheelBounds(rear)!.Value.Size.X * rear.Scale.X - 0.405f) < 0.001f,
+                       "Pneus largos de 2017");
+        }
+        GD.Print($"[Visual] 30 GLBs embutidos ({(mobile ? "Mobile" : "LOD0")}), grid, prêmio, coleção e proporções de 2014–2017 OK");
+    }
+
     private void CheckAssetLoading()
     {
         var app = GameAppState.Current;
         var team = app.Repository.GetSeason(2026).Constructors[0];
         string uid = "qa_" + Guid.NewGuid().ToString("N");
-        string path = $"assets/models_3d/f1/2026/{uid}.glb";
+        // An isolated namespace excludes all F1 gates and era bases from this fixture.
+        string path = $"assets/models_3d/qa/{uid}.glb";
         string file = ProjectSettings.GlobalizePath("user://" + path);
         string zip = ProjectSettings.GlobalizePath($"user://{uid}.zip");
         var probe = new ProceduralCarNode3D();
         _world3DRoot.AddChild(probe);
         try
         {
+            CheckBundledModels(app, probe);
             var stock = VehicleAppearance.ForGrid(app, CurrentEraDto, "formula", 0, 0, 12, "monza", false);
             Verify(stock.AssetPath!.Contains(team.ConstructorId + "_" + team.ChassisCode + "_"), "Caminho do chassi");
             var skin = stock with { AssetPath = path };
@@ -233,9 +294,14 @@ public partial class SimulationBootstrap
             StandardMaterial3D Paint(string name) =>
                 (StandardMaterial3D)((MeshInstance3D)GlbAssetVehicleLoader.FindPart(probe, name)!).GetActiveMaterial(0);
             Verify(Paint("body").ClearcoatEnabled && Paint("body").AlbedoTexture != null &&
-                Paint("wing_front").AlbedoColor.IsEqualApprox(ProceduralCarNode3D.ColorFromRgbHex(mod.Secondary)) &&
-                Paint("wing_rear").AlbedoColor.IsEqualApprox(ProceduralCarNode3D.ColorFromRgbHex(mod.Accent)) &&
+                Paint("wing_front").AlbedoTexture == Paint("body").AlbedoTexture &&
+                Paint("wing_rear").AlbedoTexture == Paint("body").AlbedoTexture &&
                 GlbAssetVehicleLoader.FindPart(probe, "DriverNumber") is Label3D { Text: "72" }, "Pintura, verniz e número do piloto");
+            probe.BuildVehicle(CurrentEraDto, mod with { AssetPath = path, AlbedoPath = null }, false);
+            Verify(Paint("body").AlbedoColor.IsEqualApprox(ProceduralCarNode3D.ColorFromRgbHex(mod.Primary)) &&
+                Paint("wing_front").AlbedoColor.IsEqualApprox(ProceduralCarNode3D.ColorFromRgbHex(mod.Secondary)) &&
+                Paint("wing_rear").AlbedoColor.IsEqualApprox(ProceduralCarNode3D.ColorFromRgbHex(mod.Accent)),
+                "Três cores sem sobreposição UV");
             var hit = PlayerVehicle;
             hit.Damage.WheelDetachedMask = 2;
             probe.SyncInterpolatedPose(in hit, 1);

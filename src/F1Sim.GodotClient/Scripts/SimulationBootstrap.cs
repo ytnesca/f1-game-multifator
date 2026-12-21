@@ -520,6 +520,7 @@ public partial class SimulationBootstrap : Node3D
 
         uint[] aiTeamColors = { 0xD81820, 0x1E5BC6, 0xFF8000, 0x00A19B, 0x154734, 0xE6C229, 0xF2F4F7, 0x8B0000 };
         bool desktopVfx = FrameGovernor.CurrentTier == HardwareBudgetTier.PcDesktopUltra_240HzAll20;
+        using var models = new GlbAssetVehicleLoader.GridCache();
 
         for (int i = 0; i < _activeGridCarCount; i++)
         {
@@ -549,7 +550,7 @@ public partial class SimulationBootstrap : Node3D
                 skin = VehicleAppearance.ForGrid(GameAppState.Current, profile, id, team, i, PlayerDriverNumber,
                     _selectedRound?.CircuitId ?? CurrentTrackDto.TrackId, InCareer);
             }
-            carNode.BuildVehicle(profile, skin, desktopVfx && i < 4);
+            carNode.BuildVehicle(profile, skin, desktopVfx && i < 4, models: models);
             _world3DRoot.AddChild(carNode);
             carNode.SyncInterpolatedPose(in _vehiclesBuffer[i], 1f);
             _carNodes3D.Add(carNode);

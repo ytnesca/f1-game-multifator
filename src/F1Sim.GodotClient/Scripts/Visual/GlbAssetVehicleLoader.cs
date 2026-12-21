@@ -21,30 +21,68 @@ internal static class GlbAssetVehicleLoader
     internal static Node3D? FindPart(Node3D root, string name) =>
         root.Name == name ? root : root.FindChild(name, recursive: true, owned: false) as Node3D;
 
-    // The caller takes ownership of a validated, unattached scene. A missing/incomplete asset
-    // must leave no nodes behind and must not prevent the procedural car from being built.
-    internal static Node3D? TryLoad(EraPhysicsConfig era, string? assetPath)
+#if GODOT_MOBILE
+    internal static bool Mobile => true;
+#else
+    internal static bool Mobile => OS.HasFeature("mobile") || OS.GetName() is "Android" or "iOS";
+#endif
+
+    // MSBuild's RecursiveDir uses host separators, even when cross-compiling.
+    private static readonly Dictionary<string, string> Resources = IndexResources();
+
+    private static Dictionary<string, string> IndexResources()
     {
-        assetPath = assetPath?.Replace('\\', '/');
-        if (assetPath != null && !IsVehiclePath(assetPath)) return null;
-        bool collection = assetPath?.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal) ??
-            (era.FrontWheelDrive || era.EraId is "stuttgart_gt_clubsport" or "hyperion_valkyrie_track_pro" or "milano_tipo_159_oro_edition");
-        bool mobile = OS.HasFeature("mobile") || OS.GetName() is "Android" or "iOS";
-        foreach (string path in Candidates(era.EraId, assetPath, mobile))
+        var resources = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string name in typeof(GlbAssetVehicleLoader).Assembly.GetManifestResourceNames())
+            if (name.EndsWith(".glb", StringComparison.OrdinalIgnoreCase))
+                resources.Add(name.Replace('\\', '/'), name);
+        return resources;
+    }
+
+    // The cache lives for one grid build. Share mesh buffers but never share transforms,
+    // livery overrides, damage or wheel pivots, and pick up changed mods on the next build.
+    internal sealed class GridCache : IDisposable
+    {
+        private readonly Dictionary<string, Node3D> _templates = new(StringComparer.Ordinal);
+        internal Node3D? Clone(string path) =>
+            _templates.TryGetValue(path, out var template) ? (Node3D)template.Duplicate() : null;
+        internal Node3D Store(string path, Node3D template)
         {
-            if (!File.Exists(path)) continue;
+            _templates.Add(path, template);
+            return (Node3D)template.Duplicate();
+        }
+        public void Dispose()
+        {
+            foreach (var template in _templates.Values) template.Free();
+            _templates.Clear();
+        }
+    }
+
+    // The caller takes ownership of a validated, unattached scene. Try the next candidate
+    // if a loose file is incomplete (including a Git LFS pointer in a source checkout).
+    internal static Node3D? TryLoad(EraPhysicsConfig era, string? assetPath, out string? resolvedPath,
+        GridCache? cache = null)
+    {
+        resolvedPath = null;
+        assetPath = assetPath?.Replace('\\', '/') ?? VehicleAppearance.CatalogPath(era.EraId);
+        if (assetPath != null && !IsVehiclePath(assetPath)) return null;
+        bool collection = assetPath?.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal)
+            ?? era.FrontWheelDrive;
+        bool mobile = Mobile;
+        foreach (var (path, file) in Candidates(era, assetPath, collection, mobile))
+        {
+            if (cache?.Clone(path) is { } clone)
+            {
+                resolvedPath = path;
+                return clone;
+            }
             try
             {
-                byte[]? glb = ReadModel(path, mobile);
-                if (glb == null) continue;
-                using var document = new GltfDocument();
-                using var state = new GltfState();
-                // The simulation owns the wheel, steering and aero transforms.
-                state.Set(GltfState.PropertyName.CreateAnimations, false);
-                if (document.AppendFromBuffer(glb, string.Empty, state) != Error.Ok) continue;
-                Node? generated = document.GenerateScene(state);
-                if (generated is Node3D root && IsVehicle(root, collection)) return root;
-                generated?.Free();
+                using var source = file != null ? File.OpenRead(file) : null;
+                var root = source == null ? ImportBundled(path) : Import(source, mobile, collection);
+                if (root == null) continue;
+                resolvedPath = path;
+                return cache?.Store(path, root) ?? root;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
                 or ArgumentException or InvalidOperationException)
@@ -52,6 +90,29 @@ internal static class GlbAssetVehicleLoader
                 GD.PushWarning($"Modelo ignorado ({Path.GetFileName(path)}). {e.Message}");
             }
         }
+        return null;
+    }
+
+    internal static Node3D? ImportBundled(string path)
+    {
+        if (!Resources.TryGetValue(path, out var resource)) return null;
+        using var source = typeof(GlbAssetVehicleLoader).Assembly.GetManifestResourceStream(resource);
+        return source == null ? null : Import(source, Mobile,
+            path.StartsWith("assets/models_3d/collection_cars/", StringComparison.Ordinal));
+    }
+
+    private static Node3D? Import(Stream source, bool mobile, bool collection)
+    {
+        byte[]? glb = ReadModel(source, mobile);
+        if (glb == null) return null;
+        using var document = new GltfDocument();
+        using var state = new GltfState();
+        // The simulation owns the wheel, steering and aero transforms.
+        state.Set(GltfState.PropertyName.CreateAnimations, false);
+        if (document.AppendFromBuffer(glb, string.Empty, state) != Error.Ok) return null;
+        Node? generated = document.GenerateScene(state);
+        if (generated is Node3D root && IsVehicle(root, collection)) return root;
+        generated?.Free();
         return null;
     }
 
@@ -85,7 +146,8 @@ internal static class GlbAssetVehicleLoader
         return true;
     }
 
-    private static IEnumerable<string> Candidates(string eraId, string? assetPath, bool mobile)
+    private static IEnumerable<(string Path, string? File)> Candidates(
+        EraPhysicsConfig era, string? assetPath, bool collection, bool mobile)
     {
         var roots = new List<string> { ProjectSettings.GlobalizePath("user://") };
         if (!mobile)
@@ -95,41 +157,88 @@ internal static class GlbAssetVehicleLoader
             if (OS.HasFeature("editor"))
                 roots.Add(Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "..")));
         }
-        // Preserve legacy loose GLBs, ahead of stock models. ZIP livery overrides are
-        // resolved independently and apply equally to imported and procedural vehicles.
-        if (SafeComponent(eraId))
+        // Legacy local replacements take precedence. ZIP overlays are independent of geometry.
+        if (SafeComponent(era.EraId))
             foreach (string root in roots)
-                yield return Path.Combine(root, "mods", eraId + ".glb");
-
-        if (assetPath == null) yield break;
-        foreach (string root in roots)
-        {
-            string path = Path.Combine(root, assetPath);
-            yield return path;
-            if (!assetPath.StartsWith("assets/models_3d/f1/", StringComparison.Ordinal)) continue;
-            string directory = Path.GetDirectoryName(path)!;
-            if (!Directory.Exists(directory)) continue;
-            // The manifest leaves {variant} open. Only consider variants of the same
-            // constructor and chassis, never a different car or a team gift model.
-            string file = Path.GetFileName(path);
-            string suffix = mobile ? "_mobile.glb" : "_pc.glb";
-            if (!file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
-            string prefix = file[..^suffix.Length] + "_";
-            foreach (string variant in mobile ? MobileVariants : PcVariants)
             {
-                string name = prefix + variant + ".glb";
-                if (name != file) yield return Path.Combine(directory, name);
-                string lower = name.ToLowerInvariant();
-                if (lower != name && lower != file) yield return Path.Combine(directory, lower);
+                string mod = $"mods/{era.EraId}.glb";
+                string file = Path.Combine(root, mod);
+                if (File.Exists(file)) yield return (mod, file);
             }
+
+        foreach (string path in ModelPaths(era.YearStart, assetPath, collection, mobile))
+        {
+            foreach (string root in roots)
+            {
+                string file = Path.Combine(root, path);
+                if (File.Exists(file)) yield return (path, file);
+            }
+            if (Resources.ContainsKey(path)) yield return (path, null);
         }
     }
 
-    private static byte[]? ReadModel(string path, bool mobile)
+    internal static IEnumerable<string> ModelPaths(int year, string? assetPath, bool collection, bool mobile)
+    {
+        string suffix = mobile ? "_mobile.glb" : ".glb";
+        if (assetPath != null)
+        {
+            string variantSuffix = mobile ? "_mobile.glb" : "_pc.glb";
+            if (assetPath.EndsWith(variantSuffix, StringComparison.OrdinalIgnoreCase))
+            {
+                // Constructor/chassis variants from art_manifest.json. No cross-team wildcard.
+                yield return assetPath;
+                string prefix = assetPath[..^variantSuffix.Length] + "_";
+                foreach (string variant in mobile ? MobileVariants : PcVariants)
+                {
+                    string name = prefix + variant + ".glb";
+                    if (name != assetPath) yield return name;
+                    string lower = name.ToLowerInvariant();
+                    if (lower != name && lower != assetPath) yield return lower;
+                }
+            }
+            else
+            {
+                // Canonical reward and collection paths in the manifest refer to LOD0.
+                if (mobile) yield return assetPath[..^4] + suffix;
+                yield return assetPath;
+            }
+            if (!assetPath.StartsWith("assets/models_3d/f1/", StringComparison.Ordinal)) yield break;
+        }
+        if (collection || year is < 1950 or > 2026) yield break;
+
+        string? annual = year switch
+        {
+            2008 => "f1_2008_aero_peak",
+            2022 => "f1_2022_venturi_gen1",
+            2025 => "f1_2025_venturi_final",
+            2026 => "f1_2026_active_aero_xz",
+            _ => null
+        };
+        if (annual != null) yield return $"assets/models_3d/f1/{year}/{annual}{suffix}";
+
+        // Art epochs are not the physics catalog's era numbers (e.g. 2017 and 2018).
+        string era = year switch
+        {
+            <= 1959 => "era_01_1950_1959",
+            <= 1967 => "era_02_1960_1967",
+            <= 1977 => "era_03_1968_1977",
+            <= 1982 => "era_04_1978_1982",
+            <= 1988 => "era_05_1983_1988",
+            <= 1997 => "era_06_1989_1997",
+            <= 2008 => "era_07_1998_2008",
+            <= 2013 => "era_08_2009_2013",
+            <= 2017 => "era_09_2014_2017",
+            <= 2021 => "era_10_2018_2021",
+            <= 2025 => "era_11_2022_2025",
+            _ => "era_12_2026_active_aero"
+        };
+        yield return $"assets/models_3d/f1/eras/{era}{suffix}";
+    }
+
+    private static byte[]? ReadModel(Stream source, bool mobile)
     {
         // Limit the reader cache separately from the single contiguous, caller-owned
         // model buffer required by Godot 4.3's AppendFromBuffer. Never load an entire pack.
-        using var source = File.OpenRead(path);
         using var pages = new PagedAssetReader(source, mobile ? PagedAssetReader.MobileBudgetBytes :
             PagedAssetReader.DesktopBudgetBytes, leaveOpen: true);
         Span<byte> header = stackalloc byte[20];

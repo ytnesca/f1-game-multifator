@@ -12,18 +12,23 @@ internal sealed record VehicleAppearance(
     string? AssetPath, uint Primary, uint Secondary, uint Accent, int Number,
     string? AlbedoPath, SeasonTireAllocationProfile? Weekend)
 {
-    private static readonly Dictionary<string, string> Collection = ReadCollection();
+    private sealed record Model(string Path, string? Constructor);
+    private static readonly Dictionary<string, Model> Collection = ReadCollection();
 
-    private static Dictionary<string, string> ReadCollection()
+    private static Dictionary<string, Model> ReadCollection()
     {
-        var paths = new Dictionary<string, string>(StringComparer.Ordinal);
+        var paths = new Dictionary<string, Model>(StringComparer.Ordinal);
         using var stream = typeof(VehicleAppearance).Assembly.GetManifestResourceStream("ArtManifest.json")!;
         using var doc = JsonDocument.Parse(stream);
         foreach (var group in doc.RootElement.GetProperty("collection_and_exclusive_vehicles").EnumerateObject())
             foreach (var vehicle in group.Value.EnumerateArray())
-                paths.Add(vehicle.GetProperty("vehicle_id").GetString()!, vehicle.GetProperty("asset_path").GetString()!);
+                paths.Add(vehicle.GetProperty("vehicle_id").GetString()!, new Model(
+                    vehicle.GetProperty("asset_path").GetString()!,
+                    vehicle.TryGetProperty("required_constructor_id", out var id) ? id.GetString() : null));
         return paths;
     }
+
+    internal static string? CatalogPath(string id) => Collection.GetValueOrDefault(id)?.Path;
 
     internal static VehicleAppearance Default(EraPhysicsConfig era, uint? primary = null) =>
         new(null, primary ?? era.PrimaryLiveryHex, era.SecondaryLiveryHex, 0xE4E6EC, 0, null, null);
@@ -34,8 +39,16 @@ internal sealed record VehicleAppearance(
         var weekend = app.Repository.GetWeekendTireAllocation(era.YearStart, circuitId);
         if (id != "formula")
         {
-            Collection.TryGetValue(id, out var path);
-            return Default(era) with { AssetPath = path, Number = playerNumber, Weekend = weekend };
+            var model = Collection.GetValueOrDefault(id);
+            // A gift keeps its own constructor and year even on a modern weekend.
+            if (model?.Constructor is { } origin &&
+                app.Repository.GetSeason(era.YearStart).Constructors.Find(c => c.ConstructorId == origin) is { } constructor)
+            {
+                var historic = app.Mods.ResolveSeasonTeamOverlay(era.YearStart, constructor);
+                return new(model.Path, historic.PrimaryLiveryHex, historic.SecondaryLiveryHex, historic.AccentLiveryHex,
+                    playerNumber, historic.CustomLiveryTexturePath, weekend);
+            }
+            return Default(era) with { AssetPath = model?.Path, Number = playerNumber, Weekend = weekend };
         }
         var teams = app.Repository.GetSeason(era.YearStart).Constructors;
         var team = teams[Math.Clamp(teamIndex, 0, teams.Count - 1)];
@@ -58,7 +71,7 @@ internal sealed record VehicleAppearance(
                             number = change.DriverNumber.Value;
                 }
         }
-        string variant = OS.HasFeature("mobile") ? "mobile" : "pc";
+        string variant = GlbAssetVehicleLoader.Mobile ? "mobile" : "pc";
         string code = team.ChassisCode.Replace('/', '_').Replace('\\', '_');
         string file = $"assets/models_3d/f1/{era.YearStart}/{team.ConstructorId}_{code}_{variant}.glb";
         return new(file, colors.PrimaryLiveryHex, colors.SecondaryLiveryHex, colors.AccentLiveryHex,

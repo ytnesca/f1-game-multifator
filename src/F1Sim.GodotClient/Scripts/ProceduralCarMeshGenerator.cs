@@ -47,13 +47,14 @@ public partial class ProceduralCarNode3D : Node3D
     internal DynamicTires? Tires { get; private set; }
     internal CarDamageAndVfxController? Effects { get; private set; }
     internal VehicleAppearance Appearance { get; private set; } = null!;
-    internal bool Imported { get; private set; }
+    internal string? ImportedPath { get; private set; }
+    internal bool Imported => ImportedPath != null;
 
     public void BuildForEra(EraPhysicsConfig era, bool desktopParticles, bool isGhostVisual = false, uint? customPrimaryHex = null) =>
         BuildVehicle(era, VehicleAppearance.Default(era, customPrimaryHex), desktopParticles, isGhostVisual);
 
     internal void BuildVehicle(EraPhysicsConfig era, VehicleAppearance skin, bool desktopParticles,
-        bool ghost = false, bool showroom = false)
+        bool ghost = false, bool showroom = false, GlbAssetVehicleLoader.GridCache? models = null)
     {
         foreach (Node child in GetChildren())
         {
@@ -72,8 +73,9 @@ public partial class ProceduralCarNode3D : Node3D
         Tires = null;
         Effects = null;
         var paint = new VehiclePaint(skin, ghost);
-        var scene = ghost ? null : GlbAssetVehicleLoader.TryLoad(era, skin.AssetPath);
-        Imported = scene != null;
+        string? resolved = null;
+        var scene = ghost ? null : GlbAssetVehicleLoader.TryLoad(era, skin.AssetPath, out resolved, models);
+        ImportedPath = resolved;
         if (scene != null) BindImported(scene, paint);
         else BuildProcedural(era, paint);
 
@@ -81,8 +83,13 @@ public partial class ProceduralCarNode3D : Node3D
         _frontRest = _frontWingFlap?.Basis ?? Basis.Identity;
         _rearRest = _rearWingFlap?.Basis ?? Basis.Identity;
         if (ghost) return;
-        Tires = new DynamicTires(_wheelSpinNodes, era, Imported);
-        SetCompound(era.DefaultTireCompound, era.TireSupplier);
+        // Road cars have dedicated tread and 18/20-inch wheels. Racing tires instead
+        // use the live compound, wear and lettering, leaving the authored rims in place.
+        if (!Imported || era.EraId is not ("vw_golf_gti" or "stuttgart_gt_clubsport" or "hyperion_valkyrie_track_pro"))
+        {
+            Tires = new DynamicTires(_wheelSpinNodes, era, Imported);
+            SetCompound(era.DefaultTireCompound, era.TireSupplier);
+        }
         if (showroom) return;
         Effects = new CarDamageAndVfxController(this, _frontWing, _rearWing, _wheelPivots, era, desktopParticles);
         SetupDesktopVfx(era, desktopParticles);
@@ -99,6 +106,8 @@ public partial class ProceduralCarNode3D : Node3D
         _frontWingFlap = Part("front_wing_flap") ?? _frontWing;
         _rearWingFlap = Part("rear_wing_flap") ?? _rearWing;
         _steeringWheelVisual = Part("steering_wheel");
+        if (_eraDto.YearStart < 1996 && Part("cockpit_protection_1996") is { } sides) sides.Hide();
+        if (_eraDto.YearStart < 2011 && Part("drs_actuator") is { } actuator) actuator.Hide();
         if (Part("halo") is { } halo)
         {
             halo.Visible = _eraDto.YearStart >= 2018;
@@ -109,14 +118,38 @@ public partial class ProceduralCarNode3D : Node3D
         if (Part("driver_number_badge") is { } badge)
             paint.AddNumber(badge, new Vector3(0, 0, 0.002f), Vector3.Zero);
         else AddNoseNumber(paint);
+
+        bool fit = ImportedPath!.StartsWith("assets/models_3d/f1/eras/", StringComparison.Ordinal)
+            && FitEraBody(root, Part("wheel_fl")!, Part("wheel_rl")!);
         for (int i = 0; i < 4; i++)
         {
             var wheel = Part(WheelNames[i])!;
             var parent = wheel.GetParent();
             _mounts[i] = wheel.Position;
+            if (fit)
+            {
+                // The era bases use identity chassis axes. Keep steering and spin outside
+                // the nonuniform body transform so tires stay circular at every angle.
+                float radius = i < 2 ? _eraDto.WheelRadiusFrontM : _eraDto.WheelRadiusRearM;
+                var center = root.Transform * wheel.Position;
+                center.Y = radius - _eraDto.CgHeightM;
+                if (DynamicTires.WheelBounds(wheel) is Aabb bounds && bounds.Size.X > 0 && bounds.Size.Y > 0)
+                {
+                    float radial = radius * 2 / MathF.Max(bounds.Size.Y, bounds.Size.Z);
+                    float lateral = root.Scale.X;
+                    if (_eraDto.YearStart == 2017)
+                    {
+                        float width = i < 2 ? 0.305f : 0.405f;
+                        center.X += MathF.Sign(center.X) * (lateral * bounds.Size.X - width) / 2;
+                        lateral = width / bounds.Size.X;
+                    }
+                    wheel.Scale *= new Vector3(lateral, radial, radial);
+                }
+                _mounts[i] = center;
+            }
             parent.RemoveChild(wheel);
             var pivot = new Node3D { Name = $"Suspension_{i}", Position = _mounts[i] };
-            parent.AddChild(pivot);
+            (fit ? this : parent).AddChild(pivot);
             var spin = new Node3D { Name = "SpinHub" };
             pivot.AddChild(spin);
             wheel.Position = Vector3.Zero; // keep authored basis, scale and wheel geometry
@@ -124,6 +157,20 @@ public partial class ProceduralCarNode3D : Node3D
             _wheelPivots[i] = pivot;
             _wheelSpinNodes[i] = spin;
         }
+    }
+
+    private bool FitEraBody(Node3D root, Node3D front, Node3D rear)
+    {
+        float axleSpan = rear.Position.Z - front.Position.Z;
+        if (axleSpan < 1 || DynamicTires.WheelBounds(front) is not Aabb tire) return false;
+        float width = MathF.Abs(front.Position.X) * 2 + tire.Size.X;
+        if (width < 1) return false;
+        var spec = GameAppState.Current.Repository.GetSeason(_eraDto.YearStart).AnnualRegulationSpec;
+        float lengthScale = _eraDto.WheelbaseM / axleSpan;
+        root.Scale = new Vector3(spec.ChassisWidthM / width, 1, lengthScale);
+        root.Position = new Vector3(0, -tire.Position.Y - front.Position.Y - _eraDto.CgHeightM,
+            _eraDto.WheelbaseM * _eraDto.FrontWeightDistribution - lengthScale * rear.Position.Z);
+        return true;
     }
 
     private void AddNoseNumber(VehiclePaint paint)
@@ -470,10 +517,18 @@ public partial class ProceduralCarNode3D : Node3D
         bool openRear = state.LastAero.DrsActive || state.LastAero.Mode2026 == ActiveAero2026Mode.ModeX_StraightLowDrag;
         bool openFront = state.LastAero.Mode2026 == ActiveAero2026Mode.ModeX_StraightLowDrag;
 
+        // Authored flaps slope up towards +Z. Positive local X opens them around
+        // the exported hinges. The procedural plates use a different neutral pose.
         if (_rearWingFlap != null)
-            _rearWingFlap.Basis = _rearRest * new Basis(Vector3.Right, Mathf.DegToRad(openRear ? -19f : Imported ? 0f : 8f));
+        {
+            float angle = Imported ? (openRear ? 0.50f : 0f) : Mathf.DegToRad(openRear ? -19f : 8f);
+            _rearWingFlap.Basis = _rearRest * new Basis(Vector3.Right, angle);
+        }
         if (_frontWingFlap != null)
-            _frontWingFlap.Basis = _frontRest * new Basis(Vector3.Right, Mathf.DegToRad(openFront ? -14f : Imported ? 0f : 4f));
+        {
+            float angle = Imported ? (openFront ? 0.37f : 0f) : Mathf.DegToRad(openFront ? -14f : 4f);
+            _frontWingFlap.Basis = _frontRest * new Basis(Vector3.Right, angle);
+        }
 
         if (!_isGhostVisual)
         {

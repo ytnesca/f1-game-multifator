@@ -35,7 +35,8 @@ internal sealed class DynamicTires
 
     internal DynamicTires(Node3D[] spins, EraPhysicsConfig era, bool imported)
     {
-        var rubber = era.YearStart >= 2022 ? TallRim : era.YearStart < 1966 ? ClassicRim : Rubber;
+        var rubber = era.YearStart >= 2022 || (imported && era.YearStart < 1960) ? TallRim :
+            era.YearStart < (imported ? 1968 : 1966) ? ClassicRim : Rubber;
         var shader = GD.Load<Shader>("res://Shaders/DynamicTires.gdshader");
         for (int i = 0; i < 4; ++i)
         {
@@ -45,12 +46,14 @@ internal sealed class DynamicTires
             // Retain the authored rim and hub. Measure the tire in wheel space, excluding the steering pose.
             if (imported)
             {
-                Aabb? bounds = null;
-                IncludeGeometry(spins[i], Transform3D.Identity, ref bounds);
-                if (bounds is Aabb box && box.Size.X > 0.05f && box.Size.Y > 0.2f && box.Size.Z > 0.2f)
+                if (WheelBounds(spins[i]) is Aabb box && box.Size.X > 0.05f && box.Size.Y > 0.2f && box.Size.Z > 0.2f)
                 {
-                    radius = MathF.Max(box.Size.Y, box.Size.Z) * 0.5f + 0.002f;
-                    width = box.Size.X + 0.005f;
+                    // Dedicated GLBs separate the tread from the hub. Legacy mods may
+                    // bake both into one mesh, requiring a small offset to prevent flicker.
+                    var authored = GlbAssetVehicleLoader.FindPart(spins[i], "tire_wheel_*");
+                    authored?.Hide();
+                    radius = MathF.Max(box.Size.Y, box.Size.Z) * 0.5f + (authored == null ? 0.002f : 0);
+                    width = box.Size.X + (authored == null ? 0.005f : 0);
                     center = box.GetCenter();
                 }
             }
@@ -61,6 +64,13 @@ internal sealed class DynamicTires
                 Position = center, Scale = new Vector3(width * 0.5f, radius, radius)
             });
         }
+    }
+
+    internal static Aabb? WheelBounds(Node3D wheel)
+    {
+        Aabb? bounds = null;
+        IncludeGeometry(wheel, Transform3D.Identity, ref bounds);
+        return bounds;
     }
 
     private static void IncludeGeometry(Node node, Transform3D transform, ref Aabb? bounds)

@@ -23,4 +23,13 @@
     <EmbeddedResource Include="../../assets/textures/tires/sidewall_*.png" LogicalName="Tires/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../schemas/art_manifest.json" LogicalName="ArtManifest.json" />
   </ItemGroup>
+  <!-- Keep cars outside res:// so Godot does not reimport or ship both LODs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../assets/models_3d/**/*_mobile.glb"
+                      Condition="'$(GodotTargetPlatform)' == 'android' Or '$(GodotTargetPlatform)' == 'ios'"
+                      LogicalName="assets/models_3d/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../assets/models_3d/**/*.glb" Exclude="../../assets/models_3d/**/*_mobile.glb"
+                      Condition="'$(GodotTargetPlatform)' != 'android' And '$(GodotTargetPlatform)' != 'ios'"
+                      LogicalName="assets/models_3d/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

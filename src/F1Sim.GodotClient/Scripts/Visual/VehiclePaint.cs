@@ -61,7 +61,9 @@ internal sealed class VehiclePaint
                 Material? source = part.GetActiveMaterial(i);
                 string name = (source?.ResourceName ?? "").ToLowerInvariant();
                 string zone = part.Name.ToString().ToLowerInvariant();
-                var coat = Select(name) ?? Select(zone);
+                // A batched chassis can also hold glass, metal, lamps and other unpainted
+                // surfaces. Fall back to node names only for unnamed legacy materials.
+                var coat = string.IsNullOrEmpty(name) ? Select(zone) : Select(name);
                 if (coat == null) continue;
                 if (source is BaseMaterial3D existing)
                 {
@@ -72,7 +74,12 @@ internal sealed class VehiclePaint
                     painted.ClearcoatEnabled = true;
                     painted.Clearcoat = coat.Clearcoat;
                     painted.ClearcoatRoughness = coat.ClearcoatRoughness;
-                    if (coat == Primary && _overlay != null) painted.AlbedoTexture = _overlay;
+                    // Imported livery surfaces share a single non-overlapping UV0 atlas.
+                    if (_overlay != null && (coat == Primary || name is "livery_secondary" or "livery_accent"))
+                    {
+                        painted.AlbedoTexture = _overlay;
+                        painted.AlbedoColor = Colors.White;
+                    }
                     part.SetSurfaceOverrideMaterial(i, painted);
                 }
                 else part.SetSurfaceOverrideMaterial(i, coat);
